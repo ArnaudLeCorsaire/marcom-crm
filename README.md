@@ -365,6 +365,8 @@ Les mêmes possibilités existent pour les **invités d'un événement** (bouton
 
 Tests : `tests/list-add-export-test.js` et `tests/event-guests-export-test.js`.
 
+Deux défauts d'affichage trouvés en testant ces écrans ont été corrigés : une fenêtre pouvait passer **derrière la bulle d'Arno**, et une fenêtre **fermée continuait d'intercepter les clics** (elle restait affichée, invisible, par-dessus la page).
+
 ## Fiabilité des données : passe complète (jeu de données fictif)
 
 Les données réelles étant confidentielles, la chaîne complète a été vérifiée avec un **jeu de données fictif et réaliste**, généré par `tests/gen-test-data.py` :
