@@ -984,6 +984,38 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 @media (max-width:560px){.mg-keep{grid-template-columns:1fr}}
 .pg-bg{z-index:19;transform:none!important;transition:none;pointer-events:none;overflow:hidden}
 .pg-bg[hidden]{display:none!important}
+.lg2{display:flex;flex-direction:column;gap:14px;grid-column:1/-1;max-width:1100px}
+.lg2-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lg2-base{font-size:13.5px;color:var(--muted);font-weight:600}
+.lg2-mode{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.lg2-mode select{border:1px solid var(--bd2);border-radius:9px;padding:6px 9px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink)}
+.lg2-start{display:flex;align-items:center;gap:16px;background:var(--card);border:2px dashed var(--bd3);border-radius:16px;padding:20px 22px;transition:border-color .15s,background .15s}
+.lg2-start.slim{padding:12px 16px;border-style:solid;border-width:1px;border-color:var(--line)}
+.lg2-start.over{border-color:var(--green);background:var(--green-light)}
+.lg2-si{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--green-light);color:var(--green-dark)}
+.lg2-start.slim .lg2-si{width:32px;height:32px}
+.lg2-st{display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex:1}
+.lg2-st p{margin:0;flex:1;min-width:240px;font-size:15px;line-height:1.45}
+.lg2-start.slim{display:inline-flex;align-self:flex-start;border:0;background:none;padding:0}
+.lg2-start.slim .lg2-si{display:none}
+.lg2-saved{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lg2-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;position:relative}
+.lg2-anc{position:relative}
+.lg2-sheet{position:absolute;top:calc(100% + 7px);left:0;width:min(620px,92vw);max-height:68vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,40,25,.22);z-index:25;padding:0 0 10px}
+.lg2-sheet .cfb-sh{position:sticky;top:0;background:var(--card);z-index:1}
+.lg2-qs{display:flex;flex-direction:column;gap:7px;padding:10px 14px 0}
+.lg2-sheet .lg-rule{padding:0 14px;margin:10px 0 0}
+.lg2-chip{border:0;background:var(--green-light);color:var(--green-dark);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lg2-chip i{font-style:normal;margin-left:6px;opacity:.75}
+.lg2-clr{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.lg2-cnt{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--green-dark)}
+.lg2-none{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 24px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.lg2-none b{font-size:16px}.lg2-none span{color:var(--muted);font-size:14px}
+.lg2-menu{position:relative}
+.lg2-mitems{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(0,40,25,.18);padding:6px;display:flex;flex-direction:column;gap:4px;z-index:24;min-width:200px}
+.lg2-mitems[hidden]{display:none!important}
+.lg2-mitems .btn-o,.lg2-mitems .btn{width:100%;justify-content:flex-start}
+@media (max-width:760px){.lg2-cnt{margin-left:0;width:100%}.lg2-mode{margin-left:0}}
 .kp-res{max-height:34vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:3px}
 .kp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;font:inherit;color:var(--ink);cursor:pointer}
 .kp-row:hover{border-color:var(--green);background:var(--green-light)}
@@ -4745,7 +4777,7 @@ const L={
     confirmCoMerge:(a,b)=>`Fusionner « ${a} » dans « ${b} » ? Ses contacts et ses notes seront regroupés sous « ${b} ». Vous pourrez annuler depuis l'onglet Doublons d'entreprises.`,
     coIgnoredDone:'Marquées comme deux entreprises différentes.', moreN:n=>`+ ${n} autre${n>1?'s':''}`,
     sortL:'Trier', sAZ:'A → Z', sZA:'Z → A', sFirst:'Prénom A → Z', sMostPres:'Plus de présences', sMostContacts:'Plus de contacts', sRecent:'Plus récents', sOld:'Plus anciens', sCo:'Entreprise A → Z', coFilter:'Entreprises', coAll:'toutes', coSel:n=>`${n} sélectionnées`, coSearch:'Rechercher une entreprise…', selAll:'Tout cocher', selNone:'Tout décocher', only:'Uniquement',
-    lists:{title:'Créer une liste',sub:"Répondez à quelques questions simples : Konex trouve les bonnes personnes, puis vous copiez les e-mails, téléchargez la liste ou l’ajoutez à un événement.",ph:'Chercher une personne dans la liste (nom, société, e-mail…)',all:''},
+    lists:{title:'Créer une liste',sub:"Ajoutez vos contacts, affinez si besoin, puis copiez les e-mails, téléchargez la liste ou ajoutez-la à un événement.",ph:'Chercher une personne dans la liste (nom, société, e-mail…)',all:''},
     lbEvents:'Événements', lbEvAll:'aucun filtre', lbEvSel:n=>`${n} événements`, lbEvSearch:'Rechercher un événement…', byYear:'Par année :',
     lbStatus:'Statut à ces événements', stAny:'Inscrits', stPresent:'Présents', stAbsent:'Absents (inscrits non venus)',
     lbCos:'Entreprises', lbCoAll:'toutes', lbKind:'Type de contact', kAll:'Tous', kExt:'Externes uniquement', kInt:'Internes uniquement',
@@ -4871,7 +4903,7 @@ const L={
     confirmCoMerge:(a,b)=>`Merge "${a}" into "${b}"? Its contacts and notes will be grouped under "${b}". You can undo this from Duplicate companies.`,
     coIgnoredDone:'Marked as two different companies.', moreN:n=>`+ ${n} more`,
     sortL:'Sort', sAZ:'A → Z', sZA:'Z → A', sFirst:'First name A → Z', sMostPres:'Most attendances', sMostContacts:'Most contacts', sRecent:'Most recent', sOld:'Oldest', sCo:'Company A → Z', coFilter:'Companies', coAll:'all', coSel:n=>`${n} selected`, coSearch:'Search for a company…', selAll:'Select all', selNone:'Clear all', only:'Only',
-    lists:{title:'Create a list',sub:'Answer a few simple questions: Konex finds the right people, then copy the emails, download the list or add it to an event.',ph:'Filter the result by name, company, job title, email…',all:''},
+    lists:{title:'Create a list',sub:'Add your contacts, refine if needed, then copy the emails, download the list or add it to an event.',ph:'Filter the result by name, company, job title, email…',all:''},
     lbEvents:'Events', lbEvAll:'no filter', lbEvSel:n=>`${n} events`, lbEvSearch:'Search for an event…', byYear:'By year:',
     lbStatus:'Status at these events', stAny:'Registered', stPresent:'Attended', stAbsent:'Absent (registered, did not come)',
     lbCos:'Companies', lbCoAll:'all', lbKind:'Contact type', kAll:'All', kExt:'External only', kInt:'Internal only',
@@ -14157,14 +14189,15 @@ function kxPick(title,hint,onPick,opt){
     res.innerHTML=l.length?l.map(p=>`<button type="button" class="kp-row" data-kpa="${esc(p.id)}"><span><b>${esc(p.full)}</b><small>${esc([p.poste,p.societe,p.email].filter(Boolean).join(' · '))}</small></span>${picked.has(p.id)?`<em>${esc(t('kpAlready'))}</em>`:'<i>+</i>'}</button>`).join(''):`<p class="muted small">${esc(t('kpNone'))}</p>`;
     res.querySelectorAll('[data-kpa]').forEach(b=>b.onclick=()=>{add([PMAP[b.dataset.kpa]]);draw()})};
   q.oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,110)};draw();
+  if(opt.file)setTimeout(()=>{m.querySelector('[data-kp="x"]').click();readX(opt.file)},30);
   m.querySelector('#kpTb').onclick=()=>{const r=kxMatch(kxParsePaste(m.querySelector('#kpT').value));add(r.found);drawSum(r)};
   const xd=m.querySelector('#kpXd');
-  const readX=async f=>{let rows=[];
+  async function readX(f){let rows=[];
     try{const buf=await f.arrayBuffer(),ext=(f.name.split('.').pop()||'').toLowerCase();
       if(ext==='xlsx'||ext==='xlsm'){const sh=await readXlsx(buf);rows=(sh.find(x=>x.rows.length>1)||{rows:[]}).rows}
       else{let tx;try{tx=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){tx=new TextDecoder('windows-1252').decode(buf)}rows=parseCSV(tx)}}
     catch(_){sum.innerHTML=`<p class="lock-err">${esc(t('plInvalid'))}</p>`;return}
-    const ents=kxRowsToEntries(rows),r=kxMatch(ents);add(r.found);drawSum(r)};
+    const ents=kxRowsToEntries(rows),r=kxMatch(ents);add(r.found);drawSum(r)}
   xd.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xlsm,.csv,.txt';i.onchange=()=>{if(i.files[0])readX(i.files[0])};i.click()};
   xd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();xd.click()}};
   xd.ondragover=e=>{e.preventDefault();xd.classList.add('over')};xd.ondragleave=()=>xd.classList.remove('over');
@@ -14254,6 +14287,132 @@ function kxLiveList(inp,dl,max){
   const r2=[lang==='fr'?['Prénom','Nom','Entreprise','Événement','Date','Statut']:['First name','Last name','Company','Event','Date','Status']];
   L.forEach(p=>p.hist.slice().sort((a,b)=>(b.ev.date||'').localeCompare(a.ev.date||'')).forEach(h=>r2.push([p.prenom||'',p.nom||'',p.societe||'',evName(h.ev),h.ev.date?numDate(h.ev.date.slice(0,10)):'',askCatLbl(h)])));
   kxExport(L.map(p=>({p})),`My Konex - ${(MYK.who&&MYK.who.name)||''}`,{sheet:t('mkExpSheet'),sheets:[{name:String(t('mkExpHist')).slice(0,30),freeze:1,rows:r2,styles:{0:1}}]})}}
+
+
+/* =========================================================
+   « CRÉER UNE LISTE » — PAGE SIMPLIFIÉE
+   - on part d'une liste vide : on ajoute ses contacts (recherche, collage, Excel déposé sur la page),
+     le nombre de contacts de la base est rappelé en haut ;
+   - tous les critères tiennent derrière un seul bouton « Filtrer », comme ailleurs dans Konex ;
+   - trois actions visibles, le reste dans un menu ; aperçu à quatre colonnes.
+   ========================================================= */
+Object.assign(L.fr,{
+  lg2Base:n=>`${n} contact${n>1?'s':''} dans la base`,lg2Mode:'Je cherche',
+  lg2Start:'Ajoutez vos premiers contacts pour commencer la création d’une liste, ou commencez par glisser un Excel : je m’occupe du reste.',
+  lg2Add:'+ Ajouter des contacts',lg2Filter:'Filtrer',lg2Clear:'Tout effacer',lg2More:'Autres actions',
+  lg2Drop:'Déposez votre fichier Excel : je m’occupe du reste.',
+  lg2Empty:'Votre liste est vide.',lg2EmptyH:'Ajoutez des contacts, déposez un Excel, ou utilisez « Filtrer » pour les choisir dans la base.',
+  lg2Cnt:n=>`${n} contact${n>1?'s':''} dans votre liste`,lg2CntM:n=>`${n} CMO dans votre liste`,
+  lg2Saved:'Listes enregistrées'});
+Object.assign(L.en,{
+  lg2Base:n=>`${n} contact${n>1?'s':''} in the database`,lg2Mode:'I am looking for',
+  lg2Start:'Add your first contacts to start building a list, or drop an Excel file: I will take care of the rest.',
+  lg2Add:'+ Add contacts',lg2Filter:'Filter',lg2Clear:'Clear all',lg2More:'Other actions',
+  lg2Drop:'Drop your Excel file: I will take care of the rest.',
+  lg2Empty:'Your list is empty.',lg2EmptyH:'Add contacts, drop an Excel file, or use “Filter” to pick them from the database.',
+  lg2Cnt:n=>`${n} contact${n>1?'s':''} in your list`,lg2CntM:n=>`${n} CMO${n>1?'s':''} in your list`,
+  lg2Saved:'Saved lists'});
+/* rien de choisi : la liste reste vide (on ne déverse pas toute la base) */
+const lg2Empty=()=>!lbxActive().length&&!lbAddIds().length;
+{const _lr=listResults;listResults=function(tk){
+  if(view!=='lists'||lbxActive().length)return _lr.apply(this,arguments);
+  /* aucun critère : la liste ne contient que les contacts ajoutés à la main (la recherche filtre la liste, pas la base) */
+  const out=[];lbAddIds().forEach(id=>{const p=PMAP[id];if(!p)return;
+    if(tk&&tk.length&&!tk.every(x=>p.hay.includes(x)))return;
+    out.push({p,ins:p.nReg,pres:p.pres,regs:p.hist,manual:true})});
+  return out}}
+/* aperçu : nom (complet), entreprise, fonction, e-mail — plus une colonne par événement choisi.
+   Le fichier exporté garde ses neuf colonnes et celles qu'on y ajoute. */
+const LG2_KEEP=new Set(['nom','societe','poste','email']);
+function lg2Cols(el){
+  const tbl=el&&el.querySelector('.lb-t');if(!tbl||LQ.mode==='cmos')return;
+  const ths=[...tbl.querySelectorAll('thead th')],keys=ths.map(th=>th.dataset.lbSort||'');
+  const drop=[];keys.forEach((k,i)=>{if(!LG2_KEEP.has(k)&&!k.startsWith('e:'))drop.push(i)});
+  const pi=keys.indexOf('prenom'),ni=keys.indexOf('nom'),rev=drop.slice().reverse();
+  [...tbl.querySelectorAll('tbody tr')].forEach(tr=>{const td=[...tr.children];
+    if(pi>=0&&ni>=0&&td[pi]&&td[ni]){const b=td[ni].querySelector('b');const f=td[pi].textContent.trim();if(b&&f)b.textContent=f+' '+b.textContent}
+    rev.forEach(i=>{if(td[i])td[i].remove()})});
+  rev.forEach(i=>{if(ths[i])ths[i].remove()});
+  /* ordre voulu : nom, entreprise, fonction, e-mail, puis une colonne par événement choisi */
+  const hd=[...tbl.querySelectorAll('thead th')],hk=hd.map(th=>th.dataset.lbSort||'');
+  const want=[...['nom','societe','poste','email'].map(k=>hk.indexOf(k)).filter(i=>i>=0),...hk.map((k,i)=>k.startsWith('e:')?i:-1).filter(i=>i>=0)];
+  if(want.length===hd.length){const hr=tbl.querySelector('thead tr');
+    [...tbl.querySelectorAll('tbody tr')].forEach(tr=>{const c=[...tr.children];want.forEach(i=>{if(c[i])tr.appendChild(c[i])})});
+    want.forEach(i=>hr.appendChild(hd[i]))}
+}
+lbCritHTML=function(){
+  lqNorm();
+  const total=PEOPLE.filter(p=>!p.archived).length,act=lbxActive(),av=lbxAvail();
+  const empty=lg2Empty();
+  const chip=c=>`<button type="button" class="lg2-chip" data-x="lbx-rm" data-k="${c.k}" title="${esc(t('lgRm'))}">${esc((t('lgQ')[c.k]||[c.k])[0])}<i>×</i></button>`;
+  const saved=LISTS.length?`<div class="lg2-saved"><span>${esc(t('lg2Saved'))}</span>${LISTS.map(l=>`<span class="lchip"><button type="button" data-lb-load="${esc(l.id)}">${esc(l.name)}</button><button type="button" data-lb-del="${esc(l.id)}" title="${t('del')}">×</button></span>`).join('')}</div>`:'';
+  const modes=[['clients','lgWhoC'],...(CMOS.length?[['cmos','lgWhoM']]:[])];
+  return `<div class="lg2" id="lgPage">
+    <div class="lg2-head">
+      <span class="lg2-base">${esc(t('lg2Base')(total))}</span>
+      ${modes.length>1?`<label class="lg2-mode"><span>${esc(t('lg2Mode'))}</span><select data-x="lg2-mode">${modes.map(([v,l])=>`<option value="${v}"${LQ.mode===v?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>`:''}
+    </div>
+    <div class="lg2-start${empty?'':' slim'}" id="lgStart">
+      <div class="lg2-si">${LG_PLUS}</div>
+      <div class="lg2-st">${empty?`<p>${esc(t('lg2Start'))}</p>`:''}
+        <button type="button" class="btn" data-x="lb-addc">${esc(t('lg2Add'))}</button></div>
+    </div>
+    ${saved}
+    <div class="lg2-bar">
+      <span class="lg2-anc"><button type="button" class="cfb-btn${LUI.fopen?' open':''}" data-x="lg2-filter" aria-expanded="${!!LUI.fopen}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${esc(t('lg2Filter'))}${act.length?`<b class="cfb-n">${act.length}</b>`:''}</button>
+        ${LUI.fopen?`<div class="lg2-sheet" role="dialog"><div class="cfb-sh"><span>${esc(t('lgS2'))}</span><button type="button" class="cfb-ok" data-x="lg2-filter">${esc(t('cfbOk'))}</button></div>
+          <div class="lg2-qs">${av.map(lgCard).join('')}</div><p class="lg-rule">${esc(t('lgRule'))}</p></div>`:''}</span>
+      ${act.map(chip).join('')}${act.length>1?`<button type="button" class="lg2-clr" data-x="lg2-clear">${esc(t('lg2Clear'))}</button>`:''}
+      <span class="lg2-cnt" id="lgCount"></span>
+    </div>
+    ${LQ.ev?`<details class="lg-det lg-evdet"><summary>${esc(t('lgEvDet'))}</summary>${lbEvInfo()}</details>`:''}
+    <div class="lb-res" id="lbRes"></div>
+  </div>`;
+};
+const LG_PLUS='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+Object.assign(XACT,{
+  'lg2-filter':()=>{LUI.fopen=!LUI.fopen;render()},
+  'lg2-clear':()=>{lbxActive().forEach(c=>{if(c.rm)c.rm()});LUI.add=[];render()},
+  'lg2-mode':b=>{LQ.mode=b.value;LSORT={k:LQ.mode==='clients'?'nom':'cmo',d:1};render()}
+});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-x="lg2-mode"]');if(s)XACT['lg2-mode'](s)},true);
+/* la feuille de filtres se ferme d'un clic à côté ou avec Échap */
+document.addEventListener('mousedown',e=>{if(!LUI.fopen||view!=='lists')return;
+  if(e.target.closest&&(e.target.closest('.lg2-anc')||e.target.closest('.modal')))return;LUI.fopen=false;render()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LUI.fopen&&view==='lists'){LUI.fopen=false;render()}},true);
+/* compteur, état vide, actions regroupées */
+{const _rr=renderLBRes;renderLBRes=function(){
+  _rr.apply(this,arguments);
+  const el=$('lbRes');if(!el||view!=='lists')return;
+  const addb=el.querySelector('[data-x="lb-addc"]');if(addb)addb.remove(); /* le bouton est maintenant en haut de page */
+  const n=lg2Empty()?0:lbRows(curTokens()).length,c=$('lgCount');
+  if(c)c.textContent=lg2Empty()?'':(LQ.mode==='cmos'?t('lg2CntM')(n):t('lg2Cnt')(n));
+  lg2Cols(el);
+  if(lg2Empty()){el.innerHTML=`<div class="lg2-none"><b>${esc(t('lg2Empty'))}</b><span>${esc(t('lg2EmptyH'))}</span></div>`;return}
+  /* le nombre est déjà affiché au-dessus, à côté de « Filtrer » */
+  const cnt=el.querySelector('.lbx-cnt');if(cnt){if(cnt.querySelector('.lbx-sum')){const b=cnt.querySelector('b');if(b)b.hidden=true}else cnt.remove()}
+  const acts=el.querySelector('.lb-acts');if(!acts||acts.dataset.g)return;acts.dataset.g='1';
+  const btns=[...acts.children],keep=[],menu=[];
+  btns.forEach(b=>{const k=b.dataset.lbExport?'x':(b.dataset.x==='pl-toev')?'e':b.dataset.lbCopy?'c':'m';(k==='m'?menu:keep).push([k,b])});
+  acts.innerHTML='';keep.sort((a,b)=>'xec'.indexOf(a[0])-'xec'.indexOf(b[0])).forEach(([,b])=>acts.appendChild(b));
+  if(menu.length){const w=document.createElement('span');w.className='lg2-menu';
+    w.innerHTML=`<button type="button" class="btn-o sm" data-x="lg2-menu" title="${esc(t('lg2More'))}">⋯</button><div class="lg2-mitems" hidden></div>`;
+    const box=w.querySelector('.lg2-mitems');menu.forEach(([,b])=>box.appendChild(b));acts.appendChild(w);
+    w.querySelector('[data-x="lg2-menu"]').onclick=ev=>{ev.stopPropagation();box.hidden=!box.hidden};
+    document.addEventListener('mousedown',ev=>{if(!w.contains(ev.target))box.hidden=true},{capture:true});
+    /* « Enregistrer cette liste » et « Repartir de zéro » rejoignent le menu, sauf quand on saisit le nom */
+    const foot=el.querySelector('.lbx-foot');
+    if(foot&&!LUI.saveOpen){[...foot.children].forEach(x=>box.appendChild(x));foot.remove()}}
+}}
+/* déposer un fichier Excel n'importe où sur la page */
+{const over=e=>{if(view!=='lists')return;const d=e.dataTransfer;if(!d||![...(d.types||[])].includes('Files'))return;
+   e.preventDefault();const z=$('lgStart');if(z)z.classList.add('over')};
+ ['dragenter','dragover'].forEach(k=>document.addEventListener(k,over,true));
+ ['dragleave','dragend'].forEach(k=>document.addEventListener(k,()=>{const z=$('lgStart');if(z)z.classList.remove('over')},true));
+ document.addEventListener('drop',e=>{if(view!=='lists')return;const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+   e.preventDefault();e.stopPropagation();const z=$('lgStart');if(z)z.classList.remove('over');
+   kxPick(t('kpT'),t('lists').title,ps=>{const cur=new Set(lbAddIds());ps.forEach(p=>cur.add(p.id));LQ.add=[...cur];saveVault();render();toast(t('kpDone')(ps.length))},{file:f})},true);}
 
 if(KXD){
   const I=KXD.info,D=I.dirs;

@@ -344,6 +344,19 @@ Tous les exports de contacts (« Créer une liste », participants d'un événem
 - Les en-têtes suivent la langue de Konex (Prénom / First name…).
 - Le bouton **Exporter** ouvre d'abord la fenêtre **Colonnes de l'export** : elle rappelle les neuf colonnes toujours exportées et propose d'en **ajouter** (téléphone, LinkedIn, VIP, interne, Presse / Partenaire, secteur, pays, classements, région du CMO, entité, invitations, présences, statut de la fiche, informations ajoutées, et pour un événement : événement, date et statut). Le choix est mémorisé pour les exports suivants.
 
+## « Créer une liste » : une page, une logique
+
+La page partait de toute la base pour la réduire ; elle part maintenant d'une **liste vide** que l'on remplit. Elle tient sur un écran (2 084 px de haut avant, 1 000 px après).
+
+- En haut : le nombre de **contacts dans la base**, et un sélecteur discret **Je cherche : des contacts / des CMO** (l'ancienne étape 1).
+- Juste en dessous, le bloc d'entrée : **« Ajoutez vos premiers contacts pour commencer la création d'une liste, ou commencez par glisser un Excel : je m'occupe du reste. »** avec le bouton **+ Ajouter des contacts**. On peut **déposer un fichier Excel n'importe où sur la page** : Konex l'analyse, rapproche les contacts et annonce ce qu'il a trouvé. Une fois la liste commencée, le bloc se réduit au seul bouton.
+- Les 11 critères tiennent derrière un seul bouton **Filtrer**, comme les filtres des fiches entreprise, des participants et de My Konex. Les critères actifs s'affichent en pastilles, retirables d'un clic, avec « Tout effacer ».
+- **Trois actions visibles** — Télécharger (Excel), Ajouter à un événement, Copier les e-mails — le reste (préparer un e-mail, enregistrer la liste, repartir de zéro) dans un menu **⋯**.
+- L'aperçu tient en **quatre colonnes** : Nom, Société, Poste, E-mail (plus une colonne par événement choisi). Le fichier exporté garde ses neuf colonnes et celles qu'on y ajoute.
+- Tant qu'aucun critère n'est coché, la liste ne contient **que les contacts ajoutés à la main** : la base entière ne s'y déverse plus.
+
+Tests : `tests/list-page-test.js` et `tests/list-drop-test.js`.
+
 ## Ajouter des contacts à la main
 
 Dans **Créer une liste**, le bouton **+ Ajouter des contacts** ouvre une fenêtre à trois onglets :
