@@ -334,6 +334,46 @@ Ce qui est modifié dans Konex reste en place à chaque mise à jour :
 
 Tests : `tests/master-sync-test.js` et `tests/auto-update-test.js` (Playwright) : le premier modifie une série de fiches dans Konex, renvoie la master file deux fois et vérifie que rien ne se perd ; le second vérifie la mise à jour automatique (dépôt, décision, absence de boucle).
 
+## Exports Excel : un seul format pour tous les contacts
+
+Tous les exports de contacts (« Créer une liste », participants d'un événement, contacts d'une fiche entreprise, Mes clients dans My Konex) donnent le **même fichier Excel**, avec **neuf colonnes toujours présentes** :
+
+**Prénom · Nom · Fonction · Entreprise · E-mail · Pilot CMO · Regional Cash Mgt Sales · Code RMPM · Notes**
+
+- Toute information manquante est écrite **N/A**.
+- Les en-têtes suivent la langue de Konex (Prénom / First name…).
+- Le bouton **Exporter** ouvre d'abord la fenêtre **Colonnes de l'export** : elle rappelle les neuf colonnes toujours exportées et propose d'en **ajouter** (téléphone, LinkedIn, VIP, interne, Presse / Partenaire, secteur, pays, classements, région du CMO, entité, invitations, présences, statut de la fiche, informations ajoutées, et pour un événement : événement, date et statut). Le choix est mémorisé pour les exports suivants.
+
+## « Créer une liste » : commencer par ses contacts
+
+- **En haut de page**, avant les trois étapes : le bouton **+ Ajouter des contacts**, la phrase « Ajoutez vos premiers contacts pour commencer la création d'une liste, ou commencez par glisser un Excel : je m'occupe du reste. », et le rappel du nombre de **contacts dans la base**. On peut **déposer un fichier Excel n'importe où sur la page** : Konex l'analyse, rapproche les contacts et annonce ce qu'il a trouvé.
+- **L'étape 3 part d'une liste vide.** Tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché, la base entière ne s'y déverse plus : on voit « Votre liste est vide » et ce qu'il faut faire. Dès qu'un critère est coché, la liste se remplit comme avant.
+
+Le reste de la page est inchangé : les trois étapes numérotées, les critères et les actions.
+
+## Ajouter des contacts à la main
+
+Dans **Créer une liste**, le bouton **+ Ajouter des contacts** ouvre une fenêtre à trois onglets :
+- **Rechercher** : on tape un nom, un e-mail, une entreprise ou une fonction, et on clique sur la personne ;
+- **Coller une liste** : on colle des noms ou des adresses e-mail, un par ligne, ou directement copiés depuis Excel (colonnes séparées par des tabulations) ;
+- **Fichier Excel** : on dépose un .xlsx ou un .csv.
+
+Konex affiche ensuite **combien de contacts ont été trouvés et combien sont inconnus**, et laisse le choix : **créer les fiches manquantes** ou les **ignorer**. Quand un nom correspond à plusieurs fiches, elles sont proposées côte à côte pour choisir la bonne.
+
+Les contacts ajoutés s'ajoutent aux critères : la liste enregistrée garde les deux, les critères sont recalculés à chaque ouverture et les ajouts manuels restent, repérés par une pastille **ajouté** et un bandeau qui permet de tout retirer.
+
+Les mêmes possibilités existent pour les **invités d'un événement** (bouton « Ajouter des invités ») : une personne, mes listes, un autre événement, un fichier Excel, ou une liste collée — qui accepte désormais les noms, et plus seulement les adresses e-mail.
+
+## Recherche plus rapide
+
+- La recherche d'invités chargeait toute la base dans une liste déroulante cachée (4 358 entrées, 422 Ko à chaque ouverture, environ 300 ms par touche tapée). Elle ne propose plus que les premiers résultats, calculés à la frappe : **7 Ko et 3 ms**.
+- L'aperçu de « Créer une liste » affiche **250 lignes** au lieu de 1 000 (123 ms au lieu de 263 ms, 3 500 cellules au lieu de 14 000). La copie des e-mails, l'e-mail et l'export portent toujours sur la liste complète.
+- Les panneaux de filtres fermés ne sont plus construits inutilement.
+
+Tests : `tests/list-add-export-test.js` et `tests/event-guests-export-test.js`.
+
+Deux défauts d'affichage trouvés en testant ces écrans ont été corrigés : une fenêtre pouvait passer **derrière la bulle d'Arno**, et une fenêtre **fermée continuait d'intercepter les clics** (elle restait affichée, invisible, par-dessus la page).
+
 ## Fiabilité des données : passe complète (jeu de données fictif)
 
 Les données réelles étant confidentielles, la chaîne complète a été vérifiée avec un **jeu de données fictif et réaliste**, généré par `tests/gen-test-data.py` :
