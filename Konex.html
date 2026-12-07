@@ -1910,6 +1910,15 @@ table.t tr:last-child td{border-bottom:0}
 .drop b{display:block;font-size:16px;margin:8px 0 4px;color:var(--green-deep)}
 .drop span{color:var(--muted);font-size:13.5px}
 .file{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.adm{padding:10px 14px 12px 62px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.adm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.adm-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#EEF1EF;border-radius:6px;padding:3px 8px}
+.adm-crit{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px}
+.adm-c.ok{color:var(--muted)}.adm-c.ko{color:var(--red);font-weight:600}.adm-c em{font-style:normal;font-weight:400}
+.adm-fixes{display:flex;flex-direction:column;gap:6px;background:#FAFCFB;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.adm-fix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.adm-fix .inp{width:auto;min-width:150px;padding:4px 8px}
+.adm-own{width:auto;min-width:120px;padding:4px 8px}
+.adm-sum{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:-4px 0 12px}
 .file-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#FAFCFB;flex-wrap:wrap}
 .file-head .ico{width:36px;height:36px;border-radius:9px;background:var(--green-light);color:var(--green-dark);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
 .file-head b{display:block}
@@ -3727,7 +3736,7 @@ function filteredPersons(){
 function vMaster(){
   if(!C.persons.length) return emptyFiles();
   const evs=C.evList.filter(e=>!e.excluded), open=ctlOpenTotal(), ex=S.settings.extra;
-  const exp=`${HOST?`<div class="publish"><div><b>Konex est mis à jour automatiquement</b><span class="small muted">Chaque fichier déposé et chaque décision arrivent dans Konex dès que les colonnes de la feuille sont reconnues ; les feuilles incomplètes attendent d'être complétées. Les contrôles restent à traiter ici.${S.lastPublish?' Dernière mise à jour : '+new Date(S.lastPublish).toLocaleString('fr-BE')+'.':''}</span></div></div>`:''}<div class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Exporter la master file</h2><span class="muted small">${plural(C.persons.length,'client')} × ${plural(evs.length,'événement')}</span></div>
+  const exp=`${HOST?`<div class="publish"><div><b>Konex est mis à jour automatiquement</b><span class="small muted">Chaque fichier déposé et chaque décision arrivent dans Konex dès que les colonnes de la feuille sont reconnues et que le fichier remplit les critères d'admission ; les feuilles incomplètes et les fichiers en quarantaine attendent d'être complétés. Les contrôles restent à traiter ici.${S.lastPublish?' Dernière mise à jour : '+new Date(S.lastPublish).toLocaleString('fr-BE')+'.':''}</span></div></div>`:''}<div class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Exporter la master file</h2><span class="muted small">${plural(C.persons.length,'client')} × ${plural(evs.length,'événement')}</span></div>
     ${open?`<div class="note amber" style="margin:8px 0 12px">Il reste ${plural(open,'point')} à vérifier dans les contrôles. Vous pouvez exporter quand même ; la liste des points restants est jointe dans l'onglet « Contrôles » du fichier Excel. <button class="btn-link" data-act="go" data-v="controls" type="button">Voir les contrôles</button></div>`:'<p class="sub">Tous les contrôles sont traités.</p>'}
     <div class="fmt-grid">
       <button class="fmt" data-act="export" data-fmt="xlsx" type="button"><b>${svg(IC.down,16)} Master file Excel <span class="ext">.xlsx</span></b><span>Recommandé. Une ligne par client, un bloc de 5 colonnes par événement, couleurs par statut, listes déroulantes de présence, filtres et volets figés. Onglets Événements, Statuts, Contrôles, Journal et Sources.</span></button>
@@ -4254,7 +4263,7 @@ function regAll(){
   ch=regAssign('m',C.cmos||[],c=>[c.key,...Object.keys(c.variants||{}).map(norm)])||ch;
   if(ch) scheduleSave();
 }
-{const _c3=compute;compute=function(){ const r=_c3.apply(this,arguments); try{ regAll(); }catch(e){ console.warn('ids',e); } return r; }}
+{const _c3=compute;compute=function(){ const r=_c3.apply(this,arguments); try{ if(!FS_ONLY) regAll(); }catch(e){ console.warn('ids',e); } return r; }}
 /* lignes « CMO » et « RCMS » (contacts internes) : un identifiant aussi */
 const regSyn=list=>{ const miss=list.filter(p=>!p.uid); if(miss.length&&regAssign('c',miss,p=>[p.anchor||('syn:'+norm((p.prenom||'')+' '+(p.nom||''))+'|'+norm(p.societe||''))])) scheduleSave(); return list; };
 /* master file : CONTACT ID en première colonne, COMPANY ID juste avant la société (remplacent l'ancien « ID client » = rang dans la liste) */
@@ -4269,6 +4278,132 @@ window.mmbIds=()=>({reg:S&&S.reg,persons:C?C.persons.map(p=>[p.uid,p.prenom,p.no
 /* Instantané des saisies du CRM (fiches et participations ajoutées, informations complémentaires) : remplace le précédent */
 window.mmbCrmHash=()=>(S&&S.crm&&S.crm.hash)||'';
 window.mmbCrmApply=snap=>{ if(!S||!snap) return false; if(S.crm&&S.crm.hash===snap.hash) return true; S.crm=snap; MMB_FROM_KX++; try{ changed(); }finally{ MMB_FROM_KX--; } return true; };
+
+/* =====================================================================
+   ADMISSION DES FICHIERS ET CODE OWNER_EVENT_DATE
+   - chaque fichier reçoit un code unique OWNER_EVENT_DATE (ex. MarCom_EurofinanceCopenhague_2024-10-02),
+     utilisé à la place du nom du fichier ;
+   - un fichier n'entre dans la base que s'il remplit les critères d'admission : statuts tous reconnus, date et lieu
+     de chaque événement connus, au moins 80 % des lignes identifiables (e-mail, ou prénom + nom + société) ;
+   - sinon il est en QUARANTAINE : conservé, hors de la base, réévalué à chaque correction. MarCom peut l'admettre
+     malgré tout (« fiabilité faible ») ou le garder en quarantaine à la main ;
+   - les fichiers déjà importés avant cette version restent dans la base ; « Appliquer les critères » les soumet aussi.
+   États : pending (à évaluer) · ok (admis) · q (quarantaine) · low (admis, fiabilité faible, manuel) · hold (quarantaine manuelle)
+   ===================================================================== */
+var FS_ONLY=null, ADM_BUSY=false;
+const ADM_MIN=0.8;
+const admIn=f=>!f||f.kind==='demo'||f.adm==null||f.adm==='ok'||f.adm==='low';
+const admFile=sid=>{ const sh=S.sheets[sid]; return sh?S.files.find(f=>f.id===sh.fileId):null; };
+{const _su=sheetUsable;sheetUsable=function(sid){ if(!_su(sid)) return false; const f=admFile(sid);
+  if(FS_ONLY) return !!f&&FS_ONLY.has(f.id); return admIn(f); }}
+{const _af=addFile;addFile=function(name,size,sheets,kind,existing){ const r=_af.apply(this,arguments);
+  const f=S.files.find(x=>x.name===name); if(f&&kind!=='demo'){ f.adm='pending'; delete f.legacy; } /* nouveau fichier ou nouvelle version : réévalué */ return r; }}
+/* code : OWNER_EVENT_DATE */
+const admCamel=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^A-Za-z0-9]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join('').slice(0,40);
+const admOwners=()=>{ S.owners=Array.isArray(S.owners)&&S.owners.length?S.owners:['MarCom']; return S.owners; };
+const admCode=f=>{ const st=f.stat||{}; const own=admCamel(f.owner||S.lastOwner||admOwners()[0])||'MarCom';
+  const d=String(st.evDate||'').slice(0,10), y=d.slice(0,4);
+  let ev=String(st.evName||f.name.replace(/\.[a-z0-9]+$/i,'')); if(y) ev=ev.replace(new RegExp('\\b'+y+'\\b','g'),' ');
+  return `${own}_${admCamel(ev)||'Event'}_${/^\d{4}-\d{2}-\d{2}$/.test(d)?d:'NODATE'}`; };
+/* statistiques d'un ensemble de fichiers, à partir d'un calcul */
+function admStats(c,fids){
+  const out={}; fids.forEach(id=>out[id]={rows:new Set(),ident:new Set(),noid:0,unk:0,unkV:[],unkS:[],evs:{}});
+  (c.recs||[]).forEach(r=>{ const s=out[r.src.fid]; if(!s) return; const rk=r.src.sid+':'+r.src.row; s.rows.add(rk);
+    if(r.email||(r.pr&&r.no&&r.societe)) s.ident.add(rk); if(r.ev) s.evs[r.ev]=(s.evs[r.ev]||0)+1; });
+  (c.rejected||[]).forEach(x=>{ const s=x.src&&out[x.src.fid]; if(s&&/Ni nom ni e-mail|aucun nom/.test(x.reason||'')) s.noid++; });
+  Object.values(c.unknown||{}).forEach(u=>{ const sh=S.sheets[u.sid], s=sh&&out[sh.fileId]; if(s){ s.unk+=u.count; s.unkV.push(u.raw||u.n); if(!s.unkS.includes(u.sid)) s.unkS.push(u.sid); } });
+  const res={};
+  for(const [id,s] of Object.entries(out)){
+    /* date et lieu de l'événement tels que fixés dans l'outil (étape Événements), sinon ceux des fichiers */
+    const ev=(c.evList||[]).filter(e=>s.evs[e.id]&&!e.excluded).map(e=>({id:e.id,full:e.name||'',name:String(e.name||'').split(/\s+[–—-]\s+/)[0],date:e.date||'',lieu:!!e.lieu,n:s.evs[e.id]}));
+    const tot=s.rows.size+s.noid, main=ev.slice().sort((a,b)=>b.n-a.n)[0]||{};
+    const crit={rows:tot>0,status:s.unk===0,dates:ev.length>0&&ev.every(e=>!!e.date),places:ev.length>0&&ev.every(e=>e.lieu),ident:tot>0&&s.ident.size/tot>=ADM_MIN};
+    res[id]={tot,ident:s.ident.size,unk:s.unk,unkV:[...new Set(s.unkV)].slice(0,8),unkS:s.unkS,evFix:ev.filter(e=>!e.date||!e.lieu).slice(0,12).map(e=>({id:e.id,name:e.full,date:e.date,lieu:e.lieu})),nev:ev.length,noDate:ev.filter(e=>!e.date).length,noPlace:ev.filter(e=>!e.lieu).length,
+      evName:main.name||'',evDate:main.date||'',crit,pass:Object.values(crit).every(Boolean)};
+  }
+  return res;
+}
+/* évalue des fichiers hors de la base (quarantaine, nouveaux) sans toucher à la base */
+function admEvalOut(fids){
+  if(!fids.length) return {};
+  const keepC=C, dirty=typeof MMB_DIRTY!=='undefined'?MMB_DIRTY:false; FS_ONLY=new Set(fids); ADM_BUSY=true;
+  try{ compute(); return admStats(C,fids); }
+  finally{ FS_ONLY=null; ADM_BUSY=false; C=keepC; try{ MMB_DIRTY=dirty; }catch(_){} }
+}
+function admUpdate(){
+  if(!S||!S.files||!S.files.length) return false;
+  let ch=false; const toQ=[]; const auto=f=>f.kind!=='demo'&&(f.adm==='pending'||f.adm==='ok'||f.adm==='q');
+  /* fichiers de la base : statistiques du calcul en cours ; fichiers hors base : calcul séparé */
+  const inF=S.files.filter(f=>admIn(f)).map(f=>f.id), outF=S.files.filter(f=>!admIn(f)).map(f=>f.id);
+  const st=Object.assign({},admStats(C,inF),admEvalOut(outF));
+  S.files.forEach(f=>{ const s=st[f.id]; if(!s) return; f.stat=s; const code=admCode(f); if(f.code!==code){ f.code=code; ch=true; }
+    if(f.legacy||!auto(f)) return;
+    const nx=s.pass?'ok':'q'; if(f.adm!==nx){ if(nx==='q') toQ.push(f); f.adm=nx; ch=true; } });
+  if(toQ.length) setTimeout(()=>toast(toQ.length===1?`« ${toQ[0].name} » est en quarantaine : il reste hors de Konex tant qu'il ne remplit pas les critères d'admission (écran Fichiers sources).`
+    :`${toQ.length} fichiers sont en quarantaine : ils restent hors de Konex tant qu'ils ne remplissent pas les critères d'admission (écran Fichiers sources).`,true),50);
+  return ch;
+}
+{const _c4=compute;compute=function(){
+  if(ADM_BUSY) return _c4.apply(this,arguments);
+  /* anciens fichiers (importés avant cette version) : restent dans la base */
+  (S&&S.files||[]).forEach(f=>{ if(f.adm==null&&f.kind!=='demo'){ f.adm='ok'; f.legacy=true; } });
+  const r=_c4.apply(this,arguments);
+  let ch=false; try{ ch=admUpdate(); }catch(e){ console.warn('admission',e); }
+  if(ch){ ADM_BUSY=true; try{ _c4.apply(this,arguments); }finally{ ADM_BUSY=false; } scheduleSave(); }
+  return r; }}
+/* SOURCES : les codes à la place des noms de fichiers ; mention de fiabilité faible */
+const admCodeOf=name=>{ const f=S.files.find(x=>x.name===name); return f?(f.code||admCode(f))+(f.adm==='low'?' (LOW RELIABILITY)':''):name; };
+{const _mm2=masterMatrix;masterMatrix=function(){ const M=_mm2.apply(this,arguments); const i=M.idH.indexOf('Fichiers sources');
+  if(i>=0) M.rows.forEach(r=>{ r.id[i]=[...new Set((r.p.recs||[]).map(x=>admCodeOf(x.src.file)))].join(', '); }); return M; }}
+/* écran « Fichiers sources » : code, état et critères de chaque fichier */
+const ADM_L={ok:['Admis','tag'],low:['Admis · fiabilité faible','tag amber'],q:['Quarantaine','tag red'],hold:['Quarantaine (manuelle)','tag red'],pending:['À évaluer','tag grey']};
+const ADM_C=[['status','Statuts tous reconnus',s=>s.unk?`${s.unk} ligne${s.unk>1?'s':''} au statut non reconnu`:''],
+  ['dates','Date de chaque événement',s=>s.noDate?`${s.noDate} événement${s.noDate>1?'s':''} sans date`:''],
+  ['places','Lieu de chaque événement',s=>s.noPlace?`${s.noPlace} événement${s.noPlace>1?'s':''} sans lieu`:''],
+  ['ident','80 % des lignes identifiables',s=>s.tot?`${Math.round(s.ident/s.tot*100)} % (${s.ident}/${s.tot})`:'aucune ligne']];
+function admPanel(f){
+  const s=f.stat, st=f.kind==='demo'?['Données d\'exemple','tag grey']:(ADM_L[f.adm]||ADM_L.pending), own=admOwners();
+  const crit=s?ADM_C.map(([k,l,why])=>`<span class="adm-c ${s.crit[k]?'ok':'ko'}">${s.crit[k]?'✓':'✕'} ${esc(l)}${!s.crit[k]&&why(s)?` <em>${esc(why(s))}</em>`:''}</span>`).join(''):'';
+  const acts=f.kind==='demo'?'':f.adm==='q'?`<button class="btn-o btn-s" data-act="admLow" data-fid="${f.id}" type="button">Admettre malgré tout (fiabilité faible)</button>`
+    :f.adm==='ok'||f.adm==='low'?`<button class="btn-o btn-s" data-act="admHold" data-fid="${f.id}" type="button">Mettre en quarantaine</button>`
+    :f.adm==='hold'?`<button class="btn-o btn-s" data-act="admAuto" data-fid="${f.id}" type="button">Réévaluer automatiquement</button>`:'';
+  const back=f.adm==='low'?` <button class="btn-link" data-act="admAuto" data-fid="${f.id}" type="button">revenir à l'évaluation automatique</button>`:'';
+  return `<div class="adm"><div class="adm-row"><span class="${st[1]}">${esc(st[0])}</span>${f.legacy?'<span class="muted small">importé avant les critères d\'admission</span>':''}
+      <span class="adm-code" title="Code du fichier : OWNER_EVENT_DATE">${esc(f.code||admCode(f))}</span><span class="spacer"></span>
+      <label class="muted small">Owner <select class="inp sm adm-own" data-chg="admOwner" data-fid="${f.id}">${own.map(o=>`<option${o===(f.owner||S.lastOwner||own[0])?' selected':''}>${esc(o)}</option>`).join('')}<option value="__new">Autre…</option></select></label></div>
+    ${crit?`<div class="adm-crit">${crit}</div>`:''}${s&&!admIn(f)?admFixes(s):''}${acts||back?`<div class="adm-row">${acts}${back}</div>`:''}</div>`;
+}
+/* compléter sur place ce qui manque (les événements d'un fichier en quarantaine n'apparaissent pas dans l'étape Événements) */
+function admFixes(s){
+  const ev=(s.evFix||[]).map(e=>`<div class="adm-fix"><b>${esc(e.name)}</b>
+      ${e.date?`<span class="muted small">${esc(fmtDate(e.date))}</span>`:`<input class="inp sm" data-chg="evMeta" data-id="${esc(e.id)}" data-k="date" placeholder="Date (jj/mm/aaaa)">`}
+      ${e.lieu?'':`<input class="inp sm" data-chg="evMeta" data-id="${esc(e.id)}" data-k="lieu" placeholder="Lieu">`}</div>`).join('');
+  const st=s.unk?`<div class="adm-fix"><span>Valeurs de statut non reconnues : ${s.unkV.map(v=>`<span class="tag amber">${esc(v)}</span>`).join(' ')}</span>${(s.unkS||[]).slice(0,3).map(sid=>`<button class="btn-o btn-s" data-act="goSheet" data-sid="${esc(sid)}" type="button">Les associer${(s.unkS||[]).length>1&&S.sheets[sid]?' · '+esc(S.sheets[sid].name):''}</button>`).join('')}</div>`:'';
+  return ev||st?`<div class="adm-fixes">${st}${ev}</div>`:'';
+}
+Object.assign(ACT,{
+  admLow:el=>{ const f=S.files.find(x=>x.id===el.dataset.fid); if(f){ f.adm='low'; delete f.legacy; changed('Fichier admis avec la mention « fiabilité faible ».'); } },
+  admHold:el=>{ const f=S.files.find(x=>x.id===el.dataset.fid); if(f){ f.adm='hold'; delete f.legacy; changed('Fichier mis en quarantaine : il sort de la base.'); } },
+  admAuto:el=>{ const f=S.files.find(x=>x.id===el.dataset.fid); if(f){ f.adm='pending'; delete f.legacy; changed('Fichier réévalué.'); } },
+  admLegacy:async()=>{ const l=S.files.filter(f=>f.legacy); if(!l.length) return;
+    if(!await confirmBox('Appliquer les critères aux anciens fichiers ?',`${plural(l.length,'fichier')} importé${l.length>1?'s':''} avant les critères d'admission ${l.length>1?'seront évalués':'sera évalué'}. Ceux qui ne les remplissent pas passeront en quarantaine et sortiront de la base, jusqu'à leur correction.`,'Appliquer')) return;
+    l.forEach(f=>{ delete f.legacy; f.adm='pending'; }); changed('Critères appliqués aux anciens fichiers.'); }
+});
+CHG.admOwner=async el=>{ const f=S.files.find(x=>x.id===el.dataset.fid); if(!f) return; let v=el.value;
+  if(v==='__new'){ const r=await modal({title:'Nouvel owner',text:'Équipe ou personne propriétaire du fichier, sans espace (ex. MarCom, CIBBelgium).',inputs:[{id:'o',label:'Owner',value:''}],ok:'Ajouter'});
+    const o=r&&admCamel(r.o||''); if(!o){ render(); return; } admOwners(); if(!S.owners.includes(o)) S.owners.push(o); v=o; }
+  f.owner=v; S.lastOwner=v; f.code=admCode(f); changed('Code du fichier : '+f.code); };
+{const _rd2=render;render=function(){ const r=_rd2.apply(this,arguments);
+  try{ if(V.view==='files'&&S){ document.querySelectorAll('.file').forEach(el=>{ const b=el.querySelector('[data-act="removeFile"]'), f=b&&S.files.find(x=>x.id===b.dataset.fid);
+      if(f&&!el.querySelector('.adm')) el.querySelector('.file-head').insertAdjacentHTML('afterend',admPanel(f)); });
+    const card=[...document.querySelectorAll('.card')].find(c=>/Fichiers importés/.test((c.querySelector('h2')||{}).textContent||''));
+    if(card&&!card.querySelector('.adm-sum')&&S.files.length){ const n=k=>S.files.filter(f=>f.adm===k).length, lg=S.files.filter(f=>f.legacy).length;
+      card.querySelector('.row').insertAdjacentHTML('afterend',`<div class="adm-sum"><span><b>${n('ok')+n('low')}</b> admis${n('low')?` (dont ${n('low')} fiabilité faible)`:''}</span><span><b>${n('q')+n('hold')}</b> en quarantaine</span>${lg?`<span>${lg} importé${lg>1?'s':''} avant les critères · <button class="btn-link" data-act="admLegacy" type="button">Appliquer les critères</button></span>`:''}</div>`); } } }catch(e){ console.warn('adm ui',e); }
+  return r; }}
+{const _vh=vHome;vHome=function(){ const r=_vh.apply(this,arguments); const q=S.files.filter(f=>f.adm==='q'||f.adm==='hold');
+  if(!q.length) return r;
+  return `<div class="note amber" style="margin-bottom:16px"><b>${plural(q.length,'fichier')} en quarantaine</b> : ${q.length>1?'ils restent':'il reste'} hors de Konex tant que les critères d'admission ne sont pas remplis (statuts reconnus, date et lieu de chaque événement, 80 % des lignes identifiables). <button class="btn-link" data-act="go" data-v="files" type="button">Voir et compléter</button></div>`+r; }}
+window.mmbAdm=()=>S.files.map(f=>({name:f.name,code:f.code,adm:f.adm,legacy:!!f.legacy,pass:f.stat&&f.stat.pass,crit:f.stat&&f.stat.crit}));
 
 /* =====================================================================
    EXPORTS
@@ -4484,7 +4619,7 @@ async function exportXlsx(){
   const sheet=(name,head,data,cols)=>({name,rows:[head.map(v=>({v,s:h})),...data.map(r=>r.map(v=>v&&typeof v==='object'?v:{v,s:n}))],freeze:{r:1,c:0},autoFilter:data.length?`A1:${colL(head.length-1)}${data.length+1}`:null,cols});
   const counts=M.evs.map((e,i)=>{ const o={}; M.rows.forEach(r=>{ const x=r.ev[i], k=x.st||'?'; o[k]=(o[k]||0)+1; }); return o; });
   const evSheet=sheet('Événements',['Code','Événement','Date','Début','Fin','Jours','Lieu',...M.X.ev.map(c=>c[1]),...S.statuses.map(s=>s.label),'Valeur non reconnue','Fichiers sources'],
-    M.evs.map((e,i)=>[e.code,e.name,isoToSerial(e.date)?{v:isoToSerial(e.date),s:nd}:fmtDate(e.date),isoToSerial(dStart(e.date))?{v:isoToSerial(dStart(e.date)),s:nd}:'',isoToSerial(dEnd(e.date))?{v:isoToSerial(dEnd(e.date)),s:nd}:'',isFullDate(e.date)?rangeDays(e.date):'',e.lieu,...M.X.ev.map(([k])=>crmEvVal(e,k)),...S.statuses.map(s=>counts[i][s.id]||0),counts[i]['?']||0,[...e.files].join(', ')]),[8,34,24,12,12,7,18,...S.statuses.map(()=>14),14,50]);
+    M.evs.map((e,i)=>[e.code,e.name,isoToSerial(e.date)?{v:isoToSerial(e.date),s:nd}:fmtDate(e.date),isoToSerial(dStart(e.date))?{v:isoToSerial(dStart(e.date)),s:nd}:'',isoToSerial(dEnd(e.date))?{v:isoToSerial(dEnd(e.date)),s:nd}:'',isFullDate(e.date)?rangeDays(e.date):'',e.lieu,...M.X.ev.map(([k])=>crmEvVal(e,k)),...S.statuses.map(s=>counts[i][s.id]||0),counts[i]['?']||0,[...e.files].map(n=>typeof admCodeOf==='function'?admCodeOf(n):n).join(', ')]),[8,34,24,12,12,7,18,...S.statuses.map(()=>14),14,50]);
   const stSheet=sheet('Statuts',['Statut','Étape','Valeurs reconnues','Couleur'],S.statuses.map(s=>[{v:s.label,s:stS[s.id]},s.stage===0?'Automatique (non invité)':(STAGES.find(g=>g.v===s.stage)||{}).l,(s.aliases||[]).join(', '),'#'+hex6(s.color)]),[26,24,60,10]);
   const ctl=[]; CTL.forEach(c=>(C.K[c.k]||[]).forEach(it=>{ const [a,b]=itemSummary(c.k,it); ctl.push([c.l,c.sev==='info'?'Information':'À vérifier',a,b]); }));
   const ctlSheet=sheet('Contrôles',['Contrôle','Type','Point','Détail'],ctl,[28,14,44,80]);

@@ -17,7 +17,7 @@ const K=pg=>pg.evaluate(()=>({people:PEOPLE.length,evs:EVSTATS.length,regs:EVSTA
 // admin
 const A=await mk();hook(A,'ADMIN');await login(A,'admin','adminpass1');
 await A.evaluate(()=>goView('builder'));await sleep(1500);const FA=A.frames().find(x=>x!==A.mainFrame());
-await FA.locator('#fileIn').setInputFiles(fs.readdirSync(DIR).filter(x=>!/^31 /.test(x)).map(x=>buf(path.join(DIR,x))));await sleep(12000);
+await FA.locator('#fileIn').setInputFiles(fs.readdirSync(DIR).filter(x=>!/^31 /.test(x)).map(x=>buf(path.join(DIR,x))));await sleep(12000);await FA.evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);
 await A.evaluate(()=>goView('share'));await join(A,true);console.log('admin after create',JSON.stringify(await K(A)),'files',[...FS.keys()]);
 // commercial
 const B=await mk();hook(B,'STD');await login(B,'standard','userpass1');await join(B,false);console.log('standard after join',JSON.stringify(await K(B)));
@@ -34,7 +34,7 @@ const chkA=pg=>pg.evaluate(T=>({phone:(PMAP[T.p0]||{}).phone,pp:ppOf(PMAP[T.p0])
 console.log('admin sees',JSON.stringify(await chkA(A)),'journal',await A.evaluate(()=>(SHCFG.contrib||[]).length));
 // l'admin dépose un nouveau fichier, Konex se met à jour, puis publie l'édition
 await A.evaluate(()=>goView('builder'));await sleep(1000);
-await FA.locator('#fileIn').setInputFiles(fs.readdirSync(DIR).filter(x=>/^31 /.test(x)).map(x=>buf(path.join(DIR,x))));await sleep(8000);
+await FA.locator('#fileIn').setInputFiles(fs.readdirSync(DIR).filter(x=>/^31 /.test(x)).map(x=>buf(path.join(DIR,x))));await sleep(8000);await FA.evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);
 console.log('admin after new file',JSON.stringify(await K(A)),JSON.stringify(await chkA(A)));
 await A.evaluate(()=>shPublish());await sleep(3000);
 // le commercial synchronise
