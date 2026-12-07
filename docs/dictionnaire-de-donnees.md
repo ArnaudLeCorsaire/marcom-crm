@@ -193,7 +193,23 @@ Sinon, il est mis en **QUARANTINE** : conservé, hors de la base, à reprendre. 
 | CMO E1, Internal CMO Entity E1… | Deviennent INVITED BY et CMO ENTITY dans PARTICIPATIONS |
 | Nb de présences | Calculé dans Konex, plus stocké |
 | Fichiers sources (noms de fichiers) | Remplacé par SOURCES (codes `OWNER_EVENT_DATE`) |
-| Internal Team Label, Entité, Région, Entreprises suivies (référentiel) | Rattachés à la participation de l'événement d'où ils viennent |
+| Internal Team Label et autres colonnes propres à certaines feuilles d'événements | Champs « par événement » : rattachés à la participation de l'événement d'où ils viennent (réglage par défaut d'un champ ajouté dans « Importer et contrôler ») |
+| Entité, Région, Entreprises suivies (référentiel) sur les lignes des collaborateurs (CMO, RCMS) | Annuaire interne : INTERNAL ENTITY, INTERNAL REGION, FOLLOWED COMPANIES (RMPM), puis feuille CMOS |
+
+---
+
+## 7. État de mise en œuvre
+
+| Élément | État |
+|---|---|
+| Identifiants permanents (CONTACT ID, COMPANY ID ; EVENT ID et CMO ID dans l'outil) | ✅ En place, exportés dans la master file, lus par Konex |
+| Code `OWNER_EVENT_DATE` des fichiers, colonne SOURCES | ✅ En place (OWNER choisi par fichier dans l'écran Fichiers sources) |
+| Critères d'admission, QUARANTINE, LOW RELIABILITY | ✅ En place ; les fichiers importés avant restent admis jusqu'à « Appliquer les critères » |
+| Règle CMO : PILOT CMO calculé depuis RMPM, CMO des fichiers = INVITED BY | ✅ En place ; l'écart « CMO des fichiers ≠ référentiel » n'est plus un contrôle |
+| En-têtes anglais de la master file actuelle (une feuille) | ✅ En place ; Konex lit les deux langues |
+| PILOT CMO OVERRIDE (entreprises hors RMPM) | À venir |
+| Table filiales → groupes (domaines, alias, niveau de confiance) | À venir |
+| Master file en plusieurs feuilles (CONTACTS, COMPANIES, EVENTS, PARTICIPATIONS…) | À venir |
 
 ---
 

@@ -573,6 +573,16 @@ L'espace administrateur et le module de construction de la master file partagent
 - Konex est mis à jour **automatiquement** à chaque fichier déposé et à chaque décision (voir « Mise à jour automatique, sans conflit »).
 - Les contrôles des deux outils sont complémentaires : le module vérifie les fichiers bruts (e-mails invalides, statuts inconnus, statuts contradictoires, événements, référentiel, lignes non reprises), Konex vérifie la base consolidée (doublons, inversions, fautes de frappe, champs incohérents, CMO). Une question tranchée d'un côté n'est plus reposée de l'autre.
 
+## Qualité des données : identifiants, codes, admission, règle CMO
+
+La référence complète est le [dictionnaire de données](docs/dictionnaire-de-donnees.md).
+
+- **Identifiants permanents.** Chaque contact (`C-000001`), entreprise (`CO-00001`), événement (`EV-0001`) et CMO (`CMO-001`) reçoit un identifiant qui ne change plus, même si le nom ou l'e-mail change. Lors d'une fusion, le plus ancien est gardé et l'autre redirige vers lui. La master file porte CONTACT ID et COMPANY ID ; la fiche d'un contact ou d'une entreprise dans Konex affiche son identifiant.
+- **Code des fichiers sources : `OWNER_EVENT_DATE`** (ex. `MarCom_GalaAnnuel_2023-01-17`). Calculé pour chaque fichier dans l'écran *Fichiers sources* (l'owner se choisit dans la liste, « Autre… » en ajoute un). La colonne SOURCES de la master file liste ces codes à la place des noms de fichiers.
+- **Admission d'un fichier.** Un fichier n'entre dans la base (et donc dans Konex) que s'il remplit les critères : statuts tous reconnus, date et lieu de chaque événement, au moins 80 % des lignes identifiables (e-mail, ou prénom + nom + société). Sinon il est **en quarantaine** : conservé, hors de la base, réévalué à chaque correction. Le lieu, la date et les statuts manquants se complètent directement sous le fichier. MarCom peut l'**admettre malgré tout** (mention « fiabilité faible », `LOW RELIABILITY` dans SOURCES) ou le **mettre en quarantaine** à la main. Une nouvelle version d'un fichier est réévaluée. Les fichiers importés avant cette version restent admis ; « Appliquer les critères » les soumet aussi.
+- **Règle CMO.** Le **Pilot CMO** d'un contact est celui de son entreprise dans le référentiel RMPM (colonne PILOT CMO). Le CMO noté dans un fichier d'événement devient **INVITED BY** (« Invité par ») pour cette participation et n'est plus remplacé ni comparé au Pilot CMO.
+- **En-têtes anglais.** La master file exportée et envoyée à Konex utilise les en-têtes anglais du dictionnaire (FIRST NAME, LAST NAME, EMAIL, COMPANY, JOB, PILOT CMO, EVENT E1, DATE E1, VENUE E1, INVITED BY E1, STATUS E1…). Konex lit aussi les anciennes master files en français.
+
 ## Filtrer les participants : fiches entreprises et pages événements
 
 La même barre **Filtrer** existe dans l'onglet **Participants** de la page d'un événement (type de contact, fonction, statut, e-mail, CMO, région du CMO, entité, pays, référentiel… selon ce que contient la liste).

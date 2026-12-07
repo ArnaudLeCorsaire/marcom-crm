@@ -3074,7 +3074,7 @@ function compute(){
 
   /* --- CMO : noms harmonisés (casse, accents, fusions décidées) et fiches --- */
   const cmoVar={}, cmoKeyOf=l=>follow(D.cmoMap,norm(l)), cmoDel=k=>!!((S.cmoMeta||{})[k]||{}).deleted;
-  const eachCmo=(p,fn)=>{ const al=p.ref&&p.ref.cmo&&(D.refAlign.has(p.refCoKey)||!D.ack.has('rc:'+p.refCoKey))?splitCmo(p.ref.cmo):null; for(const [evId,e] of Object.entries(p.ev)){ let oc=null; p.keys.forEach(k=>{ const c=D.cmo[k+'@'+evId]; if(c&&(!oc||c.seq>oc.seq)) oc=c; }); e.cmoPartsRaw=splitCmo(oc?oc.v:[...e.cmo].join(' / ')); e.cmoParts=al&&!oc&&e.cmoPartsRaw.length?al:e.cmoPartsRaw; fn(e,evId); } };
+  const eachCmo=(p,fn)=>{ const al=p.ref&&p.ref.cmo&&(D.refAlign.has(p.refCoKey)||!D.ack.has('rc:'+p.refCoKey))?splitCmo(p.ref.cmo):null; for(const [evId,e] of Object.entries(p.ev)){ let oc=null; p.keys.forEach(k=>{ const c=D.cmo[k+'@'+evId]; if(c&&(!oc||c.seq>oc.seq)) oc=c; }); e.cmoPartsRaw=splitCmo(oc?oc.v:[...e.cmo].join(' / ')); e.cmoParts=e.cmoPartsRaw; /* règle CMO : le CMO d'un fichier d'événement = « invité par », jamais remplacé ; le CMO du contact est le Pilot CMO de son entreprise */ fn(e,evId); } };
   REF.cmoNames.forEach(l=>{ const k=cmoKeyOf(l); if(!k||cmoDel(k)) return; const v=cmoVar[k]=cmoVar[k]||{}; v[l]=(v[l]||0)+1000; });
   persons.forEach(p=>eachCmo(p,e=>e.cmoParts.forEach(l=>{ const k=cmoKeyOf(l); if(!k||cmoDel(k)) return; const v=cmoVar[k]=cmoVar[k]||{}; v[l]=(v[l]||0)+1; })));
   const cmoLabel={}; for(const k in cmoVar){ if(D.cmoLabel[k]){ cmoLabel[k]=D.cmoLabel[k]; continue; } let b='',bs=-1; for(const [l,n] of Object.entries(cmoVar[k])){ const sc=n+(isAllCaps(l)?0:0.5)+(l===l.toLowerCase()?-0.3:0)+l.split(' ').length*0.2; if(sc>bs){bs=sc;b=l;} } cmoLabel[k]=b; }
@@ -3354,9 +3354,9 @@ function refControls(C,K){
   K.refCo.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'fr'));
   Object.keys(C.coVar).forEach(k=>{ if(REF.coRef[k]||REF.cand[k]||D.refLink[k]===''||D.ack.has('rn:'+k)) return; K.refNone.push({key:'rn:'+k,co:k,label:C.coLabel[k]||k,n:nP[k]||0}); });
   K.refNone.sort((a,b)=>b.n-a.n);
-  // CMO des fichiers (historique, par événement) ≠ Pilot CMO du référentiel
+  // CMO des fichiers (« invité par ») et Pilot CMO (référentiel) sont deux informations distinctes : plus d'écart à aligner
   const byCo={};
-  C.persons.forEach(p=>{ const r=p.ref; if(!r||!p.refCmoKey) return; const k=p.refCoKey; if(D.refAlign.has(k)||D.ack.has('rc:'+k)) return;
+  if(false) C.persons.forEach(p=>{ const r=p.ref; if(!r||!p.refCmoKey) return; const k=p.refCoKey; if(D.refAlign.has(k)||D.ack.has('rc:'+k)) return;
     for(const e of Object.values(p.ev)){ const ks=e.cmoKeysRaw||e.cmoKeys||[]; if(!ks.length||ks.includes(p.refCmoKey)) continue;
       const x=byCo[k]=byCo[k]||{key:'rc:'+k,co:k,label:C.coLabel[k]||k,ref:r,refCmo:C.cmoByKey[p.refCmoKey]?C.cmoByKey[p.refCmoKey].label:r.cmo,hist:{},persons:new Set(),n:0};
       ks.forEach(c=>{ const l=C.cmoByKey[c]?C.cmoByKey[c].label:c; x.hist[l]=(x.hist[l]||0)+1; }); x.persons.add(p); x.n++; } });
@@ -4532,7 +4532,7 @@ function cellCols(M){ const X=M.X, RC=new Set(refCols().map(c=>c[1])), crm=new S
   const ID={'Prénom':'prenom','Nom':'nom','E-mail':'email','Société':'societe','Fonction':'poste'}, calc=new Set(['ID client','Autres e-mails','Nb de présences','Fichiers sources']);
   const id=M.idH.map((h,i)=>{ const f=M.cfC.find(f=>f.label===h);
     return {i,h,col:'id'+CELL_SEP+h,k:ID[h]?'edit':f?'cf':calc.has(h)?'ro':RC.has(h)?'ro':crm.has(h)?'ro':'ro',f:ID[h]||(f?'cf:'+f.id:''),why:calc.has(h)?'calculée':RC.has(h)?'référentiel':'Konex'}; });
-  const ev=[{fld:'name',h:'Événement',k:'evm'},{fld:'date',h:'Date',k:'evm'},{fld:'lieu',h:'Lieu',k:'evm'},{fld:'cmo',h:'CMO',k:'cmo'},...X.ev.map(c=>({fld:'crm',h:c[1],k:'ro',why:'Konex'})),...M.cfE.map(f=>({fld:'cf:'+f.id,h:f.label,k:'cell'})),{fld:'st',h:'Présence',k:'st'}];
+  const ev=[{fld:'name',h:'Événement',k:'evm'},{fld:'date',h:'Date',k:'evm'},{fld:'lieu',h:'Lieu',k:'evm'},{fld:'cmo',h:'Invité par',k:'cmo'},...X.ev.map(c=>({fld:'crm',h:c[1],k:'ro',why:'Konex'})),...M.cfE.map(f=>({fld:'cf:'+f.id,h:f.label,k:'cell'})),{fld:'st',h:'Présence',k:'st'}];
   return {id,ev}; }
 function cellValue(r,c,ei){ if(ei==null) return r.id[c.i]==null?'':String(r.id[c.i]); const x=r.ev[ei];
   switch(c.fld){ case 'name': return x.name||''; case 'date': return fmtDate(x.date)||''; case 'lieu': return x.lieu||''; case 'cmo': return x.cmo||''; case 'st': return x.label||''; }
@@ -4607,7 +4607,7 @@ async function exportXlsx(){
   const rawS=st.xf({italic:true,color:'9A5B05',fill:'FDF2DE',border:'E2E9E5'});
   const rows=[], merges=[], off=band?1:0;
   if(band){ const r=[{v:'CLIENT',s:hId},...Array(nId-1).fill({v:'',s:hId})]; M.evs.forEach((e,i)=>{ r.push({v:`${e.code} · ${e.name}`+(e.date?' — '+fmtDate(e.date):'')+(e.lieu?' — '+e.lieu:''),s:bandS(i)},...Array(M.BW-1).fill({v:'',s:bandS(i)})); merges.push(`${colL(nId+i*M.BW)}1:${colL(nId+i*M.BW+M.BW-1)}1`); }); rows.push(r); if(nId>1) merges.unshift(`A1:${colL(nId-1)}1`); }
-  rows.push([...M.idH.map(h=>({v:h,s:hId})),...M.evs.flatMap((e,i)=>M.evH(e).map(h=>({v:h,s:headS(i)})))]);
+  rows.push([...M.idH.map(h=>({v:mhEn(h),s:hId})),...M.evs.flatMap((e,i)=>M.evH(e).map(h=>({v:mhEn(h),s:headS(i)})))]);
   M.rows.forEach(r=>{ rows.push([...r.id.map(v=>({v,s:idS})),...r.ev.flatMap((x,i)=>{ const ser=isoToSerial(x.date);
     return [{v:x.name,s:blk(i)},ser?{v:ser,s:blkD(i)}:{v:fmtDate(x.date),s:blk(i)},{v:x.lieu,s:blk(i)},{v:x.cmo,s:blk(i)},...x.cf.map(v=>({v,s:blk(i)})),{v:x.label||'',s:x.st?stS[x.st]:rawS}]; })]); });
   const last=rows.length, first=off+2, totalCols=nId+M.evs.length*M.BW;
@@ -4638,9 +4638,24 @@ async function exportXlsx(){
   const cmoSheet=sheet('CMO',cl[0],cl.slice(1),[26,30,16,16,18,9,11,13,11,10,40]), ccSheet=sheet('Clients par CMO',cc[0],cc.slice(1),[24,16,16,18,30,26,24,12,40,10,22,18]);
   return buildXlsx([master,evSheet,...(plSheet?[plSheet,giSheet]:[]),...(refSheet?[refSheet]:[]),stSheet,...(C.cmos.length?[cmoSheet,ccSheet]:[]),ctlSheet,jSheet,rjSheet,srcSheet],st);
 }
-function masterFlat(){ const M=masterMatrix(); return [[...M.idH,...M.evs.flatMap(M.evH)],...M.rows.map(r=>[...r.id,...r.ev.flatMap(x=>[x.name,fmtDate(x.date),x.lieu,x.cmo,...x.cf,x.label||''])])]; }
+/* En-têtes de la master file en anglais (dictionnaire de données) : la structure interne garde ses noms, seule la sortie est traduite */
+const MH_EN={'Prénom':'FIRST NAME','Nom':'LAST NAME','E-mail':'EMAIL','Société':'COMPANY','Fonction':'JOB','ID client':'CLIENT NO',
+  'RMPM':'RMPM CODE','Groupe (référentiel)':'RMPM GROUP','Top 1000/500':'TOP 1000/500','Strategic Client':'STRATEGIC CLIENT','Core 75':'CORE 75',
+  'Cash Management Sector':'CASH MANAGEMENT SECTOR','RMPM Client Coverage':'RMPM CLIENT COVERAGE','Coverage Pilot Country':'COVERAGE PILOT COUNTRY',
+  'CM Pilot Country':'CM PILOT COUNTRY','Pilot CMO':'PILOT CMO','Regional Cash Mgt Sales':'REGIONAL CASH MGT SALES','RCMS – pôle en charge':'RCMS POLE',
+  'Téléphone':'PHONE','LinkedIn':'LINKEDIN','Interne':'INTERNAL','Presse / Partenaire':'PRESS/PARTNER','Notes':'NOTES','Statut fiche':'RECORD STATUS',
+  'Secteur':'COMPANY SECTOR','Site web':'COMPANY WEBSITE','Adresse':'COMPANY ADDRESS','Description société':'COMPANY DESCRIPTION','Notes société':'COMPANY NOTES',
+  'Autres e-mails':'OTHER EMAILS','Nb de présences':'ATTENDANCES','Fichiers sources':'SOURCES',
+  /* lignes des collaborateurs (CMO, RCMS) : annuaire interne */
+  'Région':'INTERNAL REGION','Entité':'INTERNAL ENTITY','Entreprises suivies (référentiel)':'FOLLOWED COMPANIES (RMPM)'};
+const MH_EV={'Événement':'EVENT','Date':'DATE','Lieu':'VENUE','CMO':'INVITED BY','Présence':'STATUS',"Type d'événement":'EVENT TYPE','Événement principal':'PARENT EVENT',
+  "Description de l'événement":'EVENT DESCRIPTION',"Notes de l'événement":'EVENT NOTES'};
+const mhEn=h=>{ const s=String(h==null?'':h), m=s.match(/^(.*\S)\s+(E\d+)$/);
+  if(m){ if(MH_EV[m[1]]) return MH_EV[m[1]]+' '+m[2]; const x=m[1].match(/^Info événement – (.+)$/); if(x) return 'EVENT INFO – '+x[1]+' '+m[2]; return s; }
+  if(MH_EN[s]) return MH_EN[s]; const c=s.match(/^Société – (.+)$/); return c?'COMPANY – '+c[1]:s; };
+function masterFlat(){ const M=masterMatrix(); return [[...M.idH,...M.evs.flatMap(M.evH)].map(mhEn),...M.rows.map(r=>[...r.id,...r.ev.flatMap(x=>[x.name,fmtDate(x.date),x.lieu,x.cmo,...x.cf,x.label||''])])]; }
 function longRows(){ const cfC=cfList().filter(f=>f.scope!=='event'), cfE=cfList().filter(f=>f.scope==='event');
-  const out=[['Prénom','Nom','E-mail','Société','Poste',...cfC.map(f=>f.label),'Événement','Date','Lieu','CMO',...cfE.map(f=>f.label),'Présence']];
+  const out=[['Prénom','Nom','E-mail','Société','Poste',...cfC.map(f=>f.label),'Événement','Date','Lieu','Invité par (CMO)',...cfE.map(f=>f.label),'Présence']];
   const GL=evGroups(C.evList.filter(e=>!e.excluded)); exportPersons().forEach(p=>C.evList.filter(e=>!e.excluded).forEach(e=>{ const s=mainPres(p,e,GL,cmoPres(p,e,personStatus(p,e))); if(s.id==='none') return; out.push([p.prenom,p.nom,p.email,coName(p.societe),p.poste,...cfC.map(f=>p.cf[f.id]||''),e.name,fmtDate(e.date),e.lieu,s.cmo||'',...cfE.map(f=>entF(f,(s.cf||{})[f.id]||'')),s.id?statusById(s.id).label:s.raw]); })); return out; }
 function jsonExport(){ const evs=C.evList.filter(e=>!e.excluded);
   return JSON.stringify({app:APP,format:'marcom-master-v1',generated:new Date().toISOString(),plans:(S.crm&&S.crm.plans)||[],
@@ -5297,7 +5312,7 @@ Object.assign(L.fr,{fNone:'Non convié(e)',notInvited:'Non convié(e)',notInvite
   navSugg:'Suggestions',sugg:{title:'Suggestions',sub:"E-mails probables pour les contacts sans adresse (format et domaine utilisés par leur entreprise), prénoms et noms déduits de l'adresse, société déduite du domaine. Vérifiez, puis appliquez.",ph:'Filtrer par nom, société…',all:'Suggestions à vérifier'},
   noSugg:'Aucune suggestion',noSuggHint:'Les fiches ont toutes les informations que l’outil sait compléter.',toSugg:'suggestions',sgSafe:'fiables',confL:{high:'fiable',med:'probable',low:'à vérifier'},
   patL:{'p.n':'prénom.nom','pn':'prénomnom','p_n':'prénom_nom','p-n':'prénom-nom','n.p':'nom.prénom','np':'nomprénom','n_p':'nom_prénom','i.n':'p.nom','in':'pnom','n.i':'nom.p','ni':'nomp','p.i':'prénom.n','p':'prénom','n':'nom'},
-  hcBtn:"Copier l'historique…",hcTitle:"Copier l'historique",hcEvents:'Événements',hcAllEv:'Tous',hcYears:'Éditions',hcAllY:'Toutes',hcInc:'Inclure',hcDate:'Date',hcPlace:'Lieu',hcCmo:'CMO',hcSubs:'Détail des sous-événements',hcNone:'Événements non conviés',
+  hcBtn:"Copier l'historique…",hcTitle:"Copier l'historique",hcEvents:'Événements',hcAllEv:'Tous',hcYears:'Éditions',hcAllY:'Toutes',hcInc:'Inclure',hcDate:'Date',hcPlace:'Lieu',hcCmo:'Invité par',hcSubs:'Détail des sous-événements',hcNone:'Événements non conviés',
   hcPreview:'Aperçu et copie',hcSaveName:'Nom de ces critères (ex. Rencontres Techs)',hcSave:'Enregistrer les critères',hcSaved:'Critères enregistrés',hcSavedT:n=>`Critères « ${n} » enregistrés.`,hcEdN:n=>`${n} édition${n>1?'s':''}`,hcEmpty:"Aucun événement ne correspond à ces critères.",
   mHist:(n,w,what)=>`Voici l'historique de <b>${n}</b>${w?` (${w})`:''}${what?` pour ${what}`:''} :`,mHistSum:(a,b)=>`${a} présence${a>1?'s':''} sur ${b} invitation${b>1?'s':''}.`,
   mPerson:(n,w,a,b,p,r,x)=>`Voici l'historique de <b>${n}</b>${w?` (${w})`:''} à nos événements : ${a} présence${a>1?'s':''} sur ${b} invitation${b>1?'s':''} (${p} %)${r?`, ${r} inscription${r>1?'s':''} sans présence connue`:''}${x?`, ${x} absence${x>1?'s':''} (refus, sans réponse ou non venu)`:''}.`,
@@ -5324,7 +5339,7 @@ Object.assign(L.en,{fNone:'Not invited',notInvited:'Not invited',notInvitedS:'no
   navSugg:'Suggestions',sugg:{title:'Suggestions',sub:'Likely emails for contacts without one (format and domain used by their company), names derived from the address, company derived from the domain. Check, then apply.',ph:'Filter by name, company…',all:'Suggestions to review'},
   noSugg:'No suggestions',noSuggHint:'Every record has the information the tool can complete.',toSugg:'suggestions',sgSafe:'reliable',confL:{high:'reliable',med:'likely',low:'to check'},
   patL:{'p.n':'first.last','pn':'firstlast','p_n':'first_last','p-n':'first-last','n.p':'last.first','np':'lastfirst','n_p':'last_first','i.n':'f.last','in':'flast','n.i':'last.f','ni':'lastf','p.i':'first.l','p':'first','n':'last'},
-  hcBtn:'Copy history…',hcTitle:'Copy history',hcEvents:'Events',hcAllEv:'All',hcYears:'Editions',hcAllY:'All',hcInc:'Include',hcDate:'Date',hcPlace:'Venue',hcCmo:'CMO',hcSubs:'Sub-event detail',hcNone:'Events not invited to',
+  hcBtn:'Copy history…',hcTitle:'Copy history',hcEvents:'Events',hcAllEv:'All',hcYears:'Editions',hcAllY:'All',hcInc:'Include',hcDate:'Date',hcPlace:'Venue',hcCmo:'Invited by',hcSubs:'Sub-event detail',hcNone:'Events not invited to',
   hcPreview:'Preview and copy',hcSaveName:'Name of these criteria (e.g. Tech Meetings)',hcSave:'Save criteria',hcSaved:'Saved criteria',hcSavedT:n=>`Criteria “${n}” saved.`,hcEdN:n=>`${n} edition${n>1?'s':''}`,hcEmpty:'No event matches these criteria.',
   mHist:(n,w,what)=>`Here is the history of <b>${n}</b>${w?` (${w})`:''}${what?` for ${what}`:''}:`,mHistSum:(a,b)=>`${a} attended out of ${b} invitation${b>1?'s':''}.`,
   mPerson:(n,w,a,b,p,r,x)=>`Here is the event history of <b>${n}</b>${w?` (${w})`:''}: ${a} attended out of ${b} invitation${b>1?'s':''} (${p} %)${r?`, ${r} registered without known attendance`:''}${x?`, ${x} absence${x>1?'s':''} (declined, no answer or no-show)`:''}.`,
@@ -8135,6 +8150,7 @@ async function readXlsx(buf){
 /* =========================================================
    MASTER FILE (MarCom Master Builder) : une ligne par client, un bloc de colonnes par événement
    « Événement E1 », « Date E1 », « Lieu E1 », « CMO E1 », [champs perso « X E1 »], « Présence E1 »
+   (en anglais depuis le dictionnaire de données : « EVENT E1 », « DATE E1 », « VENUE E1 », « INVITED BY E1 », « STATUS E1 »)
    ========================================================= */
 const isMasterHeader=r=>r&&r.some(c=>/^(Présence|Presence|Attendance|Status) E\d+$/i.test(String(c??'').trim()))&&r.some(c=>/^(Événement|Evenement|Event) E\d+$/i.test(String(c??'').trim()));
 function findMasterSheet(sheets){ for(const sh of sheets){ const i=sh.rows.slice(0,6).findIndex(isMasterHeader); if(i>=0) return {sh,hi:i}; } return null; }
@@ -8173,8 +8189,8 @@ const REFUSE_RE=/refus|declin|excus|weiger|regret|desinscri|unregist/;
 /* statut de l'étape « Jour J » qui n'est pas une absence = présence, quel que soit son libellé (« Présent(e) », « Venu », « Participé au cocktail »…) */
 const ABSENT_DAY_RE=/absent|no show|noshow|non venu|pas venu|afwezig|not attended|did not attend|excus|refus|declin|annul|cancel/;
 /* colonnes écrites dans la master file à partir des saisies du CRM : elles restent gérées dans le CRM (pas de doublon au retour) */
-const CRM_ONLY=new Set(['notes','statut fiche','secteur','site web','adresse','description societe','groupe referentiel','top 1000 500','strategic client','core 75','gsc','gnpc','cash management sector','rmpm client coverage','coverage pilot country','cm pilot country','pilot cmo','regional cash mgt sales','rcms','rcms pole en charge']);
-const CRM_EVC=new Set(["type d evenement",'evenement principal',"description de l evenement"]);
+const CRM_ONLY=new Set(['notes','statut fiche','secteur','site web','adresse','description societe','groupe referentiel','top 1000 500','strategic client','core 75','gsc','gnpc','cash management sector','rmpm client coverage','coverage pilot country','cm pilot country','pilot cmo','regional cash mgt sales','rcms','rcms pole en charge','rmpm group','record status','company sector','company website','company address','company description','company notes','rcms pole']);
+const CRM_EVC=new Set(["type d evenement",'evenement principal',"description de l evenement",'event type','parent event','event description']);
 const yesish=v=>/^(oui|yes|x|1|vrai|true|ja)$/i.test(String(v||'').trim());
 function importMaster(rows,hi,statusSheet){
   const H=rows[hi].map(x=>String(x??'').trim()), hn=H.map(normName);
@@ -8183,15 +8199,15 @@ function importMaster(rows,hi,statusSheet){
     statusSheet.rows.slice(1).forEach(r=>{ const l=String(r[il<0?0:il]??'').trim(); if(!l) return; SM[normName(l)]={stage:normName(r[ie]??''),col:String(r[ic]??'').replace('#','').trim()}; }); }
   const isNone=l=>{ const n=normName(l), m=SM[n]; return (m&&/automatique|not invited|non invite/.test(m.stage))||isNoneSt(l,''); };
   // colonnes client et blocs d'événements
-  const IGN=new Set(['id client','client id','nb de presences','nb of attendances']), OTHER_E=new Set(['autres e mails','other emails','autres emails']);
-  const STD={'evenement':'event','event':'event','date':'date','lieu':'lieu','venue':'lieu','cmo':'cmo','presence':'status','attendance':'status','status':'status'};
+  const IGN=new Set(['id client','client id','client no','nb de presences','nb of attendances','attendances']), OTHER_E=new Set(['autres e mails','other emails','autres emails']);
+  const STD={'evenement':'event','event':'event','date':'date','lieu':'lieu','venue':'lieu','cmo':'cmo','presence':'status','attendance':'status','status':'status','invited by':'cmo','invite par':'cmo','invite par cmo':'cmo'};
   const cli={}, pext=[], blocks={};
   H.forEach((h,i)=>{ const m=h.match(/^(.*\S)\s+(E\d+)$/);
-    if(m){ const b=blocks[m[2]]=blocks[m[2]]||{code:m[2],ext:[]}; const f=STD[normName(m[1])]; if(f) b[f]=i; else if(!CRM_EVC.has(normName(m[1]))&&!/^info evenement\s/.test(normName(m[1])))b.ext.push([m[1],i]); return; }
+    if(m){ const b=blocks[m[2]]=blocks[m[2]]||{code:m[2],ext:[]}; const f=STD[normName(m[1])]; if(f) b[f]=i; else if(!CRM_EVC.has(normName(m[1]))&&!/^(info evenement|event info)\s/.test(normName(m[1])))b.ext.push([m[1],i]); return; }
     const n=hn[i]; if(!n||IGN.has(n)) return; if(OTHER_E.has(n)){ cli.others=i; return; }
     for(const k of ['prenom','nom','email','societe','poste']) if(cli[k]==null&&COLS_N[k].includes(n)){ cli[k]=i; return; }
     const CRMC={'contact id':'cid','company id':'kid','presse partenaire':'pp','press partner':'pp',telephone:'phone',phone:'phone',linkedin:'linkedin',vip:'vip',interne:'internal',internal:'internal',rmpm:'rmpm','rmpm code':'rmpm','code rmpm':'rmpm'}; if(CRMC[n]&&cli[CRMC[n]]==null){ cli[CRMC[n]]=i; return; }
-    if(CRM_ONLY.has(n)||/^societe\s+[–—-]\s+/i.test(h.normalize('NFD').replace(/[\u0300-\u036f]/g,''))) return;
+    if(CRM_ONLY.has(n)||/^company\s+[–—-]\s+/i.test(h)||/^societe\s+[–—-]\s+/i.test(h.normalize('NFD').replace(/[\u0300-\u036f]/g,''))) return;
     pext.push([h,i]); });
   if(cli.nom==null&&cli.email==null) return {error:t('missingCols')(t('colNames').nom)};
   const bl=Object.values(blocks).filter(b=>b.status!=null);
