@@ -993,6 +993,7 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .lg-none{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;gap:6px}
 .lg-none b{font-size:16px}.lg-none span{color:var(--muted);font-size:14px}
 @media (max-width:760px){.lg-start{flex-wrap:wrap}.lg-base{width:100%}}
+.kx-cid{font-size:11.5px;font-weight:600;letter-spacing:.04em;opacity:.75;margin-top:2px}
 .kp-res{max-height:34vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:3px}
 .kp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;font:inherit;color:var(--ink);cursor:pointer}
 .kp-row:hover{border-color:var(--green);background:var(--green-light)}
@@ -4198,7 +4199,7 @@ window.mmbWake=()=>{if(MMB_DIRTY||MMB_RDIRTY){mmbFresh();render()}};
    ===================================================================== */
 let MMB_PUB_T=0,MMB_PUB_BUSY=false,MMB_PUB_AGAIN=false,MMB_FROM_KX=0,MMB_UPL=false;
 function mmbPubArgs(){ const rows=masterFlat(), st=[['Statut','Étape','Valeurs reconnues','Couleur'],...S.statuses.map(s=>[s.label,s.stage===0?'Automatique (non invité)':(STAGES.find(g=>g.v===s.stage)||{}).l||'',(s.aliases||[]).join(', '),'#'+hex6(s.color)])];
-  return {rows,statuses:st,decisions:mmbDecisions(),ref:C.ref&&C.ref.rows.length?{name:S.ref.name,at:S.ref.at,rows:C.ref.rows.map(r=>Object.assign({},r,{cmoL:splitCmo(r.cmo||'').map(l=>{const k=follow(C.D.cmoMap,norm(l));return C.cmoByKey[k]?C.cmoByKey[k].label:l;}).join(' / ')}))}:null,cmos:C.cmos.map(c=>({label:c.label,variants:Object.keys(c.variants||{}),meta:Object.assign({},c.meta)}))}; }
+  return {rows,statuses:st,decisions:mmbDecisions(),ref:C.ref&&C.ref.rows.length?{name:S.ref.name,at:S.ref.at,rows:C.ref.rows.map(r=>Object.assign({},r,{cmoL:splitCmo(r.cmo||'').map(l=>{const k=follow(C.D.cmoMap,norm(l));return C.cmoByKey[k]?C.cmoByKey[k].label:l;}).join(' / ')}))}:null,cmos:C.cmos.map(c=>({label:c.label,variants:Object.keys(c.variants||{}),meta:Object.assign({},c.meta)})),alias:(S.reg&&S.reg.alias)||{}}; }
 const mmbHash=o=>{ const js=JSON.stringify([o.rows,o.statuses,o.ref&&o.ref.rows,o.decisions]); let h=5381; for(let i=0;i<js.length;i++) h=(Math.imul(h,33)+js.charCodeAt(i))|0; return (h>>>0).toString(36)+'-'+js.length; };
 async function mmbPush(force){
   if(!HOST||!S) return false; if(MMB_PUB_BUSY){ MMB_PUB_AGAIN=true; return false; }
@@ -4216,6 +4217,55 @@ function mmbSchedule(ms){ clearTimeout(MMB_PUB_T); MMB_PUB_T=setTimeout(()=>mmbP
 ACT.publish=async()=>mmbPush(true);
 window.mmbAutoPublish=async()=>{ clearTimeout(MMB_PUB_T); return mmbPush(false); };
 window.mmbPushNow=window.mmbAutoPublish;
+/* =====================================================================
+   IDENTIFIANTS PERMANENTS — CONTACT ID (C-000001), COMPANY ID (CO-00001), EVENT ID (EV-0001), CMO ID (CMO-001)
+   Attribués une fois, jamais recalculés. Un registre garde, pour chaque identifiant, toutes les clés qui l'ont
+   désigné (e-mails, nom + société, variantes de nom). Une fiche retrouve son identifiant même si son nom ou son
+   e-mail changent ; deux fiches fusionnées gardent le plus ancien, l'autre est redirigé vers lui.
+   ===================================================================== */
+const REG_FMT={c:['C-',6],k:['CO-',5],e:['EV-',4],m:['CMO-',3]};
+function regInit(){ S.reg=S.reg||{}; const R=S.reg; R.n=R.n||{c:0,k:0,e:0,m:0}; ['c','k','e','m'].forEach(x=>{ R[x]=R[x]||{}; if(R.n[x]==null) R.n[x]=0; }); R.alias=R.alias||{}; return R; }
+const regFollow=id=>{ const A=(S.reg&&S.reg.alias)||{}; let n=0; while(A[id]&&n++<50) id=A[id]; return id; };
+const regNew=kind=>{ const [p,w]=REG_FMT[kind]; S.reg.n[kind]++; return p+String(S.reg.n[kind]).padStart(w,'0'); };
+function regAssign(kind,items,keysOf){
+  const R=regInit(), M=R[kind], used=new Set(); let ch=false;
+  const ks=items.map(it=>[...new Set(keysOf(it).filter(Boolean))]), out=new Array(items.length);
+  /* 1. le plus ancien des identifiants de ses clés (une fusion garde le plus ancien), sauf s'il est la clé
+        principale d'une autre fiche (deux fiches séparées : chacune garde le sien) */
+  const own={}; items.forEach((it,i)=>{ const a=ks[i][0], id=a&&M[a]?regFollow(M[a]):null; if(id&&own[id]==null) own[id]=i; });
+  items.forEach((it,i)=>{ const c=[...new Set(ks[i].map(k=>M[k]).filter(Boolean).map(regFollow))].sort();
+    const id=c.find(x=>!used.has(x)&&(own[x]==null||own[x]===i)); if(id){ out[i]=id; used.add(id); } });
+  /* 2. sinon l'identifiant le plus ancien de ses autres clés ; sinon un nouvel identifiant */
+  items.forEach((it,i)=>{ if(out[i]) return; const c=[...new Set(ks[i].map(k=>M[k]).filter(Boolean).map(regFollow))].filter(id=>!used.has(id)).sort();
+    out[i]=c[0]||regNew(kind); used.add(out[i]); if(!c[0]) ch=true; });
+  /* 3. toutes les clés pointent vers l'identifiant retenu ; un identifiant absorbé par une fusion est redirigé */
+  items.forEach((it,i)=>{ const id=out[i]; ks[i].forEach(k=>{ const old=M[k]?regFollow(M[k]):null;
+    if(old&&old!==id&&!used.has(old)){ R.alias[old]=id; ch=true; } if(M[k]!==id){ M[k]=id; ch=true; } }); it.uid=id; });
+  return ch;
+}
+function regAll(){
+  if(!S||!C) return; let ch=false;
+  ch=regAssign('c',C.persons,p=>[p.anchor,...p.keys])||ch;
+  const coFrom={}; Object.keys((C.D&&C.D.coMap)||{}).forEach(f=>{ const t=follow(C.D.coMap,f); (coFrom[t]=coFrom[t]||[]).push(f); });
+  const cos=Object.keys(C.coLabel||{}).map(k=>({k}));
+  ch=regAssign('k',cos,o=>[o.k,...Object.keys((C.coVar||{})[o.k]||{}).map(norm),...(coFrom[o.k]||[])])||ch;
+  C.coUid=Object.fromEntries(cos.map(o=>[o.k,o.uid]));
+  ch=regAssign('e',C.evList||[],e=>[e.id,...(e.keys||[])])||ch;
+  ch=regAssign('m',C.cmos||[],c=>[c.key,...Object.keys(c.variants||{}).map(norm)])||ch;
+  if(ch) scheduleSave();
+}
+{const _c3=compute;compute=function(){ const r=_c3.apply(this,arguments); try{ regAll(); }catch(e){ console.warn('ids',e); } return r; }}
+/* lignes « CMO » et « RCMS » (contacts internes) : un identifiant aussi */
+const regSyn=list=>{ const miss=list.filter(p=>!p.uid); if(miss.length&&regAssign('c',miss,p=>[p.anchor||('syn:'+norm((p.prenom||'')+' '+(p.nom||''))+'|'+norm(p.societe||''))])) scheduleSave(); return list; };
+/* master file : CONTACT ID en première colonne, COMPANY ID juste avant la société (remplacent l'ancien « ID client » = rang dans la liste) */
+{const _mm=masterMatrix;masterMatrix=function(){ const M=_mm.apply(this,arguments);
+  if(M.idH[0]==='ID client'){ M.idH.shift(); M.rows.forEach(r=>r.id.shift()); }
+  regSyn(M.rows.map(r=>r.p));
+  const ci=M.idH.indexOf('Société');
+  M.idH.unshift('CONTACT ID'); M.rows.forEach(r=>r.id.unshift(r.p.uid||''));
+  if(ci>=0){ M.idH.splice(ci+1,0,'COMPANY ID'); M.rows.forEach(r=>r.id.splice(ci+1,0,(C.coUid||{})[r.p.coKey]||'')); }
+  return M; }}
+window.mmbIds=()=>({reg:S&&S.reg,persons:C?C.persons.map(p=>[p.uid,p.prenom,p.nom,p.email]):[]});
 /* Instantané des saisies du CRM (fiches et participations ajoutées, informations complémentaires) : remplace le précédent */
 window.mmbCrmHash=()=>(S&&S.crm&&S.crm.hash)||'';
 window.mmbCrmApply=snap=>{ if(!S||!snap) return false; if(S.crm&&S.crm.hash===snap.hash) return true; S.crm=snap; MMB_FROM_KX++; try{ changed(); }finally{ MMB_FROM_KX--; } return true; };
@@ -8005,7 +8055,7 @@ function importMaster(rows,hi,statusSheet){
     if(m){ const b=blocks[m[2]]=blocks[m[2]]||{code:m[2],ext:[]}; const f=STD[normName(m[1])]; if(f) b[f]=i; else if(!CRM_EVC.has(normName(m[1]))&&!/^info evenement\s/.test(normName(m[1])))b.ext.push([m[1],i]); return; }
     const n=hn[i]; if(!n||IGN.has(n)) return; if(OTHER_E.has(n)){ cli.others=i; return; }
     for(const k of ['prenom','nom','email','societe','poste']) if(cli[k]==null&&COLS_N[k].includes(n)){ cli[k]=i; return; }
-    const CRMC={'presse partenaire':'pp','press partner':'pp',telephone:'phone',phone:'phone',linkedin:'linkedin',vip:'vip',interne:'internal',internal:'internal',rmpm:'rmpm','rmpm code':'rmpm','code rmpm':'rmpm'}; if(CRMC[n]&&cli[CRMC[n]]==null){ cli[CRMC[n]]=i; return; }
+    const CRMC={'contact id':'cid','company id':'kid','presse partenaire':'pp','press partner':'pp',telephone:'phone',phone:'phone',linkedin:'linkedin',vip:'vip',interne:'internal',internal:'internal',rmpm:'rmpm','rmpm code':'rmpm','code rmpm':'rmpm'}; if(CRMC[n]&&cli[CRMC[n]]==null){ cli[CRMC[n]]=i; return; }
     if(CRM_ONLY.has(n)||/^societe\s+[–—-]\s+/i.test(h.normalize('NFD').replace(/[\u0300-\u036f]/g,''))) return;
     pext.push([h,i]); });
   if(cli.nom==null&&cli.email==null) return {error:t('missingCols')(t('colNames').nom)};
@@ -8023,7 +8073,7 @@ function importMaster(rows,hi,statusSheet){
     if(!nom&&!em){skipped++;return}
     const px={}; pext.forEach(([h,i])=>{ const v=g(i); if(v) px[h]=v; });
     const others=g(cli.others).split(/[\s,;]+/).filter(isEmail).map(x=>x.toLowerCase());
-    const cliX={}; if(cli.phone!=null&&g(cli.phone))cliX.phone=g(cli.phone); if(cli.linkedin!=null&&g(cli.linkedin))cliX.linkedin=g(cli.linkedin); if(cli.vip!=null)cliX.vip=yesish(g(cli.vip)); if(cli.internal!=null&&g(cli.internal))cliX.internal=yesish(g(cli.internal)); if(cli.rmpm!=null&&g(cli.rmpm))cliX.rmpm=g(cli.rmpm).replace(/\.0+$/,'');if(cli.pp!=null&&g(cli.pp)){const v=normName(g(cli.pp));cliX.pp=/partenaire|partner/.test(v)?'partner':/press/.test(v)?'press':''}
+    const cliX={}; if(cli.phone!=null&&g(cli.phone))cliX.phone=g(cli.phone); if(cli.linkedin!=null&&g(cli.linkedin))cliX.linkedin=g(cli.linkedin); if(cli.vip!=null)cliX.vip=yesish(g(cli.vip)); if(cli.internal!=null&&g(cli.internal))cliX.internal=yesish(g(cli.internal)); if(cli.rmpm!=null&&g(cli.rmpm))cliX.rmpm=g(cli.rmpm).replace(/\.0+$/,'');if(cli.cid!=null&&g(cli.cid))cliX.cid=g(cli.cid);if(cli.kid!=null&&g(cli.kid))cliX.kid=g(cli.kid);if(cli.pp!=null&&g(cli.pp)){const v=normName(g(cli.pp));cliX.pp=/partenaire|partner/.test(v)?'partner':/press/.test(v)?'press':''}
     bl.forEach(b=>{
       const st=g(b.status), none=!st||isNone(st);
       const ev=g(b.event)||(none?bdef[b.code].ev:''); if(!ev) return;
@@ -13904,7 +13954,7 @@ const MRG_MAP={p:()=>MERGES,c:()=>CMERGES,m:()=>CMOMERGES,e:()=>EVMERGES};
 
 /* --- identités avant / après l'envoi de la master file --- */
 function kxIdSnap(){return{
-  p:PEOPLE.map(p=>({id:p.id,em:(p.emails||[]).slice(),full:normName(p.full),soc:normName(p.societe)})),
+  p:PEOPLE.map(p=>({id:p.id,cid:p.cid||'',em:(p.emails||[]).slice(),full:normName(p.full),soc:normName(p.societe)})),
   c:COMPANIES.map(c=>({id:c.id,names:[...new Set([c.name,...(c.spell||[])].map(normName))]})),
   e:EVSTATS.map(s=>({id:s.e.id,name:normName(s.e.name),raw:normName(s.e.raw),date:s.e.date||''}))}}
 const kxMvNotes=(a,b)=>{if(NOTES[a]){NOTES[b]=(NOTES[b]||[]).concat(NOTES[a]);delete NOTES[a]}};
@@ -13935,7 +13985,8 @@ function kxMoveEv(a,b){const S0=EMAP[b];if(!S0)return 0;const e=S0.e;
 function kxIdRemap(S0){let n=0;
   const byE=new Map(),byN=new Map();PEOPLE.forEach(p=>{(p.emails||[]).forEach(e=>{if(!byE.has(e))byE.set(e,p)});const k=normName(p.full);if(!byN.has(k))byN.set(k,[]);byN.get(k).push(p)});
   const taken=new Set(S0.p.map(o=>o.id));
-  S0.p.forEach(o=>{if(PMAP[o.id]||MERGES[o.id])return;let t=null;for(const e of o.em){if(byE.has(e)){t=byE.get(e);break}}
+  const byC=new Map();PEOPLE.forEach(p=>{if(p.cid&&!byC.has(p.cid))byC.set(p.cid,p)});
+  S0.p.forEach(o=>{if(PMAP[o.id]||MERGES[o.id])return;let t=o.cid?byC.get(o.cid)||byC.get(cidFollow(o.cid))||null:null;if(!t)for(const e of o.em){if(byE.has(e)){t=byE.get(e);break}}
     if(!t){const all=byN.get(o.full)||[],nw=all.filter(q=>!taken.has(q.id)),c=nw.length?nw:all;t=c.length===1?c[0]:c.find(q=>normName(q.societe)===o.soc)||null}
     if(t&&t.id!==o.id)n+=kxMovePerson(o.id,t.id)});
   const cByN=new Map();COMPANIES.forEach(c=>[c.name,...(c.spell||[])].forEach(x=>{const k=normName(x);if(k&&!cByN.has(k))cByN.set(k,c)}));
@@ -13953,7 +14004,7 @@ function kxIdRemap(S0){let n=0;
   if(a&&a.quiet){let n=0;while(typeof shEditing==='function'&&shEditing()&&n++<900)await new Promise(r=>setTimeout(r,2000));
     const _t=window.toast;window.toast=(m,err)=>{if(err)_t(m,err)};try{return await _pq.call(this,a)}finally{window.toast=_t}}
   return _pq.call(this,a)}}
-{const H=window.MARCOM_HOST,_pm=H.publishMaster;H.publishMaster=async function(a){const snap=kxIdSnap();const ok=await _pm.call(this,a);if(ok){try{kxIdRemap(snap)}catch(e){console.warn('remap',e)}}return ok}}
+{const H=window.MARCOM_HOST,_pm=H.publishMaster;H.publishMaster=async function(a){if(a&&a.alias&&typeof a.alias==='object')CIDALIAS={...a.alias};const snap=kxIdSnap();const ok=await _pm.call(this,a);if(ok){try{kxIdRemap(snap)}catch(e){console.warn('remap',e)}}return ok}}
 
 
 /* =========================================================
@@ -14313,6 +14364,32 @@ const lgEmpty=()=>!lbxActive().length&&!lbAddIds().length;
    const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
    e.preventDefault();e.stopPropagation();const z=zone();if(z)z.classList.remove('over');
    kxPick(t('kpT'),t('lists').title,ps=>{const cur=new Set(lbAddIds());ps.forEach(p=>cur.add(p.id));LQ.add=[...cur];saveVault();render();toast(t('kpDone')(ps.length))},{file:f})},true);}
+
+
+/* =========================================================
+   IDENTIFIANTS PERMANENTS DANS KONEX
+   Le CONTACT ID et le COMPANY ID viennent de la master file. Konex s'en sert pour retrouver une fiche sans
+   ambiguïté après chaque mise à jour (avant : par e-mail ou par nom), les affiche sur les fiches et les
+   propose à l'export.
+   ========================================================= */
+Object.assign(L.fr,{cidL:'Identifiant',xcCid:'Contact ID'});Object.assign(L.en,{cidL:'ID',xcCid:'Contact ID'});
+{const _bm=buildModel;buildModel=function(){const r=_bm.apply(this,arguments);
+  PEOPLE.forEach(p=>{const x=(p.rows||[]).find(r=>r.cid&&!r.manual)||(p.rows||[]).find(r=>r.cid);p.cid=x?x.cid:''});
+  COMPANIES.forEach(c=>{const x=(c.people||[]).map(p=>(p.rows||[]).find(r=>r.kid)).find(Boolean);c.kid=x?x.kid:''});
+  return r}}
+/* identifiants redirigés par une fusion dans « Importer et contrôler » (C-000875 → C-000874) */
+var CIDALIAS={};
+const cidFollow=id=>{let n=0;while(id&&CIDALIAS[id]&&n++<50)id=CIDALIAS[id];return id};
+{const _vs=vaultState;vaultState=function(){const s=_vs.apply(this,arguments);s.cidAlias=CIDALIAS;return s}}
+{const _as=applyState;applyState=function(s){const r=_as.apply(this,arguments);CIDALIAS=(s&&s.cidAlias&&typeof s.cidAlias==='object')?s.cidAlias:{};return r}}
+/* sur la fiche : l'identifiant, discret, sous le nom */
+{const _dd=drawDrawer;drawDrawer=function(keep){const r=_dd.apply(this,arguments);const top=curTop(),d=$('drawer');
+  if(top&&!top.edit&&(top.type==='person'||top.type==='company')){const o=find[top.type](top.id),id=o&&(top.type==='person'?o.cid:o.kid);
+    const h=d.querySelector('.d-head');if(id&&h&&!h.querySelector('.kx-cid'))(h.querySelector('h2')||h).insertAdjacentHTML('afterend',`<div class="kx-cid">${esc(t('cidL'))} ${esc(id)}</div>`)}
+  return r}}
+/* export : l'identifiant peut être ajouté aux colonnes (indispensable pour une liste d'invités qui reviendra remplie) */
+Object.assign(L.fr.xcX,{cid:'Contact ID'});Object.assign(L.en.xcX,{cid:'Contact ID'});
+{const _xe=kxExtraCols;kxExtraCols=function(hasEv){return[['cid',r=>r.p.cid||''],..._xe.apply(this,arguments)]}}
 
 if(KXD){
   const I=KXD.info,D=I.dirs;
