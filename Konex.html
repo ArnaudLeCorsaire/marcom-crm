@@ -4324,8 +4324,15 @@ function admStats(c,fids){
   return res;
 }
 /* évalue des fichiers hors de la base (quarantaine, nouveaux) sans toucher à la base */
+let ADM_CACHE={k:'',v:{}};
 function admEvalOut(fids){
   if(!fids.length) return {};
+  /* réévaluer seulement si ce qui compte pour ces fichiers a changé (réglages de leurs feuilles, événements, statuts, décisions) */
+  let key=''; try{ key=JSON.stringify([fids,fids.map(id=>{ const f=S.files.find(x=>x.id===id); return f?[f.importedAt,f.sheetIds.map(s=>S.maps[s])]:0; }),S.eventsMeta,S.statuses,S.log.length,S.files.length,S.ref&&S.ref.at]); }catch(_){ key=''; }
+  if(key&&ADM_CACHE.k===key) return ADM_CACHE.v;
+  const v=admEvalOut0(fids); if(key) ADM_CACHE={k:key,v}; return v;
+}
+function admEvalOut0(fids){
   const keepC=C, dirty=typeof MMB_DIRTY!=='undefined'?MMB_DIRTY:false; FS_ONLY=new Set(fids); ADM_BUSY=true;
   try{ compute(); return admStats(C,fids); }
   finally{ FS_ONLY=null; ADM_BUSY=false; C=keepC; try{ MMB_DIRTY=dirty; }catch(_){} }
@@ -4894,7 +4901,7 @@ const L={
   fr:{
     appName:'Konex', byAuthor:'by MarCom', menu:'Menu', quality:'Contrôle', dataL:'Données',
     navPeople:'Rechercher une personne', navEmails:'Rechercher un e-mail', navCompanies:'Rechercher une entreprise', navEvents:'Rechercher un événement',
-    navDups:'Doublons de contacts', navSwaps:'Inversions nom/prénom', navTypos:'Fautes de frappe', navCoDups:"Doublons d'entreprises", navFields:'Champs incohérents', navLists:'Créer une liste', navImport:'Importer des données',
+    navDups:'Doublons de contacts', navSwaps:'Inversions nom/prénom', navTypos:'Fautes de frappe', navCoDups:"Doublons d'entreprises", navFields:'Champs incohérents', navLists:'Gestion des listes', navImport:'Importer des données',
     template:'Télécharger le modèle', exportNotes:'Exporter les notes', importNotes:'Importer des notes',
     footerDemo:"Données d'exemple. Importez vos fichiers depuis « Importer des données ». Données chiffrées sur ce poste.",
     footerFiles:(n,r)=>`${n} fichier${n>1?'s':''} importé${n>1?'s':''} · ${r} lignes. Données chiffrées sur ce poste.`,
@@ -4954,7 +4961,7 @@ const L={
     confirmCoMerge:(a,b)=>`Fusionner « ${a} » dans « ${b} » ? Ses contacts et ses notes seront regroupés sous « ${b} ». Vous pourrez annuler depuis l'onglet Doublons d'entreprises.`,
     coIgnoredDone:'Marquées comme deux entreprises différentes.', moreN:n=>`+ ${n} autre${n>1?'s':''}`,
     sortL:'Trier', sAZ:'A → Z', sZA:'Z → A', sFirst:'Prénom A → Z', sMostPres:'Plus de présences', sMostContacts:'Plus de contacts', sRecent:'Plus récents', sOld:'Plus anciens', sCo:'Entreprise A → Z', coFilter:'Entreprises', coAll:'toutes', coSel:n=>`${n} sélectionnées`, coSearch:'Rechercher une entreprise…', selAll:'Tout cocher', selNone:'Tout décocher', only:'Uniquement',
-    lists:{title:'Créer une liste',sub:"Répondez à quelques questions simples : Konex trouve les bonnes personnes, puis vous copiez les e-mails, téléchargez la liste ou l’ajoutez à un événement.",ph:'Chercher une personne dans la liste (nom, société, e-mail…)',all:''},
+    lists:{title:'Gestion des listes',sub:"Répondez à quelques questions simples : Konex trouve les bonnes personnes, puis vous copiez les e-mails, téléchargez la liste ou l’ajoutez à un événement.",ph:'Chercher une personne dans la liste (nom, société, e-mail…)',all:''},
     lbEvents:'Événements', lbEvAll:'aucun filtre', lbEvSel:n=>`${n} événements`, lbEvSearch:'Rechercher un événement…', byYear:'Par année :',
     lbStatus:'Statut à ces événements', stAny:'Inscrits', stPresent:'Présents', stAbsent:'Absents (inscrits non venus)',
     lbCos:'Entreprises', lbCoAll:'toutes', lbKind:'Type de contact', kAll:'Tous', kExt:'Externes uniquement', kInt:'Internes uniquement',
@@ -5020,7 +5027,7 @@ const L={
   en:{
     appName:'Konex', byAuthor:'by MarCom', menu:'Search', quality:'Quality', dataL:'Data',
     navPeople:'Search for a person', navEmails:'Search for an email', navCompanies:'Search for a company', navEvents:'Search for an event',
-    navDups:'Duplicate contacts', navSwaps:'Swapped names', navTypos:'Possible typos', navCoDups:'Duplicate companies', navFields:'Misplaced fields', navLists:'Create a list', navImport:'Import data',
+    navDups:'Duplicate contacts', navSwaps:'Swapped names', navTypos:'Possible typos', navCoDups:'Duplicate companies', navFields:'Misplaced fields', navLists:'List management', navImport:'Import data',
     template:'Download template', exportNotes:'Export notes', importNotes:'Import notes',
     footerDemo:'Sample data. Import your files from "Import data". Data is encrypted on this computer.',
     footerFiles:(n,r)=>`${n} file${n>1?'s':''} imported · ${r} rows. Data is encrypted on this computer.`,
@@ -5080,7 +5087,7 @@ const L={
     confirmCoMerge:(a,b)=>`Merge "${a}" into "${b}"? Its contacts and notes will be grouped under "${b}". You can undo this from Duplicate companies.`,
     coIgnoredDone:'Marked as two different companies.', moreN:n=>`+ ${n} more`,
     sortL:'Sort', sAZ:'A → Z', sZA:'Z → A', sFirst:'First name A → Z', sMostPres:'Most attendances', sMostContacts:'Most contacts', sRecent:'Most recent', sOld:'Oldest', sCo:'Company A → Z', coFilter:'Companies', coAll:'all', coSel:n=>`${n} selected`, coSearch:'Search for a company…', selAll:'Select all', selNone:'Clear all', only:'Only',
-    lists:{title:'Create a list',sub:'Answer a few simple questions: Konex finds the right people, then copy the emails, download the list or add it to an event.',ph:'Filter the result by name, company, job title, email…',all:''},
+    lists:{title:'List management',sub:'Answer a few simple questions: Konex finds the right people, then copy the emails, download the list or add it to an event.',ph:'Filter the result by name, company, job title, email…',all:''},
     lbEvents:'Events', lbEvAll:'no filter', lbEvSel:n=>`${n} events`, lbEvSearch:'Search for an event…', byYear:'By year:',
     lbStatus:'Status at these events', stAny:'Registered', stPresent:'Attended', stAbsent:'Absent (registered, did not come)',
     lbCos:'Companies', lbCoAll:'all', lbKind:'Contact type', kAll:'All', kExt:'External only', kInt:'Internal only',
@@ -5355,7 +5362,7 @@ Object.assign(L.fr,{lbOnly:l=>`uniquement : ${l}`,lbNoAtt:l=>`Pas de données de
   kAllN:'Tous',navAsk:'Poser une question',ask:{title:'Poser une question',sub:"Interrogez vos données en langage courant : personnes, entreprises, événements, CMO, années, statuts. Tout est calculé sur ce poste, hors ligne.",ph:'',all:''},
   askPh:'Ex. Qui de Fintra était présent aux Rencontres Techs 2025 ?',askBtn:'Demander',askUnd:'Compris :',askNone:"Je n'ai reconnu aucun élément connu dans cette question.",
   askHelp:"Citez un événement (ou sa famille, avec ou sans l'année), une entreprise, un CMO ou une personne, et ce que vous cherchez : qui, combien, taux, classement, présents, inscrits, refus, sans réponse, pas venus, non conviés, jamais venus, VIP, internes, externes.",
-  askToList:'Ouvrir dans « Créer une liste »',askTooMany:n=>`… et ${n} autres. Ouvrez la liste complète dans « Créer une liste ».`,askPeople:n=>`${n} personne${n>1?'s':''}`,
+  askToList:'Ouvrir dans « Gestion des listes »',askTooMany:n=>`… et ${n} autres. Ouvrez la liste complète dans « Gestion des listes ».`,askPeople:n=>`${n} personne${n>1?'s':''}`,
   askSum:(i,a,r,x)=>`${i} invité${i>1?'s':''} · ${a} présent${a>1?'s':''} (${i?Math.round(a/i*100):0} %) · ${r} inscrit${r>1?'s':''} · ${x} absent${x>1?'s':''}`,
   askNoAtt:'présence non connue',askInvOnly:'réponses et présence non connues (invitations seulement)',askRank:(d,m)=>`Classement des ${d} par ${m}`,askDims:{co:'entreprises',cmo:'CMO',ev:'événements',people:'personnes'},askMetric:{pres:'présences',inv:'invitations',rate:'taux de présence'},
   askNever:'jamais venus',askEvt:'événement',askCo:'entreprise',askCmo:'CMO',askPerson:'personne',askYear:'année',askStatus:'statut',askKind:'type',
@@ -5369,7 +5376,7 @@ Object.assign(L.en,{lbOnly:l=>`only: ${l}`,lbNoAtt:l=>`No attendance data (sign-
   kAllN:'All',navAsk:'Ask a question',ask:{title:'Ask a question',sub:'Query your data in plain language: people, companies, events, CMOs, years, statuses. Everything is computed on this computer, offline.',ph:'',all:''},
   askPh:'e.g. Who from Fintra attended Tech Meetings 2025?',askBtn:'Ask',askUnd:'Understood:',askNone:'I did not recognise any known item in this question.',
   askHelp:'Mention an event (or its family, with or without the year), a company, a CMO or a person, and what you are looking for: who, how many, rate, ranking, attended, registered, declined, no answer, no-show, not invited, never attended, VIP, internal, external.',
-  askToList:'Open in “Create a list”',askTooMany:n=>`… and ${n} more. Open the full list in “Create a list”.`,askPeople:n=>`${n} ${n>1?'people':'person'}`,
+  askToList:'Open in “List management”',askTooMany:n=>`… and ${n} more. Open the full list in “List management”.`,askPeople:n=>`${n} ${n>1?'people':'person'}`,
   askSum:(i,a,r,x)=>`${i} invited · ${a} attended (${i?Math.round(a/i*100):0} %) · ${r} registered · ${x} absent`,
   askNoAtt:'attendance unknown',askInvOnly:'answers and attendance unknown (invitations only)',askRank:(d,m)=>`Ranking of ${d} by ${m}`,askDims:{co:'companies',cmo:'CMOs',ev:'events',people:'people'},askMetric:{pres:'attendances',inv:'invitations',rate:'attendance rate'},
   askNever:'never attended',askEvt:'event',askCo:'company',askCmo:'CMO',askPerson:'person',askYear:'year',askStatus:'status',askKind:'type',
@@ -5383,14 +5390,14 @@ Object.assign(L.fr,{presDeduced:'Présent (vu à une partie de l\'événement)',
   entList:'Voir la liste des contacts',entExport:'Exporter (Excel)',entCopy:'Copier les e-mails',sEntity:'Entité A → Z',lbEnts:'Entités CMO',entAllL:'Toutes les entités',cmoListBtn:'Liste de ses clients',
   addNew:{people:'Ajouter une personne',companies:'Ajouter une entreprise',events:'Ajouter un événement',cmos:'Ajouter un CMO'},newTitle:{person:'Nouvelle personne',company:'Nouvelle entreprise',event:'Nouvel événement',cmo:'Nouveau CMO'},
   create:'Créer la fiche',created:'Fiche créée.',exists:n=>`Cette fiche existe déjà : ${n}. Elle a été ouverte.`,manualChip:'ajout manuel',manualDel:'Supprimer cette fiche',manualDelQ:n=>`Supprimer la fiche « ${n} » créée à la main ?`,manualDeleted:'Fiche supprimée.',
-  xTitle:'Informations complémentaires',xHint:"Ajoutez toute information utile : elle s'affiche sur la fiche, et pour les personnes elle devient un filtre, un tri et une colonne de « Créer une liste ».",xKey:'Nom du champ (ex. Langue)',xVal:'Valeur',xAdd:'+ Ajouter une information',
+  xTitle:'Informations complémentaires',xHint:"Ajoutez toute information utile : elle s'affiche sur la fiche, et pour les personnes elle devient un filtre, un tri et une colonne de « Gestion des listes ».",xKey:'Nom du champ (ex. Langue)',xVal:'Valeur',xAdd:'+ Ajouter une information',
   apTitle:'Ajouter un participant',apWho:'Personne (nom, société ou e-mail)',apEv:'Événement',apStatus:'Statut',apCmo:'CMO (facultatif)',apAdd:'Ajouter',apPerson:'Ajouter à un événement',apUnknown:"Choisissez une personne de la liste (ou créez-la d'abord dans « Rechercher une personne »).",apUnknownEv:'Choisissez un événement de la liste.',apDone:'Participation ajoutée.',apDel:'Participation retirée.',apDelQ:'Retirer cette participation ajoutée à la main ?'});
 Object.assign(L.en,{presDeduced:'Attended (seen at part of the event)',entAll:'All entities',entNone:'No entity',entL:'Entity',entCmos:n=>`${n} CMO${n>1?'s':''}`,entClients:n=>`${n} client contact${n>1?'s':''}`,
   entPanel:(e,c,n)=>`${e}`,entSub:(c,n)=>`${c} CMO${c>1?'s':''} · ${n} client contact${n>1?'s':''}`,
   entList:'See the contact list',entExport:'Export (Excel)',entCopy:'Copy emails',sEntity:'Entity A → Z',lbEnts:'CMO entities',entAllL:'All entities',cmoListBtn:'List of their clients',
   addNew:{people:'Add a person',companies:'Add a company',events:'Add an event',cmos:'Add a CMO'},newTitle:{person:'New person',company:'New company',event:'New event',cmo:'New CMO'},
   create:'Create',created:'Record created.',exists:n=>`This record already exists: ${n}. It has been opened.`,manualChip:'added manually',manualDel:'Delete this record',manualDelQ:n=>`Delete the record “${n}” created manually?`,manualDeleted:'Record deleted.',
-  xTitle:'Additional information',xHint:'Add any useful information: it appears on the record, and for people it becomes a filter, a sort and a column in “Create a list”.',xKey:'Field name (e.g. Language)',xVal:'Value',xAdd:'+ Add information',
+  xTitle:'Additional information',xHint:'Add any useful information: it appears on the record, and for people it becomes a filter, a sort and a column in “List management”.',xKey:'Field name (e.g. Language)',xVal:'Value',xAdd:'+ Add information',
   apTitle:'Add a participant',apWho:'Person (name, company or email)',apEv:'Event',apStatus:'Status',apCmo:'CMO (optional)',apAdd:'Add',apPerson:'Add to an event',apUnknown:'Choose a person from the list (or create them first in “Search a person”).',apUnknownEv:'Choose an event from the list.',apDone:'Participation added.',apDel:'Participation removed.',apDelQ:'Remove this manually added participation?'});
 Object.assign(L.fr,{navBuildL:'Construire',navBuilder:'Importer et contrôler',builder:{title:'Importer et contrôler',sub:'',ph:'',all:''},
   bMigT:'Récupérer les données de votre Master Builder',bMigP:"Ce poste contient les données de l'ancien Master Builder (fichiers importés, correspondances, décisions, corrections). Elles sont chiffrées avec son propre mot de passe : saisissez-le une seule fois pour les reprendre dans Konex. Le Master Builder d'origine n'est pas modifié.",
@@ -5589,11 +5596,19 @@ function vaultBytes(){
   const h=te.encode(js.slice(0,i)),tl=te.encode(js.slice(i+mk.length)),out=new Uint8Array(h.length+VROWS.bytes.length+tl.length);
   out.set(h,0);out.set(VROWS.bytes,h.length);out.set(tl,h.length+VROWS.bytes.length);return out;
 }
+/* bases enregistrées avant : on retire les lignes « non invité » des personnes qui ont au moins une vraie participation */
+function kxCompactRows(rows){
+  if(!Array.isArray(rows)||rows.length<2000||!rows.some(r=>r&&r.none)) return rows;
+  const k=r=>(r.src||'')+'|'+(r.pid||r.cid||(r.email?String(r.email).toLowerCase():'')||normName((r.prenom||'')+' '+(r.nom||''))+'|'+normName(r.societe||''));
+  const has=new Set(); rows.forEach(r=>{ if(!r.none&&!r.evOnly) has.add(k(r)); });
+  const once=new Set();
+  return rows.filter(r=>{ if(!r.none) return true; const x=k(r); if(has.has(x)||once.has(x)) return false; once.add(x); return true; });
+}
 function applyState(s){
   // Versions précédentes : un seul fichier décrit par « meta »
   if(!s.sources&&s.rows&&s.meta){s.sources=[{id:'s1',name:s.meta.file,sheet:'',ext:'csv',date:s.meta.date,n:s.rows.length,skipped:0,cols:[],fallback:''}];s.rows.forEach(r=>r.src='s1')}
   SOURCES=s.sources||[];
-  ROWS=SOURCES.length&&s.rows?s.rows:demoRows();
+  ROWS=SOURCES.length&&s.rows?kxCompactRows(s.rows):demoRows();
   if(!(SOURCES.length&&s.rows))SOURCES=[];
   MERGES=s.merges||{}; IGNORED=s.ignored||{}; NOTES=s.notes||demoNotes();
   EVMETA=s.evmeta||(SOURCES.length?{}:demoEvMeta());
@@ -8225,6 +8240,9 @@ function importMaster(rows,hi,statusSheet){
     const px={}; pext.forEach(([h,i])=>{ const v=g(i); if(v) px[h]=v; });
     const others=g(cli.others).split(/[\s,;]+/).filter(isEmail).map(x=>x.toLowerCase());
     const cliX={}; if(cli.phone!=null&&g(cli.phone))cliX.phone=g(cli.phone); if(cli.linkedin!=null&&g(cli.linkedin))cliX.linkedin=g(cli.linkedin); if(cli.vip!=null)cliX.vip=yesish(g(cli.vip)); if(cli.internal!=null&&g(cli.internal))cliX.internal=yesish(g(cli.internal)); if(cli.rmpm!=null&&g(cli.rmpm))cliX.rmpm=g(cli.rmpm).replace(/\.0+$/,'');if(cli.cid!=null&&g(cli.cid))cliX.cid=g(cli.cid);if(cli.kid!=null&&g(cli.kid))cliX.kid=g(cli.kid);if(cli.pp!=null&&g(cli.pp)){const v=normName(g(cli.pp));cliX.pp=/partenaire|partner/.test(v)?'partner':/press/.test(v)?'press':''}
+    /* « non invité » : aucune information (la personne n'était pas dans le fichier de l'événement). On ne garde qu'une ligne
+       pour une personne sans aucune participation, afin qu'elle existe ; sinon la base contiendrait une ligne par personne ET par événement */
+    const mine=[], out0=out; { const out=mine;
     bl.forEach(b=>{
       const st=g(b.status), none=!st||isNone(st);
       const ev=g(b.event)||(none?bdef[b.code].ev:''); if(!ev) return;
@@ -8237,7 +8255,8 @@ function importMaster(rows,hi,statusSheet){
         present,reg,status:st,stage:sm.stage||'',stColor:sm.col||'',cmo:g(b.cmo),ext,pext:px,others,evId:multi?key+' @'+(dt.d||'sans-date'):key,...cliX};
       if(isEmail(row.poste)||(row.email&&!isEmail(row.email))||isEmail(row.societe))row.raw=r.map(x=>String(x??'').trim());
       out.push(row);
-    });
+    }); }
+    const real=mine.filter(x=>!x.none); out0.push(...(real.length?real:mine.slice(0,1)));
   });
   if(!out.length)return{error:t('emptyFile')};
   return{rows:out,skipped,cols:['prenom','nom','email','societe','poste','event','date','lieu','present'].filter(k=>k!=='prenom'||cli.prenom!=null),fallback:'',headers:H,map:{},master:true};
@@ -8877,7 +8896,7 @@ Object.assign(L.fr,{
   tutoS:[['Rechercher un contact','Tapez « Lambert » dans la barre de recherche, puis cliquez sur la carte d\'Éric Lambert pour ouvrir sa fiche.'],
     ['Copier la fiche pour Teams','Sur la fiche ouverte, cliquez sur « Copier la fiche ». Vous pourriez maintenant la coller dans Teams.'],
     ['Filtrer les entreprises Top 500','Fermez la fiche, cliquez sur l\'onglet « Entreprises », puis sur le filtre « Top 500 ».'],
-    ['Créer une liste et l\'exporter','Cliquez sur « Créer une liste » dans le menu de gauche, puis sur « Exporter ». Vous pouvez d\'abord ajouter un critère, par exemple un événement.'],
+    ['Créer une liste et l\'exporter','Cliquez sur « Gestion des listes » dans le menu de gauche, puis sur « Exporter ». Vous pouvez d\'abord ajouter un critère, par exemple un événement.'],
     ['Compléter une information','Ouvrez une fiche de personne, cliquez sur « Compléter », ajoutez un numéro de téléphone puis « Enregistrer ».']]
 });
 Object.assign(L.en,{
@@ -10289,7 +10308,7 @@ const _as25=applyState;applyState=function(s){if(!ADMIN&&s)s=srcScrub(JSON.parse
    - un même filtre accepte plusieurs valeurs (régions de CMO, entités, classements, valeurs d'un champ…) :
      une fiche est retenue si elle correspond à AU MOINS UNE des valeurs choisies ;
    - des filtres différents se combinent (ET) ;
-   - « Créer une liste » : on part de toute la base et on ajoute seulement les critères utiles.
+   - « Gestion des listes » : on part de toute la base et on ajoute seulement les critères utiles.
    ========================================================= */
 Object.assign(L.fr,{mvN:n=>`${n} sélectionnés`,mvAll:'Tous',mvSearch:'Rechercher…',regL:'Région',regNone:'Sans région',emptyV:'(vide)',
   lbxQ:'Qui voulez-vous cibler ?',lbxClients:'Des clients',lbxCmos:'Des CMO',
@@ -10599,11 +10618,11 @@ Object.assign(L.fr,{
   plName:'Nom de l\'événement',plDate:'Date',plTime:'Heure (facultatif)',plPlace:'Lieu',plType:'Type',plDesc:'Description',plCreate:'Créer l\'événement',plSave:'Enregistrer',plContinue:'Continuer',plBack:'‹ Retour',
   plNeedName:'Indiquez le nom de l\'événement.',plNeedEv:'Choisissez un événement.',plCreated:'Événement créé.',plCreatedStd:'Événement proposé : il sera visible dans la master file après validation par un administrateur.',
   plNoShare:'Base partagée non connectée : l\'événement reste sur ce poste tant que vous ne l\'avez pas connectée.',
-  plGuests:'Invités',plAdd:'+ Ajouter des invités',plAddT:'Ajouter des invités',plAddSearch:'Rechercher un contact',plAddSearchPh:'Nom, société ou e-mail…',plAddList:'Depuis une liste enregistrée',plSrcS:'Une personne',plSrcL:'Mes listes',plSrcE:'Autres événements',plSrcX:'Fichier Excel',plSrcP:'Coller une liste',plAddSearchH:'Tapez un nom, une société ou un e-mail, puis choisissez dans la liste.',plAddListH:'Cochez une ou plusieurs listes, puis « Appliquer ». Les personnes présentes dans plusieurs listes ne sont ajoutées qu’une fois.',plNoLists:'Vous n’avez pas encore de liste enregistrée. Créez-en une dans « Créer une liste ».',plAddEvH:'Cochez un ou plusieurs événements, choisissez qui reprendre, puis « Appliquer ».',plEvFilter:'Filtrer les événements…',plWho:'Qui reprendre ?',plApply:'Appliquer',plPickOne:'Cochez au moins une case.',plNSel:n=>`${n} cochée${n>1?'s':''}`,plAddXH:'Un fichier Excel ou CSV avec au moins une colonne e-mail (nom, prénom et société sont repris s’ils existent).',plAddXDrop:'Déposez le fichier ici ou cliquez pour le choisir',plAddXSum:(n,k,nw)=>`${n} personne${n>1?'s':''} trouvée${n>1?'s':''} · ${k} déjà dans Konex · ${nw} nouvelle${nw>1?'s':''} pour cet événement`,plAddXBtn:n=>`Ajouter ${n} invité${n>1?'s':''}`,plAddEv:'Depuis un autre événement',plAddPaste:'Collez des noms ou des adresses e-mail (un par ligne, ou copiés depuis Excel).',plAddPastePh:'Marie Dupont\njean.martin@exemple.be\nPieter Janssens\tAcme SA',plAddBtn:'Ajouter',plAdded:n=>`${n} invité${n>1?'s':''} ajouté${n>1?'s':''}.`,plNoneAdded:'Aucun nouvel invité (déjà sur la liste).',
+  plGuests:'Invités',plAdd:'+ Ajouter des invités',plAddT:'Ajouter des invités',plAddSearch:'Rechercher un contact',plAddSearchPh:'Nom, société ou e-mail…',plAddList:'Depuis une liste enregistrée',plSrcS:'Une personne',plSrcL:'Mes listes',plSrcE:'Autres événements',plSrcX:'Fichier Excel',plSrcP:'Coller une liste',plAddSearchH:'Tapez un nom, une société ou un e-mail, puis choisissez dans la liste.',plAddListH:'Cochez une ou plusieurs listes, puis « Appliquer ». Les personnes présentes dans plusieurs listes ne sont ajoutées qu’une fois.',plNoLists:'Vous n’avez pas encore de liste enregistrée. Créez-en une dans « Gestion des listes ».',plAddEvH:'Cochez un ou plusieurs événements, choisissez qui reprendre, puis « Appliquer ».',plEvFilter:'Filtrer les événements…',plWho:'Qui reprendre ?',plApply:'Appliquer',plPickOne:'Cochez au moins une case.',plNSel:n=>`${n} cochée${n>1?'s':''}`,plAddXH:'Un fichier Excel ou CSV avec au moins une colonne e-mail (nom, prénom et société sont repris s’ils existent).',plAddXDrop:'Déposez le fichier ici ou cliquez pour le choisir',plAddXSum:(n,k,nw)=>`${n} personne${n>1?'s':''} trouvée${n>1?'s':''} · ${k} déjà dans Konex · ${nw} nouvelle${nw>1?'s':''} pour cet événement`,plAddXBtn:n=>`Ajouter ${n} invité${n>1?'s':''}`,plAddEv:'Depuis un autre événement',plAddPaste:'Collez des noms ou des adresses e-mail (un par ligne, ou copiés depuis Excel).',plAddPastePh:'Marie Dupont\njean.martin@exemple.be\nPieter Janssens\tAcme SA',plAddBtn:'Ajouter',plAdded:n=>`${n} invité${n>1?'s':''} ajouté${n>1?'s':''}.`,plNoneAdded:'Aucun nouvel invité (déjà sur la liste).',
   plRemoved:n=>`${n} invité${n>1?'s':''} retiré${n>1?'s':''} de la liste.`,plRemoveQ:n=>`Retirer ${n} invité${n>1?'s':''} de la liste ?`,
   plAll:'Tous',plInt:'Internes',plExt:'Externes',plMine:'Mes envois',plSearchG:'Filtrer les invités…',
   plSt:{todo:'À inviter',sent:'Invité',acc:'Accepté',dec:'Refusé',tent:'Peut-être',reg:'Inscrit',can:'Désinscrit',open:'Ouvert',click:'Cliqué',bounce:'Erreur d\'envoi',noemail:'Sans e-mail'},
-  plStF:{all:'Tous les statuts',todo:'À inviter',sent:'Invités sans réponse',acc:'Réponses positives',dec:'Refus',noemail:'Sans e-mail'},
+  plStF:{all:'Tous les statuts',todo:'À inviter',sent:'Invités sans réponse',acc:'Réponses positives',dec:'Refus'},
   plSentOn:(d,by)=>`le ${d}${by?' par '+by:''}`,plRelOn:d=>`relancé le ${d}`,plAddedBy:(by,d)=>`ajouté par ${by||'—'} le ${d}`,
   plSel:n=>`${n} sélectionné${n>1?'s':''}`,plMarkSent:'Marquer comme envoyé…',plRemove:'Retirer de la liste',plCopyEmails:'Copier les e-mails',plSelAll:'Tout sélectionner',
   plNoGuests:'Aucun invité pour l\'instant.',plNoGuestsH:'Ajoutez des invités depuis une liste, un autre événement ou en collant des adresses.',plMore:n=>`Afficher ${n} de plus`,
@@ -10643,11 +10662,11 @@ Object.assign(L.en,{
   plName:'Event name',plDate:'Date',plTime:'Time (optional)',plPlace:'Venue',plType:'Type',plDesc:'Description',plCreate:'Create the event',plSave:'Save',plContinue:'Continue',plBack:'‹ Back',
   plNeedName:'Enter the event name.',plNeedEv:'Choose an event.',plCreated:'Event created.',plCreatedStd:'Event proposed: it will appear in the master file once an administrator validates it.',
   plNoShare:'Shared base not connected: the event stays on this computer until you connect it.',
-  plGuests:'Guests',plAdd:'+ Add guests',plAddT:'Add guests',plAddSearch:'Search for a contact',plAddSearchPh:'Name, company or email…',plAddList:'From a saved list',plSrcS:'One person',plSrcL:'My lists',plSrcE:'Other events',plSrcX:'Excel file',plSrcP:'Paste a list',plAddSearchH:'Type a name, a company or an email, then pick from the list.',plAddListH:'Tick one or more lists, then “Apply”. People found in several lists are added only once.',plNoLists:'You have no saved list yet. Create one in “Create a list”.',plAddEvH:'Tick one or more events, choose who to take, then “Apply”.',plEvFilter:'Filter events…',plWho:'Who to take?',plApply:'Apply',plPickOne:'Tick at least one box.',plNSel:n=>`${n} ticked`,plAddXH:'An Excel or CSV file with at least one email column (name, first name and company are used when present).',plAddXDrop:'Drop the file here or click to choose it',plAddXSum:(n,k,nw)=>`${n} ${n>1?'people':'person'} found · ${k} already in Konex · ${nw} new for this event`,plAddXBtn:n=>`Add ${n} guest${n>1?'s':''}`,plAddEv:'From another event',plAddPaste:'Paste names or email addresses (one per line, or copied from Excel).',plAddPastePh:'Marie Dupont\njean.martin@example.com\nPieter Janssens\tAcme SA',plAddBtn:'Add',plAdded:n=>`${n} guest${n>1?'s':''} added.`,plNoneAdded:'No new guest (already on the list).',
+  plGuests:'Guests',plAdd:'+ Add guests',plAddT:'Add guests',plAddSearch:'Search for a contact',plAddSearchPh:'Name, company or email…',plAddList:'From a saved list',plSrcS:'One person',plSrcL:'My lists',plSrcE:'Other events',plSrcX:'Excel file',plSrcP:'Paste a list',plAddSearchH:'Type a name, a company or an email, then pick from the list.',plAddListH:'Tick one or more lists, then “Apply”. People found in several lists are added only once.',plNoLists:'You have no saved list yet. Create one in “List management”.',plAddEvH:'Tick one or more events, choose who to take, then “Apply”.',plEvFilter:'Filter events…',plWho:'Who to take?',plApply:'Apply',plPickOne:'Tick at least one box.',plNSel:n=>`${n} ticked`,plAddXH:'An Excel or CSV file with at least one email column (name, first name and company are used when present).',plAddXDrop:'Drop the file here or click to choose it',plAddXSum:(n,k,nw)=>`${n} ${n>1?'people':'person'} found · ${k} already in Konex · ${nw} new for this event`,plAddXBtn:n=>`Add ${n} guest${n>1?'s':''}`,plAddEv:'From another event',plAddPaste:'Paste names or email addresses (one per line, or copied from Excel).',plAddPastePh:'Marie Dupont\njean.martin@example.com\nPieter Janssens\tAcme SA',plAddBtn:'Add',plAdded:n=>`${n} guest${n>1?'s':''} added.`,plNoneAdded:'No new guest (already on the list).',
   plRemoved:n=>`${n} guest${n>1?'s':''} removed from the list.`,plRemoveQ:n=>`Remove ${n} guest${n>1?'s':''} from the list?`,
   plAll:'All',plInt:'Internals',plExt:'Externals',plMine:'My sends',plSearchG:'Filter guests…',
   plSt:{todo:'To invite',sent:'Invited',acc:'Accepted',dec:'Declined',tent:'Maybe',reg:'Registered',can:'Unsubscribed',open:'Opened',click:'Clicked',bounce:'Delivery error',noemail:'No email'},
-  plStF:{all:'All statuses',todo:'To invite',sent:'Invited, no answer',acc:'Positive answers',dec:'Declined',noemail:'No email'},
+  plStF:{all:'All statuses',todo:'To invite',sent:'Invited, no answer',acc:'Positive answers',dec:'Declined'},
   plSentOn:(d,by)=>`on ${d}${by?' by '+by:''}`,plRelOn:d=>`reminded on ${d}`,plAddedBy:(by,d)=>`added by ${by||'—'} on ${d}`,
   plSel:n=>`${n} selected`,plMarkSent:'Mark as sent…',plRemove:'Remove from the list',plCopyEmails:'Copy emails',plSelAll:'Select all',
   plNoGuests:'No guest yet.',plNoGuestsH:'Add guests from a list, another event or by pasting addresses.',plMore:n=>`Show ${n} more`,
@@ -12500,9 +12519,9 @@ Object.assign(L.fr,{
   arIntro:['Bonne question ! Je regarde ça…','Je cherche dans la base, une seconde…','Voyons voir…','Je m’en occupe tout de suite.'],
   arFound:['Voici ce que j’ai trouvé 👇','Et voilà :','J’ai trouvé ceci :'],
   arUnd:'J’ai compris :',arMore:n=>`… et ${n} autre${n>1?'s':''}.`,arNobody:'Je n’ai trouvé personne qui corresponde exactement. Essayez peut-être une autre année ou un autre statut.',
-  arTipList:'Pour aller plus loin, ouvrez « Créer une liste » : vous pourrez ajouter autant de critères que nécessaire, puis copier les e-mails ou télécharger la liste en Excel.',
+  arTipList:'Pour aller plus loin, ouvrez « Gestion des listes » : vous pourrez ajouter autant de critères que nécessaire, puis copier les e-mails ou télécharger la liste en Excel.',
   arTipFiche:'Vous trouverez tout le détail sur sa fiche : cliquez sur son nom.',arTipStats:'Les graphiques complets sont dans « Statistiques ».',
-  arBtnList:'Ouvrir dans « Créer une liste »',arBtnStats:'Voir les statistiques',arBtnEv:'Ouvrir l’événement',arBtnEvents:'Voir les événements',
+  arBtnList:'Ouvrir dans « Gestion des listes »',arBtnStats:'Voir les statistiques',arBtnEv:'Ouvrir l’événement',arBtnEvents:'Voir les événements',
   arDontKnow:['Hmm, je ne suis pas sûr d’avoir compris 🤔','Désolé, je n’ai pas bien saisi.'],
   arDontKnow2:'Essayez avec le nom d’une entreprise, d’un événement ou d’une personne, par exemple :',
   arThanks:['Avec plaisir ! 😊','Je vous en prie !','Toujours ravi d’aider.'],arBye:['À bientôt ! 👋','Bonne journée, à très vite !'],
@@ -12516,11 +12535,11 @@ Object.assign(L.fr,{
   arLangQ:'Voulez-vous passer Konex en anglais ?',arLangBtn:'Passer en anglais',
   arQs:{up:'Quels sont les prochains événements ?',list:'Comment créer une liste ?',rank:'Quelles entreprises viennent le plus ?',help:'Que sais-tu faire ?'},
   arH:{
-    list:['Pour créer une liste, ouvrez « Créer une liste » dans le menu de gauche. Répondez simplement aux questions : qui voulez-vous contacter, puis cochez les critères utiles (un événement, des entreprises, un type de personnes…). Le nombre de personnes s’affiche en direct.','Ensuite : « Copier les e-mails », « Télécharger (Excel) », « Préparer un e-mail » ou « Ajouter à un événement ». Pensez à « Enregistrer cette liste » pour la retrouver plus tard.','Ouvrir « Créer une liste »','go:lists'],
+    list:['Pour créer une liste, ouvrez « Gestion des listes » dans le menu de gauche. Répondez simplement aux questions : qui voulez-vous contacter, puis cochez les critères utiles (un événement, des entreprises, un type de personnes…). Le nombre de personnes s’affiche en direct.','Ensuite : « Copier les e-mails », « Télécharger (Excel) », « Préparer un e-mail » ou « Ajouter à un événement ». Pensez à « Enregistrer cette liste » pour la retrouver plus tard.','Ouvrir « Gestion des listes »','go:lists'],
     guests:['Pour ajouter des invités : ouvrez l’événement, onglet « Invités et suivi », bouton « + Ajouter des invités ». Vous pouvez ajouter une personne, cocher plusieurs listes ou plusieurs événements puis « Appliquer », déposer un fichier Excel, ou coller des e-mails.','La liste d’invités reste modifiable jusqu’au jour J, et chaque ajout est signé et daté.','Voir les événements','go:events'],
     newev:['Pour créer un événement : onglet « Événements », bouton « + Créer un événement ». Partez de zéro, ou d’un événement existant pour préparer l’édition suivante (avec ses invités si vous le souhaitez).','Vous pourrez ajouter une photo d’illustration et la recadrer.','Créer un événement','wizard'],
     track:['Le suivi des invitations se fait sur la page de l’événement, onglet « Invités et suivi ». Déposez l’invitation (.oft, .msg, .eml, .ics), puis « Enregistrer un envoi » : Konex note qui a reçu quoi et quand.','Vous pouvez aussi importer les réponses d’une invitation Outlook (.ics) ou le suivi d’un outil d’emailing (Excel / CSV).','Voir les événements','go:events'],
-    export:['Pour exporter : depuis « Créer une liste », bouton « Télécharger (Excel) ». Depuis un événement, « Exporter » dans le bloc Invités. Depuis « Statistiques », l’export reprend les tableaux.','Les fichiers se téléchargent sur votre ordinateur.','Ouvrir « Créer une liste »','go:lists'],
+    export:['Pour exporter : depuis « Gestion des listes », bouton « Télécharger (Excel) ». Depuis un événement, « Exporter » dans le bloc Invités. Depuis « Statistiques », l’export reprend les tableaux.','Les fichiers se téléchargent sur votre ordinateur.','Ouvrir « Gestion des listes »','go:lists'],
     search:['Pour retrouver quelqu’un : « Rechercher » dans le menu, puis tapez un nom, une société ou un e-mail. Les onglets Événements, Personnes, CMO, Entreprises et RMPM changent le type de fiche.','Vous pouvez aussi me demander directement, par exemple « historique de Sophie Bernard ».','Rechercher','go:people'],
     stats:['Les graphiques et chiffres clés sont dans « Statistiques » : présences, taux, entreprises, CMO, par année.','Vous pouvez filtrer par année, type d’événement, pays…','Voir les statistiques','go:stats'],
     import:['L’import de la master file se fait dans « Importer et contrôler » (espace administrateur) : déposez le fichier Excel, vérifiez les colonnes, les événements et les contrôles, puis envoyez-la dans Konex.','Les corrections faites dans Konex reviennent automatiquement dans la master file.','Importer et contrôler','go:builder'],
@@ -12541,9 +12560,9 @@ Object.assign(L.en,{
   arIntro:['Good question! Let me check…','Searching the base, one second…','Let’s see…','On it right away.'],
   arFound:['Here’s what I found 👇','There you go:','I found this:'],
   arUnd:'I understood:',arMore:n=>`… and ${n} more.`,arNobody:'I found nobody matching exactly. Maybe try another year or another status.',
-  arTipList:'To go further, open “Create a list”: you can add as many criteria as you need, then copy the emails or download the list as Excel.',
+  arTipList:'To go further, open “List management”: you can add as many criteria as you need, then copy the emails or download the list as Excel.',
   arTipFiche:'All the details are on their record: click their name.',arTipStats:'The full charts are in “Statistics”.',
-  arBtnList:'Open in “Create a list”',arBtnStats:'See statistics',arBtnEv:'Open the event',arBtnEvents:'See events',
+  arBtnList:'Open in “List management”',arBtnStats:'See statistics',arBtnEv:'Open the event',arBtnEvents:'See events',
   arDontKnow:['Hmm, I’m not sure I understood 🤔','Sorry, I didn’t quite get that.'],
   arDontKnow2:'Try with the name of a company, an event or a person, for example:',
   arThanks:['My pleasure! 😊','You’re welcome!','Always happy to help.'],arBye:['See you soon! 👋','Have a nice day!'],
@@ -12557,11 +12576,11 @@ Object.assign(L.en,{
   arLangQ:'Would you like Konex in French?',arLangBtn:'Switch to French',
   arQs:{up:'What are the upcoming events?',list:'How do I create a list?',rank:'Which companies come the most?',help:'What can you do?'},
   arH:{
-    list:['To create a list, open “Create a list” in the left menu. Simply answer the questions: who you want to reach, then tick the useful criteria (an event, companies, a type of people…). The number of people updates live.','Then: “Copy emails”, “Download (Excel)”, “Prepare an email” or “Add to an event”. Use “Save this list” to find it again later.','Open “Create a list”','go:lists'],
+    list:['To create a list, open “List management” in the left menu. Simply answer the questions: who you want to reach, then tick the useful criteria (an event, companies, a type of people…). The number of people updates live.','Then: “Copy emails”, “Download (Excel)”, “Prepare an email” or “Add to an event”. Use “Save this list” to find it again later.','Open “List management”','go:lists'],
     guests:['To add guests: open the event, “Guests and tracking” tab, “+ Add guests” button. Add one person, tick several lists or events then “Apply”, drop an Excel file, or paste emails.','The guest list stays editable until the big day, and every change is signed and dated.','See events','go:events'],
     newev:['To create an event: “Events” tab, “+ Create an event” button. Start from scratch, or from an existing event to prepare the next edition (with its guests if you like).','You can add an illustration photo and crop it.','Create an event','wizard'],
     track:['Invitation tracking is on the event page, “Guests and tracking” tab. Drop the invitation (.oft, .msg, .eml, .ics), then “Record a send”: Konex records who received what and when.','You can also import replies from an Outlook invitation (.ics) or tracking from an emailing tool (Excel / CSV).','See events','go:events'],
-    export:['To export: from “Create a list”, “Download (Excel)”. From an event, “Export” in the Guests block. From “Statistics”, the export includes the tables.','Files are downloaded to your computer.','Open “Create a list”','go:lists'],
+    export:['To export: from “List management”, “Download (Excel)”. From an event, “Export” in the Guests block. From “Statistics”, the export includes the tables.','Files are downloaded to your computer.','Open “List management”','go:lists'],
     search:['To find someone: “Search” in the menu, then type a name, a company or an email. The Events, People, CMOs, Companies and RMPM tabs change the type of record.','You can also ask me directly, for example “history of Sophie Bernard”.','Search','go:people'],
     stats:['Charts and key figures are in “Statistics”: attendance, rates, companies, CMOs, by year.','You can filter by year, event type, country…','See statistics','go:stats'],
     import:['The master file is imported in “Import and check” (admin area): drop the Excel file, check the columns, events and controls, then send it to Konex.','Corrections made in Konex flow back into the master file automatically.','Import and check','go:builder'],
@@ -13361,7 +13380,7 @@ function arLangOf(q){const n=' '+normName(q)+' ',e=(n.match(AR_EN)||[]).length,f
 
 /* =========================================================
    FICHE ENTREPRISE — FILTRES SUR « CONTACTS » ET « INSCRIPTIONS DES COLLABORATEURS »
-   - mêmes critères que « Créer une liste » (participation, type, fonction, géographie, CMO, région du CMO, entité,
+   - mêmes critères que « Gestion des listes » (participation, type, fonction, géographie, CMO, région du CMO, entité,
      classement, référentiel, informations ajoutées ; et pour les inscriptions : année, événement, type, lieu, statut) ;
    - seuls les critères utiles apparaissent : il faut au moins une valeur dans la liste, et un vrai choix à faire ;
    - pastilles claires : « Fonction ▾ » ; une fois choisi : « Fonction : Directeur ×» ; compteurs à côté de chaque choix.
@@ -13657,7 +13676,7 @@ Object.assign(L.fr,{
   myk:{title:'My Konex',sub:'Vos clients, vos entreprises, vos événements et vos rappels.',ph:'Chercher dans mes clients…',all:''},
   mkBtn:'My Konex',mkOnN:n=>`${n} client${n>1?'s':''}`,mkOff:'Revenir à toute la base',mkWhoT:'Qui êtes-vous ?',mkWhoH:'Konex vous reconnaît pour afficher vos clients. Choisissez votre nom : un CMO, ou un collaborateur interne.',
   mkWhoPh:'Votre nom…',mkWhoSug:'Proposé d’après votre identifiant',mkWhoNone:'Je ne suis pas dans la liste',mkWhoOk:'C’est moi',mkWhoChange:'Changer',mkCmo:'CMO',mkColl:'Collaborateur',mkGuest:'Sans portefeuille attitré',
-  mkLens:'Limiter tout Konex à mes clients',mkLensH:'Recherche, Créer une liste, fiches entreprises, participants des événements et exports n’afficheront que vos clients.',
+  mkLens:'Limiter tout Konex à mes clients',mkLensH:'Recherche, Gestion des listes, fiches entreprises, participants des événements et exports n’afficheront que vos clients.',
   mkTabs:{cl:'Mes clients',co:'Mes entreprises',ev:'Mes événements',rp:'Mes rappels',se:'Mes envois',md:'Mes modifications',li:'Mes listes'},
   mkSrc:{ref:'CMO principal',cmo:'CMO du client',inv:'Invité par moi',star:'Suivi'},mkSrcH:'Pourquoi ce client est à vous',
   mkNClients:n=>`${n} client${n>1?'s':''}`,mkNCos:n=>`${n} entreprise${n>1?'s':''}`,mkNRem:n=>`${n} rappel${n>1?'s':''} à venir`,
@@ -13672,7 +13691,7 @@ Object.assign(L.en,{
   myk:{title:'My Konex',sub:'Your clients, companies, events and reminders.',ph:'Search my clients…',all:''},
   mkBtn:'My Konex',mkOnN:n=>`${n} client${n>1?'s':''}`,mkOff:'Back to the whole base',mkWhoT:'Who are you?',mkWhoH:'Konex recognises you to show your clients. Choose your name: a CMO, or an internal colleague.',
   mkWhoPh:'Your name…',mkWhoSug:'Suggested from your login',mkWhoNone:'I am not in the list',mkWhoOk:'That’s me',mkWhoChange:'Change',mkCmo:'CMO',mkColl:'Colleague',mkGuest:'No assigned portfolio',
-  mkLens:'Limit all of Konex to my clients',mkLensH:'Search, Create a list, company records, event participants and exports will only show your clients.',
+  mkLens:'Limit all of Konex to my clients',mkLensH:'Search, List management, company records, event participants and exports will only show your clients.',
   mkTabs:{cl:'My clients',co:'My companies',ev:'My events',rp:'My reminders',se:'My sends',md:'My changes',li:'My lists'},
   mkSrc:{ref:'Lead CMO',cmo:'Client’s CMO',inv:'Invited by me',star:'Followed'},mkSrcH:'Why this client is yours',
   mkNClients:n=>`${n} client${n>1?'s':''}`,mkNCos:n=>`${n} compan${n>1?'ies':'y'}`,mkNRem:n=>`${n} upcoming reminder${n>1?'s':''}`,
@@ -14206,7 +14225,7 @@ function kxHomonym(A,B){const da=(A.emails||[]).map(kxDom).filter(d=>!kxGeneric(
 /* =========================================================
    1. EXPORTS EXCEL : UN SEUL FORMAT POUR TOUS LES CONTACTS
    Neuf colonnes toujours présentes (« N/A » quand l'information manque) et un bouton pour en ajouter d'autres,
-   qui rappelle celles déjà exportées. Vaut pour « Créer une liste », les participants d'un événement,
+   qui rappelle celles déjà exportées. Vaut pour « Gestion des listes », les participants d'un événement,
    les contacts d'une fiche entreprise et « Mes clients » (My Konex).
    ========================================================= */
 Object.assign(L.fr,{xcT:'Colonnes de l’export',xcH:'Ces colonnes sont toujours exportées. Cochez celles que vous voulez ajouter.',
