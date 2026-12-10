@@ -135,6 +135,10 @@ La liste complète des commerciaux, quand elle sera disponible, sera la référe
 - **LISTS** : les valeurs autorisées de chaque colonne à choix.
 - **DICTIONARY** : ce document, résumé colonne par colonne.
 
+### 4.8 Listes importées (Konex)
+
+Une liste importée garde : son nom, son type (personnes ou entreprises), ses lignes, les colonnes reprises sur les fiches et l'historique de ses mises à jour (date, auteur, fichier, ajouts, retraits, changements). Chaque ligne d'une liste de personnes pointe vers un CONTACT ID ; une ligne sans correspondance crée une fiche. Une ligne d'une liste d'entreprises pointe vers un code RMPM ou un nom d'entreprise. Les colonnes reprises sont des informations ajoutées : elles ne remplacent jamais une valeur saisie sur la fiche.
+
 ---
 
 ## 5. Règles
@@ -207,13 +211,14 @@ Sinon, il est mis en **QUARANTINE** : conservé, hors de la base, à reprendre. 
 | Critères d'admission, QUARANTINE, LOW RELIABILITY | ✅ En place ; les fichiers importés avant restent admis jusqu'à « Appliquer les critères » |
 | Règle CMO : PILOT CMO calculé depuis RMPM, CMO des fichiers = INVITED BY | ✅ En place ; l'écart « CMO des fichiers ≠ référentiel » n'est plus un contrôle |
 | En-têtes anglais de la master file actuelle (une feuille) | ✅ En place ; Konex lit les deux langues |
+| Listes importées (Top Corporate, coder…) : rattachement, fiches créées, colonnes ajoutées, mise à jour par comparaison | ✅ En place dans Konex (Gestion des listes) ; partagées avec l'équipe, pas encore dans la master file |
 | PILOT CMO OVERRIDE (entreprises hors RMPM) | À venir |
 | Table filiales → groupes (domaines, alias, niveau de confiance) | À venir |
 | Master file en plusieurs feuilles (CONTACTS, COMPANIES, EVENTS, PARTICIPATIONS…) | À venir |
 
 ---
 
-## 7. Points à soumettre au privacy assessment
+## 8. Points à soumettre au privacy assessment
 
 - **NOTES** : texte libre sur des personnes, aujourd'hui inclus dans les exports. À conserver, à restreindre ou à retirer des exports ?
 - **SOURCES** et **OTHER EMAILS** : utiles au contrôle, à limiter aux administrateurs ?

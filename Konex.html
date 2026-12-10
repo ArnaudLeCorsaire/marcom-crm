@@ -993,6 +993,37 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .lg-none{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;gap:6px}
 .lg-none b{font-size:16px}.lg-none span{color:var(--muted);font-size:14px}
 @media (max-width:760px){.lg-start{flex-wrap:wrap}.lg-base{width:100%}}
+.btn-link{background:none;border:0;color:var(--green-dark);cursor:pointer;padding:0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
+.lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
+.lib-tab{border:0;background:none;padding:8px 14px;border-radius:9px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.lib-tab span{font-weight:500;opacity:.7;margin-left:2px}.lib-tab.on{background:var(--card);color:var(--ink,inherit);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lib-base{font-size:13px;color:var(--muted)}.lib-q{margin-left:auto;min-width:220px;border:1px solid var(--bd2);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;background:var(--card);color:inherit}
+.lib-sec{background:var(--card);border:1px solid var(--bd2);border-radius:16px;padding:16px 18px}
+.lib-sh{display:flex;align-items:center;gap:10px}.lib-sh h3{margin:0;font-size:16px;flex:1}.lib-cnt{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg2,#EEF1EF);border-radius:20px;padding:2px 8px;margin-left:4px}
+.lib-h{margin:4px 0 12px;font-size:13px;color:var(--muted)}.lib-empty{font-size:13.5px;color:var(--muted);margin:6px 0}
+.lib-list{display:flex;flex-direction:column;gap:6px}
+.lib-card{display:flex;align-items:center;gap:12px;border:1px solid var(--bd2);border-radius:12px;padding:10px 12px;transition:border-color .15s,background .15s}
+.lib-card:hover{border-color:var(--green)}.lib-card.sel{border-color:var(--green);background:var(--green-light)}
+.lib-ck input{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+.lib-main{display:flex;flex-direction:column;min-width:0;flex:1}.lib-name{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lib-meta{font-size:12.5px;color:var(--muted)}
+.lib-n{font-size:13px;font-weight:600;white-space:nowrap}.lib-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lib-card[data-fam="imp"]{border-left:4px solid #7A5AF8}.lib-card[data-fam="ev"]{border-left:4px solid #1F7AE0}.lib-card[data-fam="mine"]{border-left:4px solid var(--green)}
+.lib-more{margin-top:8px}
+.lib-bar{position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:5}
+.lib-bar .lg-chips{margin:0}.lib-sp{flex:1}
+.lib-back{align-self:flex-start;margin-bottom:6px;grid-column:1/-1}
+.lib-src{display:flex;flex-direction:column;gap:8px}.lib-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lib-lbl{font-size:13px;font-weight:600;min-width:40px;color:var(--muted)}
+.lib-chip i{font-style:normal;margin-left:7px;opacity:.75}.lg-chip.lib-chip.exc{background:#FDECEC;color:#B42318;border-color:#F4B4AE}
+.lib-addsel{border:1px dashed var(--bd3,#C9D6CF);border-radius:9px;padding:6px 8px;font:inherit;font-size:13px;background:var(--card);color:inherit;max-width:280px}
+.lib-f{display:flex;flex-direction:column;gap:4px;margin:12px 0 6px;font-size:13px;font-weight:600}.lib-f input{border:1px solid var(--bd2);border-radius:9px;padding:9px 11px;font:inherit;font-weight:400}
+.lib-note{font-size:13px;color:#7A5AF8;margin:4px 0}.lib-kind{font-size:13px;font-weight:600;margin:8px 0 4px}
+.lib-stats{margin:4px 0 10px;padding-left:18px;font-size:13.5px;line-height:1.6}.lib-stats .warn{color:var(--amber,#B54708)}
+.lib-cols{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;border-top:1px solid var(--bd2);padding-top:10px}.lib-cols b{width:100%;font-size:13px}
+.kx-lists{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px}.kx-lists>span:first-child{opacity:.7;font-weight:600}
+.kx-lchip{background:#EFEAFE;color:#5B3FD6;border-radius:20px;padding:2px 9px;font-weight:600}
+@media (max-width:760px){.lib-card{flex-wrap:wrap}.lib-acts{width:100%;justify-content:flex-start}.lib-q{margin-left:0;width:100%}}
 .kx-cid{font-size:11.5px;font-weight:600;letter-spacing:.04em;opacity:.75;margin-top:2px}
 .kp-res{max-height:34vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:3px}
 .kp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;font:inherit;color:var(--ink);cursor:pointer}
@@ -14560,6 +14591,290 @@ const cidFollow=id=>{let n=0;while(id&&CIDALIAS[id]&&n++<50)id=CIDALIAS[id];retu
 /* export : l'identifiant peut être ajouté aux colonnes (indispensable pour une liste d'invités qui reviendra remplie) */
 Object.assign(L.fr.xcX,{cid:'Contact ID'});Object.assign(L.en.xcX,{cid:'Contact ID'});
 {const _xe=kxExtraCols;kxExtraCols=function(hasEv){return[['cid',r=>r.p.cid||''],..._xe.apply(this,arguments)]}}
+
+/* =====================================================================
+   « GESTION DES LISTES » : BIBLIOTHÈQUE DE TOUTES LES LISTES
+   - trois familles bien séparées : mes listes (enregistrées), listes des événements (invités / participants),
+     listes importées (Top Corporate, liste du coder… déposées en Excel) ;
+   - une liste importée enrichit la base : chaque ligne est rattachée à un contact (e-mail, sinon nom + société),
+     une fiche est créée pour une personne inconnue ; ses colonnes deviennent des informations de la fiche,
+     utilisables comme filtre ; une liste de sociétés (sans personnes) vaut pour tous leurs contacts ;
+   - une nouvelle version d'une liste importée la met à jour : comparaison, puis ajouts, retraits et valeurs changées ;
+   - « Créer une liste » (bouton vert) part de zéro ou d'une sélection de listes : dans l'une ou l'autre, dans toutes, sauf…
+   ===================================================================== */
+var IMPL=[], IMPL_IDS=new Map(), LIB={mode:'lib',fam:'all',q:'',sel:[],op:'or',all:{}};
+Object.assign(L.fr,{
+  libSub:'Toutes vos listes au même endroit : vos listes, celles des événements et les listes importées (Top Corporate, coder…). Cochez-en plusieurs pour en créer une nouvelle.',
+  libNew:'Créer une liste',libBack:'← Toutes les listes',libBase:n=>`${n} contact${n>1?'s':''} dans la base`,libSearch:'Rechercher une liste…',
+  libFam:{all:'Toutes',mine:'Mes listes',ev:'Listes des événements',imp:'Listes importées'},
+  libFamH:{mine:'Les listes que vous avez créées et enregistrées.',ev:'Les invités et participants de chaque événement.',imp:'Les listes déposées en Excel (Top Corporate, liste du coder…). Elles enrichissent les fiches et se mettent à jour.'},
+  libImport:'Importer une liste (Excel)',libN:n=>`${n} contact${n>1?'s':''}`,libOpen:'Ouvrir',libExport:'Exporter',libUpdate:'Mettre à jour',libDel:'Supprimer',libSeeEv:'Voir l’événement',
+  libEmpty:{mine:'Aucune liste enregistrée pour l’instant. Créez une liste puis « Enregistrer ».',ev:'Aucun événement pour l’instant.',imp:'Aucune liste importée. Déposez un fichier Excel pour commencer.'},
+  libMore:n=>`Voir les ${n} autres`,libLess:'Réduire',libSel:n=>`${n} liste${n>1?'s':''} sélectionnée${n>1?'s':''}`,libOr:'Dans l’une ou l’autre',libAnd:'Dans toutes',libFromSel:'Créer une liste à partir de la sélection',libClr:'Désélectionner',
+  libPast:'Participants',libUp:'Invités (à venir)',libImpT:'Importer une liste',libUpdT:n=>`Mettre à jour « ${n} »`,
+  libDrop:'Déposez le fichier Excel ou CSV de la liste',libDropS:'.xlsx · .csv — une ligne par personne, ou une ligne par entreprise',
+  libName:'Nom de la liste',libKindP:'Liste de personnes',libKindC:'Liste d’entreprises : elle vaut pour tous leurs contacts',
+  libRows:n=>`${n} ligne${n>1?'s':''} lue${n>1?'s':''}`,libFound:n=>`${n} rattachée${n>1?'s':''} à une fiche existante`,libCreate:n=>`${n} nouvelle${n>1?'s':''} fiche${n>1?'s':''} créée${n>1?'s':''}`,
+  libAmb:n=>`${n} rattachée${n>1?'s':''} par le nom seul (homonymes) : à vérifier`,libCoFound:n=>`${n} entreprise${n>1?'s':''} reconnue${n>1?'s':''}`,libCoMiss:n=>`${n} entreprise${n>1?'s':''} inconnue${n>1?'s':''} dans la base (gardée${n>1?'s':''} : rattachée${n>1?'s':''} dès qu’elle${n>1?'s':''} apparaîtr${n>1?'ont':'a'})`,
+  libCols:'Colonnes ajoutées aux fiches (elles deviennent des filtres)',libNoCols:'Aucune autre colonne à ajouter.',
+  libDiff:(a,r,c)=>`Par rapport à la version actuelle : ${a} ajout${a>1?'s':''}, ${r} retrait${r>1?'s':''}, ${c} fiche${c>1?'s':''} aux valeurs changées.`,
+  libSame:'Même nom qu’une liste importée : elle sera mise à jour.',libOkI:'Importer',libOkU:'Mettre à jour',libNeedFile:'Choisissez un fichier.',libNeedName:'Donnez un nom à la liste.',libNoRows:'Aucune ligne exploitable dans ce fichier.',
+  libDone:(n,c)=>`Liste « ${n} » enregistrée${c?` · ${c} fiche${c>1?'s':''} créée${c>1?'s':''}`:''}.`,libUpd:(d)=>`Mise à jour le ${d}`,libImpAt:(d)=>`Importée le ${d}`,
+  libHist:(a,r,c)=>`+${a} · −${r} · ${c} changée${c>1?'s':''}`,libDelQ:n=>`Supprimer la liste importée « ${n} » ? Les informations qu’elle avait ajoutées aux fiches disparaîtront ; les fiches créées restent.`,
+  libOnP:'Listes',libSrcQ:['Elles sont dans des listes existantes','Mes listes, listes d’événements, listes importées.'],libIn:'Dans',libExc:'Sauf',libAddL:'+ une liste…',libSaved:'Liste enregistrée',
+  libCo:'entreprises',libP:'personnes'});
+Object.assign(L.en,{
+  libSub:'All your lists in one place: your lists, event lists and imported lists (Top Corporate, coder…). Tick several to build a new one.',
+  libNew:'Create a list',libBack:'← All lists',libBase:n=>`${n} contact${n>1?'s':''} in the database`,libSearch:'Search a list…',
+  libFam:{all:'All',mine:'My lists',ev:'Event lists',imp:'Imported lists'},
+  libFamH:{mine:'The lists you created and saved.',ev:'Guests and participants of each event.',imp:'Lists dropped as Excel files (Top Corporate, coder list…). They enrich the records and can be updated.'},
+  libImport:'Import a list (Excel)',libN:n=>`${n} contact${n>1?'s':''}`,libOpen:'Open',libExport:'Export',libUpdate:'Update',libDel:'Delete',libSeeEv:'See the event',
+  libEmpty:{mine:'No saved list yet. Create a list, then “Save”.',ev:'No event yet.',imp:'No imported list. Drop an Excel file to start.'},
+  libMore:n=>`See the ${n} others`,libLess:'Show less',libSel:n=>`${n} list${n>1?'s':''} selected`,libOr:'In one or the other',libAnd:'In all of them',libFromSel:'Create a list from the selection',libClr:'Clear selection',
+  libPast:'Participants',libUp:'Guests (upcoming)',libImpT:'Import a list',libUpdT:n=>`Update “${n}”`,
+  libDrop:'Drop the list’s Excel or CSV file',libDropS:'.xlsx · .csv — one row per person, or one row per company',
+  libName:'List name',libKindP:'List of people',libKindC:'List of companies: it covers all their contacts',
+  libRows:n=>`${n} row${n>1?'s':''} read`,libFound:n=>`${n} matched to an existing record`,libCreate:n=>`${n} new record${n>1?'s':''} created`,
+  libAmb:n=>`${n} matched by name only (namesakes): to check`,libCoFound:n=>`${n} compan${n>1?'ies':'y'} recognised`,libCoMiss:n=>`${n} compan${n>1?'ies':'y'} unknown in the database (kept: matched as soon as they appear)`,
+  libCols:'Columns added to the records (they become filters)',libNoCols:'No other column to add.',
+  libDiff:(a,r,c)=>`Compared with the current version: ${a} addition${a>1?'s':''}, ${r} removal${r>1?'s':''}, ${c} record${c>1?'s':''} with changed values.`,
+  libSame:'Same name as an imported list: it will be updated.',libOkI:'Import',libOkU:'Update',libNeedFile:'Choose a file.',libNeedName:'Name the list.',libNoRows:'No usable row in this file.',
+  libDone:(n,c)=>`List “${n}” saved${c?` · ${c} record${c>1?'s':''} created`:''}.`,libUpd:(d)=>`Updated on ${d}`,libImpAt:(d)=>`Imported on ${d}`,
+  libHist:(a,r,c)=>`+${a} · −${r} · ${c} changed`,libDelQ:n=>`Delete the imported list “${n}”? The information it added to the records will disappear; created records stay.`,
+  libOnP:'Lists',libSrcQ:['They are in existing lists','My lists, event lists, imported lists.'],libIn:'In',libExc:'Except',libAddL:'+ a list…',libSaved:'Saved list',
+  libCo:'companies',libP:'people'});
+const libD=d=>{const s=String(d||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):''};
+/* enregistrement : avec la base (partagée), pas dans les réglages personnels */
+{const _vs=vaultState;vaultState=function(){const s=_vs.apply(this,arguments);s.impl=IMPL;return s}}
+{const _as=applyState;applyState=function(s){IMPL=Array.isArray(s&&s.impl)?s.impl:[];return _as.apply(this,arguments)}}
+
+/* ---------- lecture d'un fichier de liste ---------- */
+const LIB_RE={prenom:/^(prenom|first ?name|firstname|given ?name|voornaam)$/,nom:/^(nom|last ?name|lastname|surname|family ?name|nom de famille|achternaam)$/,
+  full:/^(nom complet|full ?name|name|contact|contact name|participant|invite|naam)$/,
+  societe:/^(societe|company|company name|entreprise|organi[sz]ation|employeur|employer|raison sociale|bedrijf|client|groupe|group|business group name|group name)$/,
+  poste:/^(poste|fonction|job|job ?title|title|titre|position|function|role)$/,rmpm:/^(rmpm|rmpm code|code rmpm)$/};
+function libParse(rows){
+  rows=(rows||[]).map(r=>(r||[]).map(c=>String(c==null?'':c).trim())).filter(r=>r.some(Boolean));
+  if(rows.length<2)return null;
+  let hi=0,best=-1;rows.slice(0,10).forEach((r,i)=>{const sc=r.filter(c=>Object.values(LIB_RE).some(re=>re.test(normName(c)))).length+(r.some(c=>KX_EMRE.test(c))?-5:0);if(sc>best){best=sc;hi=i}});
+  const H=rows[hi],hn=H.map(normName),body=rows.slice(hi+1),pick=re=>hn.findIndex(h=>re.test(h));
+  const ix={prenom:pick(LIB_RE.prenom),nom:pick(LIB_RE.nom),full:pick(LIB_RE.full),societe:pick(LIB_RE.societe),poste:pick(LIB_RE.poste),rmpm:pick(LIB_RE.rmpm),email:-1};
+  let bs=0;H.forEach((_,i)=>{const n=body.slice(0,300).filter(r=>KX_EMRE.test(r[i]||'')).length;if(n>bs){bs=n;ix.email=i}});
+  const used=new Set(Object.values(ix).filter(i=>i>=0));
+  const extra=H.map((h,i)=>[h||('Col '+(i+1)),i]).filter(([,i])=>!used.has(i)&&body.some(r=>r[i]));
+  const kind=ix.email<0&&ix.prenom<0&&ix.nom<0&&ix.full<0&&(ix.societe>=0||ix.rmpm>=0)?'co':'p';
+  const out=[],seen=new Set();
+  body.forEach(r=>{const g=i=>i>=0?(r[i]||''):'';const d={};extra.forEach(([h,i])=>{if(r[i])d[h]=r[i]});
+    if(kind==='co'){const name=g(ix.societe),rm=g(ix.rmpm);if(!name&&!rm)return;const k=rm?'r:'+normName(rm):'c:'+libCoN(name);if(seen.has(k))return;seen.add(k);out.push({k,name,rmpm:rm,d});return}
+    const em=((g(ix.email).match(KX_EMRE)||[''])[0]).toLowerCase();let pr=g(ix.prenom),no=g(ix.nom);const full=g(ix.full)||[pr,no].filter(Boolean).join(' ');
+    if(!pr&&!no&&full){const sp=splitFullName(full);pr=sp.prenom||'';no=sp.nom||full}
+    if(!em&&!full)return;const so=g(ix.societe),k=em||normName(full)+'|'+normName(so);if(seen.has(k))return;seen.add(k);
+    out.push({k,email:em,prenom:pr,nom:no,name:full,societe:so,poste:g(ix.poste),d})});
+  return{kind,rows:out,cols:extra.map(x=>x[0])};
+}
+/* nom de société comparable : sans formes juridiques ni ponctuation */
+const libCoN=n=>normName(n).replace(/\b(s ?a|n ?v|b ?v|sas|sarl|srl|spa|ag|gmbh|ltd|limited|plc|inc|llc|corp|corporation|group|groupe|holding|co)\b/g,' ').replace(/\s+/g,' ').trim();
+/* rattachement des personnes : e-mail, sinon nom (+ société pour départager) */
+function libMatchP(rows){
+  const byE=new Map(),byN=new Map();
+  PEOPLE.forEach(p=>{if(p.archived)return;(p.emails||[]).forEach(e=>{if(e&&!byE.has(e))byE.set(e,p)});
+    [normName(p.full),normName(p.nom+' '+p.prenom)].forEach(x=>{if(!x)return;if(!byN.has(x))byN.set(x,[]);if(!byN.get(x).includes(p))byN.get(x).push(p)})});
+  return rows.map(r=>{let p=r.email?byE.get(r.email):null,amb=false;
+    if(!p&&r.name){const l=byN.get(normName(r.name))||[];if(l.length===1)p=l[0];
+      else if(l.length>1){const s=r.societe?l.filter(x=>libCoN(x.societe)===libCoN(r.societe)):[];p=s[0]||l[0];amb=s.length!==1}}
+    return{r,p:p||null,amb}});
+}
+function libCoIndex(){const byN=new Map(),byR=new Map();COMPANIES.forEach(c=>{const n=libCoN(c.name);if(n&&!byN.has(n))byN.set(n,c);if(c.rmpm&&!byR.has(normName(c.rmpm)))byR.set(normName(c.rmpm),c)});return{byN,byR}}
+const libCoFind=(r,ix)=>(r.rmpm&&ix.byR.get(normName(r.rmpm)))||(r.name&&ix.byN.get(libCoN(r.name)))||null;
+
+/* ---------- appartenance et enrichissement, recalculés à chaque reconstruction ---------- */
+function implApply(){
+  IMPL_IDS=new Map();PEOPLE.forEach(p=>{p.lists=null});if(!IMPL.length)return;
+  const cix=libCoIndex();
+  IMPL.slice().sort((a,b)=>String(a.upd||a.at).localeCompare(String(b.upd||b.at))).forEach(Lx=>{
+    const ids=new Set(),keep=new Set(Lx.keep||[]);
+    const put=(p,d)=>{if(!p||p.archived)return;ids.add(p.id);(p.lists=p.lists||[]).includes(Lx.id)||p.lists.push(Lx.id);
+      if(keep.size&&d){const own=((PMETA[p.id]||{}).extra)||{};p.ext=p.ext||{};for(const [c,v] of Object.entries(d))if(keep.has(c)&&v!==''&&!(c in own))p.ext[c]=v}};
+    (Lx.rows||[]).forEach(r=>{if(Lx.kind==='co'){const c=libCoFind(r,cix);if(c)(c.people||[]).forEach(p=>put(p,r.d))}else put(PMAP[resolve(r.pid)],r.d)});
+    IMPL_IDS.set(Lx.id,ids)});
+}
+{const _bm=buildModel;buildModel=function(){const r=_bm.apply(this,arguments);try{implApply()}catch(e){console.warn('listes importées',e)}return r}}
+
+/* ---------- membres d'une liste, quelle que soit sa famille ---------- */
+let LIB_STACK=new Set();
+function libMembers(key){
+  const k=key.slice(0,1),id=key.slice(2);
+  if(k==='I')return IMPL_IDS.get(id)||new Set();
+  if(k==='E'){const s=EVSTATS.find(x=>x.e.id===id),P=typeof planFor==='function'?planFor(id):null;
+    const ids=new Set(((s&&s.regs)||[]).map(r=>r.p&&!r.p.archived&&r.p.id).filter(Boolean));
+    if(P)plGuests(P).forEach(g=>{const x=g.pid&&resolve(g.pid);if(x&&PMAP[x])ids.add(x)});return ids}
+  if(k==='P'){const P=PLANS[id];return new Set(P?plGuests(P).map(g=>g.pid&&resolve(g.pid)).filter(x=>x&&PMAP[x]):[])}
+  if(k==='L'){const l=LISTS.find(x=>x.id===id);if(!l||LIB_STACK.has(key))return new Set();
+    const keepQ=LQ,keepV=view;LIB_STACK.add(key);
+    try{LQ={...defaultLQ(),...JSON.parse(JSON.stringify(l.q||{})),mode:'clients'};view='lists';return new Set(listResults([]).map(r=>r.p.id))}
+    catch(_){return new Set()}finally{LQ=keepQ;view=keepV;LIB_STACK.delete(key)}}
+  return new Set();
+}
+function libAll(){
+  const mine=LISTS.map(l=>({key:'L:'+l.id,fam:'mine',name:l.name,date:l.date||'',l}));
+  const today=isoDay(),evPast=EVSTATS.map(s=>({key:'E:'+s.e.id,fam:'ev',name:evName(s.e),date:s.e.date||'',sub:String(s.e.date||'').slice(0,10)>=today?t('libUp'):t('libPast'),s}));
+  const seen=new Set(EVSTATS.map(s=>s.e.id));
+  const evUp=(typeof plList==='function'?plList():[]).filter(P=>P.meta&&!P.meta.bind&&!seen.has(P.meta.id)&&plGuests(P).length).map(P=>({key:'P:'+P.meta.id,fam:'ev',name:P.meta.name||'?',date:P.meta.date||'',sub:t('libUp'),P}));
+  const imp=IMPL.map(x=>({key:'I:'+x.id,fam:'imp',name:x.name,date:x.upd||x.at||'',x}));
+  return{mine,ev:[...evUp,...evPast].sort((a,b)=>String(b.date).localeCompare(String(a.date))),imp};
+}
+const libName=key=>{const A=libAll();return([...A.mine,...A.ev,...A.imp].find(x=>x.key===key)||{name:key}).name};
+
+/* ---------- critère « dans des listes existantes » de la création de liste ---------- */
+const libSrc=()=>{const s=LQ.src||{};return{inc:Array.isArray(s.inc)?s.inc:[],exc:Array.isArray(s.exc)?s.exc:[],op:s.op==='and'?'and':'or'}};
+const libSrcOn=()=>{const s=libSrc();return s.inc.length+s.exc.length>0};
+LBX.unshift({k:'src',on:libSrcOn,ctl:()=>lgCtl.src(),rm:()=>{LQ.src=null}});
+LG_MAIN.unshift('src');
+Object.assign(L.fr.lgQ,{src:L.fr.libSrcQ});Object.assign(L.en.lgQ,{src:L.en.libSrcQ});
+LBX_ICON.src='<path d="M4 6h16M4 12h16M4 18h10"/>';
+lgCtl.src=()=>{const s=libSrc(),A=libAll(),opt=w=>`<select class="lib-addsel" data-lib-add="${w}"><option value="">${esc(t('libAddL'))}</option>${['mine','ev','imp'].map(f=>A[f].length?`<optgroup label="${esc(t('libFam')[f])}">${A[f].filter(x=>!s.inc.includes(x.key)&&!s.exc.includes(x.key)).slice(0,200).map(x=>`<option value="${esc(x.key)}">${esc(x.name)}${x.date&&x.fam==='ev'?' · '+libD(x.date):''}</option>`).join('')}</optgroup>`:'').join('')}</select>`;
+  const chip=(k,w)=>`<button type="button" class="lg-chip on lib-chip${w==='exc'?' exc':''}" data-x="lib-rm" data-k="${esc(k)}" data-w="${w}">${esc(libName(k))}<i>×</i></button>`;
+  return `<div class="lib-src"><div class="lib-row"><span class="lib-lbl">${esc(t('libIn'))}</span>${s.inc.map(k=>chip(k,'inc')).join('')}${opt('inc')}</div>
+    ${s.inc.length>1?lgChips('op',[['or',t('libOr')],['and',t('libAnd')]],s.op,'lib-op'):''}
+    <div class="lib-row"><span class="lib-lbl">${esc(t('libExc'))}</span>${s.exc.map(k=>chip(k,'exc')).join('')}${opt('exc')}</div></div>`};
+{const _lr=listResults;listResults=function(tk){const out=_lr.apply(this,arguments);if(!LQ||LQ.mode==='cmos'||!libSrcOn())return out;
+  const s=libSrc(),inc=s.inc.map(libMembers),exc=new Set(s.exc.flatMap(k=>[...libMembers(k)]));
+  const ok=id=>(!inc.length||(s.op==='and'?inc.every(x=>x.has(id)):inc.some(x=>x.has(id))))&&!exc.has(id);
+  return out.filter(r=>r.manual||ok(r.p.id))}}
+{const _sm=lbSummary;lbSummary=function(){const a=_sm.apply(this,arguments);if(!libSrcOn())return a;const s=libSrc();
+  const p=(s.inc.length?s.inc.map(libName).join(s.op==='and'?' & ':` ${t('or')} `):'')+(s.exc.length?` ${t('libExc').toLowerCase()} ${s.exc.map(libName).join(', ')}`:'');
+  return [p,a].filter(Boolean).join(' · ')}}
+
+/* ---------- page bibliothèque ---------- */
+function libCard(x){
+  const n=libMembers(x.key).size,sel=LIB.sel.includes(x.key);
+  let meta=[x.sub,x.date?libD(x.date):''].filter(Boolean).join(' · '),acts='';
+  if(x.fam==='mine')acts=`<button type="button" class="btn-o sm" data-x="lib-del-l" data-k="${esc(x.l.id)}">${esc(t('libDel'))}</button>`;
+  if(x.fam==='ev')acts=`<button type="button" class="btn-o sm" data-x="lib-ev" data-k="${esc(x.key)}">${esc(t('libSeeEv'))}</button>`;
+  if(x.fam==='imp'){const L0=x.x,h=(L0.hist||[]).slice(-1)[0];meta=[L0.kind==='co'?`${(L0.rows||[]).length} ${t('libCo')}`:'',L0.upd&&L0.upd!==L0.at?t('libUpd')(libD(L0.upd)):t('libImpAt')(libD(L0.at)),h&&L0.upd!==L0.at?t('libHist')(h.add,h.rm,h.chg):''].filter(Boolean).join(' · ');
+    acts=`<button type="button" class="btn-o sm" data-x="lib-upd" data-k="${esc(L0.id)}">${esc(t('libUpdate'))}</button><button type="button" class="btn-o sm lib-del" data-x="lib-del-i" data-k="${esc(L0.id)}">${esc(t('libDel'))}</button>`}
+  return `<div class="lib-card${sel?' sel':''}" data-fam="${x.fam}"><label class="lib-ck"><input type="checkbox" data-lib-sel="${esc(x.key)}"${sel?' checked':''}></label>
+    <div class="lib-main"><b class="lib-name">${esc(x.name)}</b><span class="lib-meta">${esc(meta)}</span></div>
+    <span class="lib-n">${esc(t('libN')(n))}</span>
+    <div class="lib-acts"><button type="button" class="btn sm" data-x="lib-open" data-k="${esc(x.key)}">${esc(t('libOpen'))}</button><button type="button" class="btn-o sm" data-x="lib-exp" data-k="${esc(x.key)}">${esc(t('libExport'))}</button>${acts}</div></div>`;
+}
+function libHTML(){
+  const A=libAll(),q=normName(LIB.q||''),f=LIB.fam,total=PEOPLE.filter(p=>!p.archived).length;
+  const fl=l=>q?l.filter(x=>normName(x.name).includes(q)):l;
+  const sec=k=>{const l=fl(A[k]),lim=LIB.all[k]||q?l.length:(k==='ev'?8:24),shown=l.slice(0,lim);
+    return `<section class="lib-sec" data-fam="${k}"><div class="lib-sh"><h3>${esc(t('libFam')[k])} <span class="lib-cnt">${A[k].length}</span></h3>
+      ${k==='imp'?`<button type="button" class="btn-o sm" data-x="lib-imp">${esc(t('libImport'))}</button>`:''}</div><p class="lib-h">${esc(t('libFamH')[k])}</p>
+      ${shown.length?`<div class="lib-list">${shown.map(libCard).join('')}</div>`:`<p class="lib-empty">${esc(q?'—':t('libEmpty')[k])}</p>`}
+      ${l.length>8&&!q?`<button type="button" class="btn-link lib-more" data-x="lib-more" data-k="${k}">${esc(LIB.all[k]?t('libLess'):t('libMore')(l.length-shown.length))}</button>`:''}</section>`};
+  const tabs=['all','mine','ev','imp'].map(k=>`<button type="button" class="lib-tab${f===k?' on':''}" data-x="lib-fam" data-k="${k}">${esc(t('libFam')[k])}${k!=='all'?` <span>${A[k].length}</span>`:''}</button>`).join('');
+  const bar=LIB.sel.length?`<div class="lib-bar"><b>${esc(t('libSel')(LIB.sel.length))}</b>${LIB.sel.length>1?lgChips('op',[['or',t('libOr')],['and',t('libAnd')]],LIB.op,'lib-selop'):''}
+    <span class="lib-sp"></span><button type="button" class="btn-link" data-x="lib-clr">${esc(t('libClr'))}</button><button type="button" class="btn" data-x="lib-fromsel">${esc(t('libFromSel'))}</button></div>`:'';
+  return `<div class="lib" id="libPage"><div class="lib-top"><div class="lib-tabs" role="tablist">${tabs}</div><span class="lib-base">${esc(t('libBase')(total))}</span>
+      <input type="search" class="lib-q" id="libQ" placeholder="${esc(t('libSearch'))}" value="${esc(LIB.q||'')}" autocomplete="off"></div>
+    ${(f==='all'?['imp','mine','ev']:[f]).map(sec).join('')}${bar}</div>`;
+}
+{const _lc=lbCritHTML;lbCritHTML=function(){if(LIB.mode==='lib')return libHTML();return `<button type="button" class="btn-link lib-back" data-x="lib-back">${esc(t('libBack'))}</button>`+_lc.apply(this,arguments)}}
+{const _rr=renderLBRes;renderLBRes=function(){if(view==='lists'&&LIB.mode==='lib')return;return _rr.apply(this,arguments)}}
+/* bouton vert « Créer une liste », au même endroit que « Créer un événement » */
+{const _rc=renderCore;renderCore=function(){const r=_rc.apply(this,arguments);if(view==='lists'){const ab=$('addBtn'),lib=LIB.mode==='lib';ab.hidden=!lib;ab.textContent='+ '+t('libNew');
+  $('heroSub').textContent=lib?t('libSub'):t('lists').sub;$('searchWrap').hidden=lib;$('content').classList.toggle('no-search',lib)}return r}}
+{const _ob=$('addBtn').onclick;$('addBtn').onclick=()=>{if(view==='lists')return libNewList();if(_ob)_ob()}}
+function libNewList(src){LQ=defaultLQ();if(src)LQ.src=src;LSORT={k:'nom',d:1};LUI.name='';LUI.add=src?['src']:[];LUI.open=null;LIB.mode='build';render();const c=$('content');if(c)c.scrollTop=0}
+{const _gv=goView;goView=function(v){if(v==='lists'&&view!=='lists')LIB.mode='lib';return _gv.apply(this,arguments)}}
+Object.assign(XACT,{
+  'lib-back':()=>{LIB.mode='lib';render()},
+  'lib-fam':b=>{LIB.fam=b.dataset.k;render()},
+  'lib-more':b=>{LIB.all[b.dataset.k]=!LIB.all[b.dataset.k];render()},
+  'lib-open':b=>libNewList({inc:[b.dataset.k],exc:[],op:'or'}),
+  'lib-exp':b=>{const ids=[...libMembers(b.dataset.k)];kxExport(ids.map(id=>PMAP[id]).filter(Boolean),libName(b.dataset.k),{sheet:libName(b.dataset.k)})},
+  'lib-ev':b=>{const k=b.dataset.k,id=k.slice(2);if(k[0]==='E')openFiche('event',id);else{const P=PLANS[id],eid=P&&plEvId(P);if(eid&&EMAP[eid])openFiche('event',eid);else goView('events')}},
+  'lib-del-l':b=>lbDel(b.dataset.k),
+  'lib-del-i':b=>{const x=IMPL.find(l=>l.id===b.dataset.k);if(!x||!confirm(t('libDelQ')(x.name)))return;IMPL=IMPL.filter(l=>l!==x);LIB.sel=LIB.sel.filter(k=>k!=='I:'+x.id);saveVault();rebuild();render()},
+  'lib-imp':()=>libImport(null),
+  'lib-upd':b=>libImport(IMPL.find(l=>l.id===b.dataset.k)||null),
+  'lib-clr':()=>{LIB.sel=[];render()},
+  'lib-selop':b=>{LIB.op=b.dataset.v;render()},
+  'lib-fromsel':()=>libNewList({inc:LIB.sel.slice(),exc:[],op:LIB.op}),
+  'lib-rm':b=>{const s=libSrc(),w=b.dataset.w;LQ.src={...s,[w]:s[w].filter(k=>k!==b.dataset.k)};render()},
+  'lib-op':b=>{LQ.src={...libSrc(),op:b.dataset.v};render()}
+});
+document.addEventListener('change',e=>{const t0=e.target;if(!t0||!t0.closest)return;
+  const s=t0.closest('[data-lib-sel]');if(s){const k=s.dataset.libSel;LIB.sel=s.checked?[...new Set([...LIB.sel,k])]:LIB.sel.filter(x=>x!==k);render();return}
+  const a=t0.closest('[data-lib-add]');if(a&&a.value){const w=a.dataset.libAdd,c=libSrc();LQ.src={...c,[w]:[...new Set([...c[w],a.value])]};render()}},true);
+{let tm=0;document.addEventListener('input',e=>{if(!e.target||e.target.id!=='libQ')return;LIB.q=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('libQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}},160)},true)}
+/* déposer un Excel sur la bibliothèque = importer une liste */
+document.addEventListener('drop',e=>{if(view!=='lists'||LIB.mode!=='lib')return;const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();e.stopPropagation();libImport(null,f)},true);
+document.addEventListener('dragover',e=>{if(view==='lists'&&LIB.mode==='lib'&&e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'))e.preventDefault()},true);
+
+/* ---------- import / mise à jour d'une liste ---------- */
+async function libReadFile(f){
+  const buf=await f.arrayBuffer(),ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='xlsx'||ext==='xlsm'){const sh=await readXlsx(buf);return(sh.find(x=>x.rows.length>1)||{rows:[]}).rows}
+  let tx;try{tx=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){tx=new TextDecoder('windows-1252').decode(buf)}return parseCSV(tx);
+}
+function libPlan(parsed,target){
+  const cix=libCoIndex(),old=target?new Map((target.rows||[]).map(r=>[r.k,r])):new Map();
+  let found=0,create=0,amb=0,coF=0,coM=0;const M=parsed.kind==='p'?libMatchP(parsed.rows):[];
+  if(parsed.kind==='p')M.forEach(m=>{if(m.p){found++;if(m.amb)amb++}else create++});
+  else parsed.rows.forEach(r=>{libCoFind(r,cix)?coF++:coM++});
+  let add=0,rm=0,chg=0;
+  if(target){const nk=new Set(parsed.rows.map(r=>r.k));parsed.rows.forEach(r=>{const o=old.get(r.k);if(!o)add++;else if(JSON.stringify(o.d||{})!==JSON.stringify(r.d||{}))chg++});old.forEach((_,k)=>{if(!nk.has(k))rm++})}
+  return{M,found,create,amb,coF,coM,add,rm,chg};
+}
+function libImport(target,file0){
+  let parsed=null,fname='',plan=null;
+  const body=`<div class="pl-drop" id="libXd" role="button" tabindex="0"><b>${esc(t('libDrop'))}</b><span>${esc(t('libDropS'))}</span></div>
+    <div id="libSum"></div>`;
+  const m=kxModal(target?t('libUpdT')(target.name):t('libImpT'),'',body,target?t('libOkU'):t('libOkI'),async()=>{
+    if(!parsed)return t('libNeedFile');
+    const nm=target?target.name:String((m.querySelector('#libNm')||{}).value||'').trim();if(!nm)return t('libNeedName');
+    const keep=[...m.querySelectorAll('[data-lib-col]:checked')].map(c=>c.value);
+    const same=target||IMPL.find(l=>normName(l.name)===normName(nm));
+    libCommit(same,nm,parsed,keep,fname);return true});
+  const sum=m.querySelector('#libSum'),xd=m.querySelector('#libXd');
+  const draw=()=>{if(!parsed){sum.innerHTML='';return}
+    const nm=target?target.name:String((m.querySelector('#libNm')||{}).value??fname.replace(/\.[a-z0-9]+$/i,'')).trim();
+    const same=target||IMPL.find(l=>normName(l.name)===normName(nm));plan=libPlan(parsed,same);
+    const keepOld=same?new Set(same.keep||[]):null;
+    sum.innerHTML=`${target?'':`<label class="lib-f"><span>${esc(t('libName'))}</span><input type="text" id="libNm" value="${esc(nm)}"></label>`}
+      ${!target&&same?`<p class="lib-note">${esc(t('libSame'))}</p>`:''}
+      <p class="lib-kind">${esc(parsed.kind==='co'?t('libKindC'):t('libKindP'))}</p>
+      <ul class="lib-stats"><li>${esc(t('libRows')(parsed.rows.length))}</li>
+        ${parsed.kind==='p'?`<li>${esc(t('libFound')(plan.found))}</li>${plan.create?`<li>${esc(t('libCreate')(plan.create))}</li>`:''}${plan.amb?`<li class="warn">${esc(t('libAmb')(plan.amb))}</li>`:''}`
+          :`<li>${esc(t('libCoFound')(plan.coF))}</li>${plan.coM?`<li class="warn">${esc(t('libCoMiss')(plan.coM))}</li>`:''}`}
+        ${same?`<li><b>${esc(t('libDiff')(plan.add,plan.rm,plan.chg))}</b></li>`:''}</ul>
+      <div class="lib-cols"><b>${esc(t('libCols'))}</b>${parsed.cols.length?parsed.cols.map(c=>`<label><input type="checkbox" data-lib-col value="${esc(c)}"${!keepOld||keepOld.has(c)?' checked':''}> ${esc(c)}</label>`).join(''):`<span class="muted small">${esc(t('libNoCols'))}</span>`}</div>`;
+    const ni=m.querySelector('#libNm');if(ni)ni.oninput=()=>{clearTimeout(ni._t);ni._t=setTimeout(()=>{const v=ni.value,pos=ni.selectionStart;draw();const n2=m.querySelector('#libNm');if(n2){n2.value=v;n2.focus();try{n2.setSelectionRange(pos,pos)}catch(_){}}},250)}};
+  const read=async f=>{try{const rows=await libReadFile(f);parsed=libParse(rows);fname=f.name;if(!parsed||!parsed.rows.length){parsed=null;sum.innerHTML=`<p class="lock-err">${esc(t('libNoRows'))}</p>`;return}
+      xd.querySelector('b').textContent=f.name;draw()}catch(_){parsed=null;sum.innerHTML=`<p class="lock-err">${esc(t('plInvalid'))}</p>`}};
+  xd.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xlsm,.csv,.txt';i.onchange=()=>{if(i.files[0])read(i.files[0])};i.click()};
+  xd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();xd.click()}};
+  xd.ondragover=e=>{e.preventDefault();xd.classList.add('over')};xd.ondragleave=()=>xd.classList.remove('over');
+  xd.ondrop=e=>{e.preventDefault();e.stopPropagation();xd.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)read(f)};
+  if(file0)read(file0);
+  return m;
+}
+function libCommit(same,name,parsed,keep,fname){
+  const now=new Date().toISOString(),by=meName();let created=0;
+  let rows;
+  if(parsed.kind==='p'){
+    const M=libMatchP(parsed.rows),id36=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),made=[];
+    rows=M.map(m=>{let pid=m.p?m.p.id:null;
+      if(!pid){const row={manual:true,mid:'p'+id36(),prenom:m.r.prenom||'',nom:m.r.nom||m.r.name||m.r.email,email:m.r.email||'',societe:m.r.societe||'',poste:m.r.poste||'',created:now,by,from:name};made.push(row);pid=personKey(row)}
+      return{k:m.r.k,pid,name:m.r.name,societe:m.r.societe,d:m.r.d}});
+    if(made.length){MANROWS.push(...made);created=made.length}
+  }else rows=parsed.rows.map(r=>({k:r.k,name:r.name,rmpm:r.rmpm,d:r.d}));
+  if(same){const pl=libPlan(parsed,same);Object.assign(same,{kind:parsed.kind,rows,cols:parsed.cols,keep,file:fname,upd:now,by});(same.hist=same.hist||[]).push({at:now,by,file:fname,add:pl.add,rm:pl.rm,chg:pl.chg,n:rows.length,created})}
+  else IMPL.push({id:'i'+Date.now().toString(36),name,kind:parsed.kind,rows,cols:parsed.cols,keep,file:fname,at:now,upd:now,by,hist:[{at:now,by,file:fname,add:rows.length,rm:0,chg:0,n:rows.length,created}]});
+  saveVault();rebuild();LIB.fam=LIB.fam==='all'?'all':'imp';render();toast(t('libDone')(name,created));
+}
+/* sur la fiche d'une personne : les listes importées où elle figure */
+{const _dd=drawDrawer;drawDrawer=function(keep){const r=_dd.apply(this,arguments);const top=curTop(),d=$('drawer');
+  if(top&&!top.edit&&top.type==='person'){const o=find.person(top.id),h=d.querySelector('.d-head');
+    if(o&&o.lists&&o.lists.length&&h&&!h.querySelector('.kx-lists')){const names=o.lists.map(id=>(IMPL.find(x=>x.id===id)||{}).name).filter(Boolean);
+      if(names.length)(h.querySelector('.kx-cid')||h.querySelector('h2')||h).insertAdjacentHTML('afterend',`<div class="kx-lists"><span>${esc(t('libOnP'))}</span>${names.map(n=>`<span class="kx-lchip">${esc(n)}</span>`).join('')}</div>`)}}
+  return r}}
+window.kxLib={all:()=>libAll(),members:k=>[...libMembers(k)],impl:()=>IMPL};
 
 if(KXD){
   const I=KXD.info,D=I.dirs;

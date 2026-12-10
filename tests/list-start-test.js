@@ -5,7 +5,7 @@ const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('console',m
 await p.goto('file:///home/user/marcom-crm/Konex.html');await sleep(600);await p.click('[data-lk-role=admin]');await sleep(400);await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(4000);
 const F=()=>p.frames().find(x=>x!==p.mainFrame());await p.evaluate(()=>goView('builder'));await sleep(1500);
 await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(12000);
-await p.evaluate(()=>{try{delete window.showSaveFilePicker}catch(_){}setLS('me-name','Test');goView('lists')});await sleep(900);
+await p.evaluate(()=>{try{delete window.showSaveFilePicker}catch(_){}setLS('me-name','Test');goView('lists')});await sleep(900);await p.click('#addBtn');await sleep(500);
 console.log('1. haut de page :',(await p.locator('.lg-start').innerText()).replace(/\n/g,' | '));
 console.log('2. étape 3 :',(await p.locator('.lg-none').innerText()).replace(/\n/g,' | '));
 console.log('3. étapes :',await p.locator('.lg-s').count(),'| cartes critères :',await p.locator('.lg-q').count());
