@@ -259,10 +259,13 @@ Konex interprète classement, pays, entreprise, année et statut de présence, e
 - Garde-fous de saisie : téléphone, LinkedIn (`linkedin.com/in/…`), site web, entreprise et secteur choisis dans une liste, détection des fiches proches avant création.
 - Chaque modification est **signée** et peut être **annulée** juste après.
 
-### Créer une liste
-Un parcours guidé en trois étapes, avec des questions en langage courant, pour que quelqu'un qui n'est pas du métier s'y retrouve :
+### Gestion des listes
+L'onglet ouvre la **bibliothèque de toutes les listes** (voir [Gestion des listes](#gestion-des-listes--toutes-les-listes-au-même-endroit)). Le bouton vert **+ Créer une liste** lance le parcours de création ; **← Toutes les listes** y ramène.
+
+Le parcours de création est guidé, en trois étapes, avec des questions en langage courant, pour que quelqu'un qui n'est pas du métier s'y retrouve :
 1. **Qui voulez-vous contacter ?** — *Des contacts* (clients, prospects, collègues) ou *Des CMO* (avec le nombre de leurs clients concernés).
 2. **Comment les choisir ?** — toutes les questions sont visibles d'emblée ; on coche seulement celles qui comptent, et le nombre de personnes correspondantes s'affiche en direct (« → 9 contacts pour l'instant ») :
+   - *Elles sont dans des listes existantes* (mes listes, listes d'événements, listes importées) : **Dans** une ou plusieurs listes (« l'une ou l'autre » ou « toutes »), **Sauf** d'autres listes ;
    - *Elles sont liées à un événement* (puis « Lesquelles ? » : toutes les personnes invitées, celles qui sont venues, celles qui ne sont pas venues, celles qui n'ont pas été invitées ; un statut précis reste disponible) ;
    - *Quel type de personnes ?* (tout le monde, externes, internes, CMO) ;
    - *Elles travaillent dans certaines entreprises* (rien n'est coché au départ : on coche celles qu'on veut) ;
@@ -288,6 +291,12 @@ En mode clients, avec 12 événements ou moins sélectionnés, une **colonne par
 - Page **Aide** : mode d'emploi, glossaire, tableau des droits selon l'édition.
 - **Didacticiel** interactif rejouable à tout moment.
 - Petites aides contextuelles affichées jusqu'au premier usage de l'élément concerné.
+
+### Navigation
+- **Le logo Konex** (en haut du menu) ramène à l'accueil, la page Événements, depuis n'importe quel écran.
+- **Précédent / Suivant** du navigateur (ou le bouton retour de la souris) fonctionnent dans Konex : ils changent d'onglet, referment la fiche ouverte (ou la rouvrent avec Suivant) et ramènent de la création de liste à la bibliothèque des listes.
+- Quand une fiche est ouverte, **le menu de gauche reste cliquable** : un seul clic suffit pour changer d'onglet.
+- Le menu **Gestion des listes** ouvre toujours la bibliothèque des listes.
 
 ### Langue
 Interface bilingue **français / anglais** : sélecteur FR | EN sur l'écran de connexion et en bas du menu. En anglais, les statuts de présence enregistrés en français dans les données (« Présent », « Refusé », « Sans réponse »…) sont traduits à l'affichage. Seul le module **Importer et contrôler** reste en français pour l'instant (un message le signale en anglais).
@@ -350,6 +359,30 @@ Tous les exports de contacts (« Créer une liste », participants d'un événem
 - **L'étape 3 part d'une liste vide.** Tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché, la base entière ne s'y déverse plus : on voit « Votre liste est vide » et ce qu'il faut faire. Dès qu'un critère est coché, la liste se remplit comme avant.
 
 Le reste de la page est inchangé : les trois étapes numérotées, les critères et les actions.
+
+## Gestion des listes : toutes les listes au même endroit
+
+L'onglet **Gestion des listes** rassemble, dans les deux espaces (utilisateur et administrateur), trois familles bien séparées :
+
+| Famille | Contenu | Repère |
+|---|---|---|
+| **Listes importées** | Les listes déposées en Excel : Top Corporate, liste du coder, etc. Partagées avec toute l'équipe. | Bord violet |
+| **Mes listes** | Les listes créées et enregistrées dans Konex (propres à chaque poste). | Bord vert |
+| **Listes des événements** | Les participants des événements passés et les invités des événements à venir. | Bord bleu |
+
+Chaque carte affiche le nombre de contacts et les actions **Ouvrir** (crée une liste à partir de celle-ci), **Exporter** (même format que les autres exports), et selon la famille **Mettre à jour**, **Supprimer** ou **Voir l'événement**. Des onglets et une recherche filtrent les cartes.
+
+**Combiner des listes.** Cochez plusieurs cartes : une barre apparaît en bas, avec « Dans l'une ou l'autre » ou « Dans toutes », puis **Créer une liste à partir de la sélection**. Dans le parcours de création, le critère *Elles sont dans des listes existantes* permet aussi d'exclure des listes (**Sauf**). Exemple : « Coder 2027, sauf Top Corporate 2027 ».
+
+**Importer une liste (Excel ou CSV).** Bouton **Importer une liste (Excel)**, ou fichier déposé sur la page. Konex reconnaît seul le type de liste :
+- **liste de personnes** (prénom, nom, e-mail, société…) : chaque ligne est rattachée à une fiche par l'e-mail, sinon par le nom (la société départage les homonymes). **Une ligne qui ne correspond à aucune fiche crée une nouvelle fiche** ;
+- **liste d'entreprises** (société ou code RMPM, sans colonne de personne) : la liste vaut pour tous les contacts de ces entreprises. Une entreprise encore inconnue est gardée et rattachée dès qu'elle apparaît dans la base.
+
+Avant de valider, la fenêtre annonce le nombre de lignes lues, de fiches rattachées et de fiches créées. **Les autres colonnes** (segment, rang, secteur…) peuvent être ajoutées aux fiches : elles s'affichent dans *Informations complémentaires* et deviennent des filtres dans *Plus de critères → Une information ajoutée*. Une information saisie à la main sur une fiche n'est jamais écrasée.
+
+**Mettre à jour une liste importée.** **Mettre à jour** (ou un import sous le même nom) compare la nouvelle version à l'actuelle et annonce *N ajouts, N retraits, N fiches aux valeurs changées*, puis remplace la liste. La carte garde la date et le résumé de la dernière mise à jour. Les fiches créées par une version précédente restent dans la base.
+
+Sur la fiche d'une personne, la ligne **Listes** indique les listes importées où elle figure.
 
 ## Ajouter des contacts à la main
 
@@ -573,6 +606,16 @@ L'espace administrateur et le module de construction de la master file partagent
 - Konex est mis à jour **automatiquement** à chaque fichier déposé et à chaque décision (voir « Mise à jour automatique, sans conflit »).
 - Les contrôles des deux outils sont complémentaires : le module vérifie les fichiers bruts (e-mails invalides, statuts inconnus, statuts contradictoires, événements, référentiel, lignes non reprises), Konex vérifie la base consolidée (doublons, inversions, fautes de frappe, champs incohérents, CMO). Une question tranchée d'un côté n'est plus reposée de l'autre.
 
+## Qualité des données : identifiants, codes, admission, règle CMO
+
+La référence complète est le [dictionnaire de données](docs/dictionnaire-de-donnees.md).
+
+- **Identifiants permanents.** Chaque contact (`C-000001`), entreprise (`CO-00001`), événement (`EV-0001`) et CMO (`CMO-001`) reçoit un identifiant qui ne change plus, même si le nom ou l'e-mail change. Lors d'une fusion, le plus ancien est gardé et l'autre redirige vers lui. La master file porte CONTACT ID et COMPANY ID ; la fiche d'un contact ou d'une entreprise dans Konex affiche son identifiant.
+- **Code des fichiers sources : `OWNER_EVENT_DATE`** (ex. `MarCom_GalaAnnuel_2023-01-17`). Calculé pour chaque fichier dans l'écran *Fichiers sources* (l'owner se choisit dans la liste, « Autre… » en ajoute un). La colonne SOURCES de la master file liste ces codes à la place des noms de fichiers.
+- **Admission d'un fichier.** Un fichier n'entre dans la base (et donc dans Konex) que s'il remplit les critères : statuts tous reconnus, date et lieu de chaque événement, au moins 80 % des lignes identifiables (e-mail, ou prénom + nom + société). Sinon il est **en quarantaine** : conservé, hors de la base, réévalué à chaque correction. Le lieu, la date et les statuts manquants se complètent directement sous le fichier. MarCom peut l'**admettre malgré tout** (mention « fiabilité faible », `LOW RELIABILITY` dans SOURCES) ou le **mettre en quarantaine** à la main. Une nouvelle version d'un fichier est réévaluée. Les fichiers importés avant cette version restent admis ; « Appliquer les critères » les soumet aussi.
+- **Règle CMO.** Le **Pilot CMO** d'un contact est celui de son entreprise dans le référentiel RMPM (colonne PILOT CMO). Le CMO noté dans un fichier d'événement devient **INVITED BY** (« Invité par ») pour cette participation et n'est plus remplacé ni comparé au Pilot CMO.
+- **En-têtes anglais.** La master file exportée et envoyée à Konex utilise les en-têtes anglais du dictionnaire (FIRST NAME, LAST NAME, EMAIL, COMPANY, JOB, PILOT CMO, EVENT E1, DATE E1, VENUE E1, INVITED BY E1, STATUS E1…). Konex lit aussi les anciennes master files en français.
+
 ## Filtrer les participants : fiches entreprises et pages événements
 
 La même barre **Filtrer** existe dans l'onglet **Participants** de la page d'un événement (type de contact, fonction, statut, e-mail, CMO, région du CMO, entité, pays, référentiel… selon ce que contient la liste).
@@ -770,7 +813,7 @@ Limite connue : tout est enregistré et chiffré dans le navigateur, et la base 
 
 | Version | Fichiers | Statut / nouveautés |
 |---|---|---|
-| **Konex 3** | `Konex.html` | ✅ Version actuelle — préparation des événements à venir (création, page événement, invités, invitations `.oft`/`.msg`/`.eml`/`.ics`, suivi des envois), onglet Événements en premier, filtre Internes / Externes ; un seul fichier, deux espaces de connexion (utilisateur / administrateur) avec un mot de passe par espace, changement de mot de passe, traductions anglaises complétées ; filtres à choix multiples, création de liste simplifiée, Konex et « Importer et contrôler » en miroir, side events corrigés, VIP / interne rétablis ; comptes personnels `konex-utilisateurs.json` prêts mais désactivés jusqu'à la mise en ligne |
+| **Konex 3** | `Konex.html` | ✅ Version actuelle — préparation des événements à venir (création, page événement, invités, invitations `.oft`/`.msg`/`.eml`/`.ics`, suivi des envois), onglet Événements en premier, filtre Internes / Externes ; un seul fichier, deux espaces de connexion (utilisateur / administrateur) avec un mot de passe par espace, changement de mot de passe, traductions anglaises complétées ; filtres à choix multiples, création de liste simplifiée, Konex et « Importer et contrôler » en miroir, side events corrigés, VIP / interne rétablis ; comptes personnels `konex-utilisateurs.json` prêts mais désactivés jusqu'à la mise en ligne ; onglet « Gestion des listes » (bibliothèque des listes, listes importées Top Corporate / coder avec mise à jour par comparaison, combinaison de listes) |
 | Konex 2 | `old/Konex-2.html`, `old/Konex_admin-2.html` | Archivée — onglet RMPM, champ VIP, statuts détaillés et taux de présence sur les fiches, copie de l'historique, filtres de listes par statut et présences minimum |
 | Konex 1 | `old/Konex.html`, `old/Konex_admin.html` | Archivée |
 | MarCom CRM admin v5 | `old/MarCom_CRM_admin-5.html` | Archivée |

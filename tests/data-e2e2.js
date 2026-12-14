@@ -4,7 +4,7 @@ const DIR=process.env.DIR||path.join(__dirname,'test-data/files');
 const buf=x=>({name:path.basename(x),mimeType:/csv$/.test(x)?'text/csv':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:fs.readFileSync(x)});
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1400,height:900}});const p=await ctx.newPage();
 const errs=[];const hook=pg=>{pg.on('pageerror',e=>errs.push('PAGE '+e.message));pg.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+' '+m.text().slice(0,200))});pg.on('dialog',d=>{errs.push('DIALOG '+d.message().slice(0,120));d.accept()})};hook(p);
-const login=async()=>{await p.goto('file:///home/user/marcom-crm/Konex.html');await sleep(600);await p.click('[data-lk-role=admin]');await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(4500)};
+const login=async()=>{await p.goto('file:///home/user/marcom-crm/Konex.html');await sleep(600);await p.click('[data-lk-role=admin]');await sleep(400);await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(4500)};
 const F=()=>p.frames().find(x=>x!==p.mainFrame());
 const settle=async(ms=3500)=>{const f=F();let last='',st=0;for(let i=0;i<200;i++){await sleep(500);const s=await f.evaluate(()=>S.files.length+'|'+(S.ref?1:0)+'|'+S.log.length+'|'+(S.pubHash||'')).catch(()=>'');const busy=await f.locator('#busy:not([hidden]), .busy:not([hidden])').count();if(s===last&&!busy)st++;else st=0;last=s;if(st>=Math.ceil(ms/500))break}};
 const modalOk=async()=>{const f=F();for(let i=0;i<10;i++){if(await f.locator('#modal:not([hidden]) #mOk').count()){errs.push('MODAL '+(await f.locator('#modal').innerText()).slice(0,160).replace(/\n/g,' '));await f.click('#modal #mOk');await sleep(400)}else break}};
@@ -13,7 +13,7 @@ const step=async(l)=>console.log(('['+l+']').padEnd(34),JSON.stringify(await K()
 await login();await p.evaluate(()=>{window.__pub=0;const H=window.MARCOM_HOST,o=H.publishMaster;H.publishMaster=async a=>{window.__pub++;return o(a)}});
 await p.evaluate(()=>goView('builder'));await sleep(2000);
 const files=fs.readdirSync(DIR).filter(x=>!/^31 /.test(x)).map(x=>path.join(DIR,x));
-await F().locator('#fileIn').setInputFiles(files.map(buf));await sleep(1500);await modalOk();await settle();await sleep(2500);
+await F().locator('#fileIn').setInputFiles(files.map(buf));await sleep(1500);await modalOk();await settle();await F().evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);await sleep(2500);
 await step('1. dépôt');
 // 2. décisions en lot dans l'outil (comme un admin pressé) + statut inconnu « Oui » → Présent
 const dec=await F().evaluate(async()=>{mmbFresh();const out={};const ok=async fn=>{const pr=modal;modal=async()=>true;try{await fn()}finally{modal=pr}};
@@ -49,11 +49,11 @@ for i in range(5): ws.append(['Neu'+str(i),'Gast'+str(i),'neu.gast'+str(i)+'@new
 wb.save('${v2}/'+os.path.basename(src))
 "`);
 const v2f=fs.readdirSync(v2).map(x=>path.join(v2,x));
-await F().locator('#fileIn').setInputFiles(v2f.map(buf));await sleep(1200);await modalOk();await settle();await sleep(2500);await step('5. nouvelle version fichier 02');
+await F().locator('#fileIn').setInputFiles(v2f.map(buf));await sleep(1200);await modalOk();await settle();await F().evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);await sleep(2500);await step('5. nouvelle version fichier 02');
 console.log('   konex edits',JSON.stringify(await chk()),'newco',await p.evaluate(()=>PEOPLE.filter(x=>/newco/.test(x.email)).length));
 // 6. ajout d'un nouveau fichier (événement 31)
 const f31=fs.readdirSync(DIR).filter(x=>/^31 /.test(x)).map(x=>path.join(DIR,x));
-await F().locator('#fileIn').setInputFiles(f31.map(buf));await sleep(1200);await modalOk();await settle();await sleep(2500);await step('6. ajout fichier 31');
+await F().locator('#fileIn').setInputFiles(f31.map(buf));await sleep(1200);await modalOk();await settle();await F().evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);await sleep(2500);await step('6. ajout fichier 31');
 // 7. retrait d'un fichier
 const rm=await F().evaluate(()=>{const f=S.files.find(x=>/^04 /.test(x.name));return f&&f.id});
 if(rm){await F().evaluate(id=>{const el=document.createElement('button');el.dataset.fid=id;el.dataset.act='removeFile';document.body.appendChild(el);el.click();el.remove()},rm);await sleep(600);await modalOk();await settle();await sleep(2500)}

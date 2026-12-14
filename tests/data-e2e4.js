@@ -6,7 +6,7 @@ const errs=[];const hook=pg=>{pg.on('pageerror',e=>errs.push('PAGE '+e.message))
 const login=async(pg)=>{await pg.goto('file:///home/user/marcom-crm/Konex.html');await sleep(600);await pg.click('[data-lk-role=admin]');await pg.fill('#lkPw','adminpass1');if(await pg.locator('#lkPw2').count())await pg.fill('#lkPw2','adminpass1');await pg.click('#lockBtn');await pg.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(4500)};
 await login(p);const F=()=>p.frames().find(x=>x!==p.mainFrame());
 await p.evaluate(()=>goView('builder'));await sleep(2000);
-await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(12000);
+await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(12000);await F().evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);
 const K=()=>p.evaluate(()=>({people:PEOPLE.length,dups:DUPS.length,codups:CODUPS.length,evs:EVSTATS.length,regs:EVSTATS.reduce((n,s)=>n+s.ins,0),pres:EVSTATS.reduce((n,s)=>n+s.pres,0),merges:Object.keys(MERGES).length,ign:Object.keys(IGNORED).length,cm:Object.keys(CMERGES).length}));
 console.log('start',JSON.stringify(await K()));
 // Konex : fusionne 15 doublons (même e-mail ou même nom même société), ignore 10, fusionne 5 entreprises

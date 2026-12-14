@@ -15,6 +15,7 @@ await f.locator('#fileIn').setInputFiles(files.map(x=>({name:path.basename(x),mi
 // confirmations éventuelles dans l'outil
 let last=-1,stable=0;for(let i=0;i<400;i++){await sleep(500);const nf=await f.evaluate(()=>S.files.length+(S.ref?1:0));if(nf===last&&!(await f.locator('.busy:not([hidden]), #busy:not([hidden])').count()))stable++;else stable=0;last=nf;if(stable>=6)break;const m=await f.locator('#modal:not([hidden]) #mOk').count();if(m){errs.push('MODAL '+(await f.locator('#modal').innerText()).slice(0,200).replace(/\n/g,' '));await f.click('#modal #mOk')}}
 await sleep(1500);
+await f.evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);
 console.log('import ms',Date.now()-t0,'files',await f.evaluate(()=>S.files.length+(S.ref?1:0)),'of',files.length);
 const B=await f.evaluate(()=>{mmbFresh();const st={};allSheetIds().forEach(id=>{const s=mapState(id);st[s]=(st[s]||0)+1});
   const inv=allSheetIds().filter(id=>mapState(id)==='invalid').map(id=>S.sheets[id].name+' ('+(S.files.find(f=>f.sheetIds.includes(id))||{}).name+'): '+mapIssues(id).join(' / '));

@@ -2,7 +2,7 @@
 // Prérequis : Playwright + Chromium. Le test crée un espace administrateur local (mot de passe de test « adminpass1 ») dans un navigateur vierge.
 const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));const C=require(process.env.C||'./arno-corpus.js');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();p.on('dialog',d=>d.accept());const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+require('path').resolve(__dirname,'..','Konex.html')+'');await sleep(2500);await p.click('[data-lk-role=admin]');await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:60000});await sleep(500);
+await p.goto('file://'+require('path').resolve(__dirname,'..','Konex.html')+'');await sleep(2500);await p.click('[data-lk-role=admin]');await sleep(400);await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:60000});await sleep(500);
 if(process.env.EN)await p.evaluate(()=>{document.querySelector('[data-lang=en]').click()});
 await p.evaluate(()=>{setLS('me-name','Marie Test');const P=plNew({name:'Forum Clients 2027',date:'2027-05-12',lieu:'Bruxelles',type:'Conférence'},[]);saveVault();rebuild()});
 const res=await p.evaluate(C=>C.map(([q,re])=>{ARNO.last=null;ARNO.expect=null;let o;const t0=performance.now();try{o=arnoBrain(q)}catch(e){return[q,false,'CRASH '+e.message,0]}
