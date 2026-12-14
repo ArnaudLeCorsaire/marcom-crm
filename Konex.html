@@ -994,6 +994,8 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .lg-none b{font-size:16px}.lg-none span{color:var(--muted);font-size:14px}
 @media (max-width:760px){.lg-start{flex-wrap:wrap}.lg-base{width:100%}}
 .btn-link{background:none;border:0;color:var(--green-dark);cursor:pointer;padding:0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.side .brand-home{cursor:pointer;border-radius:12px;transition:background .15s}.side .brand-home:hover{background:rgba(255,255,255,.06)}.side .brand-home:hover .mark{filter:brightness(1.1)}.side .brand-home:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (min-width:861px){body.drawer-on .side{z-index:22}body.drawer-on .overlay{left:268px}}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
@@ -14875,6 +14877,37 @@ function libCommit(same,name,parsed,keep,fname){
       if(names.length)(h.querySelector('.kx-cid')||h.querySelector('h2')||h).insertAdjacentHTML('afterend',`<div class="kx-lists"><span>${esc(t('libOnP'))}</span>${names.map(n=>`<span class="kx-lchip">${esc(n)}</span>`).join('')}</div>`)}}
   return r}}
 window.kxLib={all:()=>libAll(),members:k=>[...libMembers(k)],impl:()=>IMPL};
+
+
+/* =========================================================
+   NAVIGATION : logo = accueil, boutons Précédent / Suivant du navigateur
+   ========================================================= */
+Object.assign(L.fr,{navHome:'Accueil'});Object.assign(L.en,{navHome:'Home'});
+{const b=document.querySelector('.side .brand');if(b){b.setAttribute('role','button');b.tabIndex=0;b.classList.add('brand-home');
+  const go=()=>{closeDrawer();if(view==='lists')LIB.mode='lib';goView('events');const c=$('content');if(c)c.scrollTop=0};
+  b.addEventListener('click',go);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  const tt=()=>{b.title=t('navHome');b.setAttribute('aria-label',t('appName')+' — '+t('navHome'))};tt();
+  const _as=applyStatic;applyStatic=function(){const r=_as.apply(this,arguments);tt();return r}}}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.side [data-view="lists"]');if(b){LIB.mode='lib';if(view==='lists'){closeDrawer();render()}}},true);
+let NAV_LAST=null,NAV_POP=false,NAV_CLOSE=false,NAV_SKIP=false;
+const navKey=()=>view+'|'+(view==='lists'?LIB.mode:'');
+const navState=d=>({kx:1,v:view,m:view==='lists'?LIB.mode:'',...(d?{d:1,f:d}:{})});
+{const _rc=renderCore;renderCore=function(){const r=_rc.apply(this,arguments);try{const k=navKey();
+  if(!NAV_POP&&k!==NAV_LAST){if(NAV_LAST===null||NAV_CLOSE)history.replaceState(navState(),'');else history.pushState(navState(),'');NAV_CLOSE=false}
+  NAV_LAST=k}catch(_){}return r}}
+{const _of=openFiche;openFiche=function(type,id,fromDrawer){const was=stack.length;const r=_of.apply(this,arguments);
+  try{if(!NAV_POP&&!was&&stack.length)history.pushState(navState({type,id}),'')}catch(_){}return r}}
+{const _cd=closeDrawer;closeDrawer=function(){const open=stack.length>0;const r=_cd.apply(this,arguments);
+  try{if(open&&!NAV_POP&&history.state&&history.state.kx&&history.state.d){NAV_CLOSE=true;
+    queueMicrotask(()=>{if(NAV_CLOSE){NAV_CLOSE=false;NAV_SKIP=true;history.back()}})}}catch(_){}return r}}
+window.addEventListener('popstate',e=>{if(NAV_SKIP){NAV_SKIP=false;return}const s=e.state;if(!s||!s.kx)return;
+  if(document.getElementById('lock')&&!$('lock').hidden)return;
+  NAV_POP=true;try{
+    if(stack.length&&!s.d)closeDrawer();
+    if(s.v!==view)goView(s.v);
+    if(s.v==='lists'&&s.m&&s.m!==LIB.mode){LIB.mode=s.m;render()}
+    if(s.d&&s.f&&!stack.length&&find[s.f.type]&&find[s.f.type](s.f.id))openFiche(s.f.type,s.f.id);
+  }finally{NAV_POP=false;NAV_LAST=navKey()}});
 
 if(KXD){
   const I=KXD.info,D=I.dirs;

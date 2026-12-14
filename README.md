@@ -292,6 +292,12 @@ En mode clients, avec 12 événements ou moins sélectionnés, une **colonne par
 - **Didacticiel** interactif rejouable à tout moment.
 - Petites aides contextuelles affichées jusqu'au premier usage de l'élément concerné.
 
+### Navigation
+- **Le logo Konex** (en haut du menu) ramène à l'accueil, la page Événements, depuis n'importe quel écran.
+- **Précédent / Suivant** du navigateur (ou le bouton retour de la souris) fonctionnent dans Konex : ils changent d'onglet, referment la fiche ouverte (ou la rouvrent avec Suivant) et ramènent de la création de liste à la bibliothèque des listes.
+- Quand une fiche est ouverte, **le menu de gauche reste cliquable** : un seul clic suffit pour changer d'onglet.
+- Le menu **Gestion des listes** ouvre toujours la bibliothèque des listes.
+
 ### Langue
 Interface bilingue **français / anglais** : sélecteur FR | EN sur l'écran de connexion et en bas du menu. En anglais, les statuts de présence enregistrés en français dans les données (« Présent », « Refusé », « Sans réponse »…) sont traduits à l'affichage. Seul le module **Importer et contrôler** reste en français pour l'instant (un message le signale en anglais).
 
