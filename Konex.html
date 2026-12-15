@@ -14965,6 +14965,14 @@ function kxSrcCols(){
   return kxOrigCols(s.inc,evIds,LQ.evStatus==='none');
 }
 
+/* menus déroulants des filtres : jamais coupés par le bas de l'écran (la fiche défile, sinon le menu se raccourcit) */
+function kxFitSheets(){document.querySelectorAll('.cfb-sheet').forEach(s=>{if(!s.offsetParent)return;s.style.maxHeight='';
+  let r=s.getBoundingClientRect();const lim=innerHeight-12;if(r.bottom<=lim)return;
+  let sc=s.parentElement;while(sc&&sc!==document.body&&!(sc.scrollHeight>sc.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;
+  if(sc&&sc!==document.body){const top=sc.getBoundingClientRect().top,btn=s.parentElement.getBoundingClientRect().top;sc.scrollTop+=Math.max(0,Math.min(r.bottom-lim,btn-top-90));r=s.getBoundingClientRect()}
+  if(r.bottom>lim)s.style.maxHeight=Math.max(160,lim-r.top)+'px'})}
+document.addEventListener('click',()=>requestAnimationFrame(kxFitSheets),true);addEventListener('resize',()=>requestAnimationFrame(kxFitSheets));
+
 if(KXD){
   const I=KXD.info,D=I.dirs;
   /* base partagée : le dossier du serveur, sans fenêtre de choix */
