@@ -1010,6 +1010,28 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .kx-body input:not([type]):not([class]),.kx-body input[type=text]:not([class]),.kx-body input[type=email]:not([class]),.kx-body input[type=date]:not([class]),.kx-body select:not([class]),.kx-body textarea:not([class]){width:100%;max-width:520px;border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;background:var(--card);color:var(--ink)}
 .cq-row .cq-ent{width:180px;max-width:32vw;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--card,#fff);color:var(--ink)}
 @media (max-width:760px){.cq-row{flex-wrap:wrap}.cq-row .cq-ent{flex:1 1 140px;max-width:none}}
+.ag-form{display:flex;flex-direction:column;gap:8px;min-width:min(250px,100%)}
+.ag-sent{line-height:2.15}
+.ag-slot input{font:inherit;font-size:13.5px;border:1.5px dashed var(--green);border-radius:8px;padding:2px 8px;width:150px;max-width:100%;background:var(--green-light);color:var(--ink)}
+.ag-slot.ok input{border-style:solid;background:var(--card);font-weight:600;color:var(--green-dark)}
+.ag-slot.opt:not(.ok) input{border-color:var(--line);background:var(--card)}
+.ag-opts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;max-height:220px;overflow:auto;background:var(--card)}
+.ag-o{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 10px;border:0;background:none;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.ag-o small{color:var(--muted);font-size:11.5px}
+.ag-o:hover,.ag-o.hi{background:var(--green-light)}.ag-none{margin:6px 10px;font-size:12.5px;color:var(--muted)}
+.ag-act{display:flex;gap:6px;flex-wrap:wrap}.ag-act .btn[disabled]{opacity:.45;cursor:not-allowed}
+.ag-done{color:var(--muted);font-size:13px;font-style:italic}
+.ag-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.ag-pill{display:inline-flex;align-items:center;background:var(--green-light);border-radius:999px}
+.ag-pill button{border:0;background:none;font:inherit;font-size:12px;color:var(--green-dark);cursor:pointer;padding:3px 4px 3px 10px;font-weight:600}
+.ag-pill button span{font-weight:400;margin-right:4px}.ag-pill button span::after{content:' :'}.ag-pill i{font-style:normal;margin:0 4px 0 5px;opacity:.6}
+.ag-pill .ag-rm{padding:3px 9px 3px 2px;font-size:14px;line-height:1}
+.ag-bars{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:5px}
+.ag-bars li{display:grid;grid-template-columns:minmax(70px,1fr) 1fr auto 36px;gap:6px;align-items:center;font-size:13px}.ag-bars small{color:var(--muted);text-align:right}
+.ag-bb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.ag-bb i{display:block;height:100%;background:var(--green)}
+.ag-sug{border-top:1px solid var(--line);padding:6px 10px;display:flex;flex-direction:column;gap:4px;background:var(--card);max-height:40%;overflow:auto;flex:none}
+.ag-sug-h{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ag-sug-i{text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.ag-sug-i:hover,.ag-sug-i.hi{border-color:var(--green);background:var(--green-light)}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
@@ -6982,7 +7004,7 @@ function askParse(q){
   else if(/\b(absent|absents|absente|absentes|absence|absences)\b/.test(n))status='absent';
   else if(/\b(inscrit|inscrits|inscrite|inscrites|registered|accepte|acceptes|accepted)\b/.test(n))status='registered';
   else if(/\b(present|presents|presente|presentes|venu|venus|venue|venues|assiste|participe|participants?|attended|attendees?|came)\b/.test(n))status='present';
-  const rk=askRkOf(n),ctry=askCountry(n),n2=n.replace(/\btop\s*(500|1000)\b/g,' ');
+  const rk=askRkOf(n),ctry=askCountry(n,q),n2=n.replace(/\btop\s*(500|1000)\b/g,' ');
   const rank=/\b(le plus|les plus|top|classement|ranking|most|meilleur|meilleurs|meilleures|best|plus de)\b/.test(n2);
   const dim=/\b(entreprise|entreprises|societe|societes|compan(y|ies)|clients? par entreprise)\b/.test(n)?'co':/\bcmo\b/.test(n)?'cmo':/\b(evenement|evenements|event|events|edition|editions)\b/.test(n)?'ev':/\b(personne|personnes|participant|participants|contact|contacts|people|fideles|attendees)\b/.test(n)?'people':'';
   const kind=/\b(interne|internes|internal)\b/.test(n)?'int':/\b(externe|externes|external)\b/.test(n)?'ext':(/\bcmo\b/.test(n)&&!cm.length&&!rank&&!/(par|by|per)\s+cmo/.test(n))?'cmo':'';
@@ -7008,7 +7030,7 @@ function askAnswer(q){
   const und=[...P.evs.map(s=>[t('askEvt'),evName(s.e)]),...P.co.map(c=>[t('askCo'),c.name]),...P.cm.map(c=>[t('askCmo'),c.name]),...P.pe.map(p=>[t('askPerson'),p.full]),...P.years.map(y=>[t('askYear'),y]),
     ...(P.status?[[t('askStatus'),P.status==='never'?t('askNever'):P.status==='none'?t('notInvited'):{present:t('lgPres'),registered:t('lgRegd'),absent:t('stAbsent'),refus:t('lgRef'),noresp:t('lgNoresp'),noshow:t('lgNoshow')}[P.status]]]:[]),
     ...(P.kind?[[t('askKind'),P.kind==='vip'?'VIP':t({int:'kInt',ext:'kExt',cmo:'kCmo'}[P.kind])]]:[]),
-    ...(P.rk?[[t('askRk'),rkLabel(RK.find(x=>x[0]===P.rk))]]:[]),...(P.ctry?[[t('askCtry'),P.ctry]]:[])];
+    ...(P.rk?[[t('askRk'),rkLabel(RK.find(x=>x[0]===P.rk))]]:[]),...(P.ctry?[[t('askCtry'),P.ctry]]:[]),...(P.ent?[[t('entL'),P.ent]]:[])];
   const undH=`<div class="ask-und">${t('askUnd')} ${und.length?und.map(([k,v])=>`<span class="k">${esc(k)}${CL()}${esc(v)}</span>`).join(''):'—'}</div>`;
   const wrap=(h)=>`<div class="ask-ans">${undH}${h}</div>`;
   const yOk=s=>!P.years.length||P.years.includes(yearOf(s.e));
@@ -7037,10 +7059,11 @@ function askAnswer(q){
   const scope=P.evs.length?P.evs:TOPS.filter(yOk), people=new Map();
   const pOk=p=>!p.archived&&askKindOk(P,p)&&(!P.co.length||P.co.some(c=>c.id===p.coId));
   let rows;
-  if(P.status==='none'){rows=PEOPLE.filter(p=>pOk(p)&&!scope.some(s=>s.regs.some(r=>r.p===p))).map(p=>({p,per:{}}))}
-  else if(P.status==='never'&&!P.evs.length&&!P.years.length){rows=PEOPLE.filter(p=>pOk(p)&&!p.pres).map(p=>({p,per:{}}))}
-  else if(P.status==='never'){rows=PEOPLE.filter(p=>pOk(p)&&p.nReg>0&&!scope.some(s=>s.regs.some(r=>r.p===p&&r.present))&&scope.some(s=>s.regs.some(r=>r.p===p))).map(p=>({p,per:{}}))}
-  else{scope.forEach(s=>s.regs.forEach(r=>{if(!pOk(r.p))return;if(P.cm.length&&!cmoKeysOf(r).some(k=>P.cm.some(c=>c.id==='cmo:'+k)))return;const o=people.get(r.p.id)||{p:r.p,per:{}};o.per[s.e.id]=r;people.set(r.p.id,o)}));
+  const cmSet=P.cm.length&&(P.status==='none'||P.status==='never')?new Set(P.cm.flatMap(c=>c.people||[])):null,pOk2=p=>pOk(p)&&(!cmSet||cmSet.has(p));
+  if(P.status==='none'){rows=PEOPLE.filter(p=>pOk2(p)&&!scope.some(s=>s.regs.some(r=>r.p===p))).map(p=>({p,per:{}}))}
+  else if(P.status==='never'&&!P.evs.length&&!P.years.length){rows=PEOPLE.filter(p=>pOk2(p)&&!p.pres).map(p=>({p,per:{}}))}
+  else if(P.status==='never'){rows=PEOPLE.filter(p=>pOk2(p)&&p.nReg>0&&!scope.some(s=>s.regs.some(r=>r.p===p&&r.present))&&scope.some(s=>s.regs.some(r=>r.p===p))).map(p=>({p,per:{}}))}
+  else{scope.forEach(s=>s.regs.forEach(r=>{if(!pOk(r.p))return;if(P.cm.length&&!cmoKeysOf(r).some(k=>P.cm.some(c=>c.id==='cmo:'+k)))return;if(P.ent&&!agRegEnts(r).includes(P.ent))return;const o=people.get(r.p.id)||{p:r.p,per:{}};o.per[s.e.id]=r;people.set(r.p.id,o)}));
     rows=[...people.values()].filter(o=>Object.values(o.per).some(x=>askMatch(P,x)))}
   rows.sort((a,b)=>byPerson(a.p,b.p));
   const all=[...people.values()].flatMap(o=>Object.values(o.per)), lines=P.evs.length>1||(!P.evs.length&&false)?P.evs.map(s=>{const l=all.filter(x=>x.ev===s.e||x.ev.id===s.e.id),a=evAvail({regs:l});
@@ -8999,10 +9022,10 @@ XACT['ask-go']=goAsk;
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('askSg')&&!$('askSg').hidden){e.preventDefault();goAsk()}});
 input.addEventListener('input',()=>askSgUpdate());
 const CTRY_FR={belgique:'Belgium',france:'France',allemagne:'Germany',suede:'Sweden','pays bas':'Netherlands',hollande:'Netherlands',italie:'Italy',espagne:'Spain','royaume uni':'United Kingdom',angleterre:'United Kingdom',suisse:'Switzerland',luxembourg:'Luxembourg',pologne:'Poland',portugal:'Portugal',autriche:'Austria',irlande:'Ireland',danemark:'Denmark',norvege:'Norway',finlande:'Finland',grece:'Greece',tchequie:'Czech Republic','republique tcheque':'Czech Republic',hongrie:'Hungary',roumanie:'Romania',turquie:'Turkey','etats unis':'United States'};
-function askCountry(n){
+function askCountry(n,q){
   const vals=[...new Set(((REFDATA&&REFDATA.rows)||[]).flatMap(r=>[r.covCountry,r.cmCountry]).filter(Boolean))];if(!vals.length)return'';
-  for(const v of vals){const k=normName(v);if(k&&n.includes(' '+k+' '))return v}
-  for(const[fr,en]of Object.entries(CTRY_FR))if(n.includes(' '+fr+' ')){const v=vals.find(x=>normName(x)===normName(en));if(v)return v}
+  for(const v of vals){const k=normName(v);if(!k)continue;if(k.length<=3){if(n.includes(' pays '+k+' ')||n.includes(' country '+k+' ')||(typeof q==='string'&&new RegExp('(^|[^A-Za-z])'+v.replace(/[^A-Za-z]/g,'')+'([^A-Za-z]|$)').test(q)&&v===v.toUpperCase()))return v;continue}if(n.includes(' '+k+' '))return v}
+  for(const[fr,en]of Object.entries(CTRY_FR))if(n.includes(' '+fr+' ')||n.includes(' '+normName(en)+' ')){const v=vals.find(x=>normName(x)===normName(en)||(typeof AG_ISO!=='undefined'&&x.toUpperCase()===AG_ISO[en]));if(v)return v}
   return'';
 }
 const askRkOf=n=>/\btop\s*500\b/.test(n)?'r500':/\btop\s*1000\b/.test(n)?'r1000':/\bstrat(egique|egiques|egic)?\b/.test(n)?'rstrat':/\bcore\s*75\b/.test(n)?'rcore':/\bgsc\b/.test(n)?'rgsc':/\bgnpc\b/.test(n)?'rgnpc':'';
@@ -15031,6 +15054,299 @@ XACT['cq-ent-set']=b=>{const k=b.dataset.k,inp=[...document.querySelectorAll('[d
 XACT['cq-ent-none']=b=>{const n=cqEntSave(b.dataset.k,'');toast(t('cqEntNoneDone')(n))};
 XACT['cmo-ent-ask']=b=>{const k=b.dataset.k,m={...(CMOMETA[k]||{})};delete m.noEnt;CMOMETA[k]=m;saveVault();rebuild()};
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el&&el.dataset&&el.dataset.cqEnt!=null){e.preventDefault();const b=el.parentNode.querySelector('[data-x="cq-ent-set"]');if(b)b.click()}});
+
+/* =========================================================
+   ARNO GUIDÉ — Arno propose les questions qu'il sait traiter :
+   - questions à trous : chaque case se remplit à partir des vraies valeurs de Konex (liste qui se filtre en tapant) ;
+   - pastilles au-dessus de chaque réponse : ce qu'Arno a compris, modifiable en un clic ;
+   - suggestions pendant la frappe : les questions qui ressemblent à la saisie, cases déjà remplies ;
+   - jamais de « je n'ai pas compris » sec : les 3 questions les plus proches, pré-remplies ;
+   - rebonds après chaque réponse : les suites logiques, sans rien écrire.
+   Les réponses guidées sont calculées à partir des fiches choisies (identifiants), sans relire la phrase.
+   ========================================================= */
+Object.assign(L.fr,{
+  agSl:{co:'entreprise',ev:'événement',scope:'entreprise, entité ou pays',year:'année',pe:'personne',cm:'CMO',geo:'nationalité / région'},
+  agSlL:{co:'Entreprise',ev:'Événement',scope:'Périmètre',year:'Année',pe:'Personne',cm:'CMO',geo:'Critère'},
+  agOpt:'facultatif',agAllY:'toutes les années',agCtryL:'nationalité',agRegL:'région',
+  agKind:{co:'Entreprise',ent:'Entité',ctry:'Pays'},
+  agT:{
+    who:v=>`Qui ${v.co?`de ${v.co} `:''}était ${v.st==='absent'?'absent':'présent'} à ${v.ev} ?`,
+    count:v=>`Combien d’invités à ${v.ev} ?`,
+    rate:v=>`Taux de présence de ${v.scope}${v.year?` en ${v.year}`:' (toutes les années)'}`,
+    hist:v=>`Historique de ${v.pe}`,
+    never:v=>`Clients de ${v.cm} jamais invités à ${v.ev} ?`,
+    geo:v=>`Quelle était la ${v.geo} des participants à ${v.ev} ?`},
+  agParts:{who:['Qui de ','{co}',' était présent à ','{ev}',' ?'],count:['Combien d’invités à ','{ev}',' ?'],rate:['Taux de présence de ','{scope}',' en ','{year}'],hist:['Historique de ','{pe}'],never:['Clients de ','{cm}',' jamais invités à ','{ev}',' ?'],geo:['Quelle était la ','{geo}',' des participants à ','{ev}',' ?']},
+  agHello:'Choisissez une question, je vous aide à la compléter :',agOrType:'Vous pouvez aussi écrire : je vous proposerai les questions qui s’en approchent.',
+  agAsk:'Demander',agCancel:'Annuler',agPick:'Choisissez dans la liste',agNoOpt:'Rien ne correspond. Essayez un autre mot.',agMissing:'Complétez les cases en vert.',
+  agNext:'Pour aller plus loin :',agEdit:'Modifier',agRm:'Retirer',
+  agSugH:'Questions que je sais traiter',agNoMatch:'Je ne suis pas sûr de comprendre cette question.',agClosest:'Voici les questions les plus proches que je sais traiter :',agOther:'Autre chose',
+  agAbsents:'Voir les absents',agPresents:'Voir les présents',agPrevEd:y=>`Comparer avec ${y}`,agList:'Créer une liste / exporter',agOpenP:'Ouvrir sa fiche',agOpenE:'Ouvrir l’événement',
+  agGeoNone:'Non renseigné',agGeoH:(k,n,base)=>`${k==='reg'?'Région':'Nationalité / pays'} des ${n} ${base}`,agGeoBase:{present:'présents',inv:'invités (pas encore de présence enregistrée)'},
+  agGeoSrc:'Pays : colonne des fichiers (pays, nationalité), sinon pays de l’entreprise dans le référentiel. Région : colonne région / zone des fichiers.',
+  agNobodyGeo:'Personne n’est encore enregistré pour cet événement.'
+});
+Object.assign(L.en,{
+  agSl:{co:'company',ev:'event',scope:'company, entity or country',year:'year',pe:'person',cm:'CMO',geo:'nationality / region'},
+  agSlL:{co:'Company',ev:'Event',scope:'Scope',year:'Year',pe:'Person',cm:'CMO',geo:'Criterion'},
+  agOpt:'optional',agAllY:'all years',agCtryL:'nationality',agRegL:'region',
+  agKind:{co:'Company',ent:'Entity',ctry:'Country'},
+  agT:{
+    who:v=>`Who ${v.co?`from ${v.co} `:''}${v.st==='absent'?'was absent at':'attended'} ${v.ev}?`,
+    count:v=>`How many invited to ${v.ev}?`,
+    rate:v=>`Attendance rate of ${v.scope}${v.year?` in ${v.year}`:' (all years)'}`,
+    hist:v=>`History of ${v.pe}`,
+    never:v=>`Clients of ${v.cm} never invited to ${v.ev}?`,
+    geo:v=>`What was the ${v.geo} of the attendees at ${v.ev}?`},
+  agParts:{who:['Who from ','{co}',' attended ','{ev}','?'],count:['How many invited to ','{ev}','?'],rate:['Attendance rate of ','{scope}',' in ','{year}'],hist:['History of ','{pe}'],never:['Clients of ','{cm}',' never invited to ','{ev}','?'],geo:['What was the ','{geo}',' of the attendees at ','{ev}','?']},
+  agHello:'Pick a question, I’ll help you fill it in:',agOrType:'You can also type: I’ll suggest the questions that come closest.',
+  agAsk:'Ask',agCancel:'Cancel',agPick:'Pick from the list',agNoOpt:'Nothing matches. Try another word.',agMissing:'Fill in the green boxes.',
+  agNext:'To go further:',agEdit:'Edit',agRm:'Remove',
+  agSugH:'Questions I can answer',agNoMatch:'I’m not sure I understand this question.',agClosest:'Here are the closest questions I can answer:',agOther:'Something else',
+  agAbsents:'See who was absent',agPresents:'See who attended',agPrevEd:y=>`Compare with ${y}`,agList:'Create a list / export',agOpenP:'Open their record',agOpenE:'Open the event',
+  agGeoNone:'Not specified',agGeoH:(k,n,base)=>`${k==='reg'?'Region':'Nationality / country'} of the ${n} ${base}`,agGeoBase:{present:'attendees',inv:'invitees (no attendance recorded yet)'},
+  agGeoSrc:'Country: column in the files (country, nationality), otherwise the company’s country in the referential. Region: region / zone column in the files.',
+  agNobodyGeo:'Nobody is recorded for this event yet.'
+});
+/* --- modèles de questions : cases et caractère facultatif --- */
+const AG_T=[
+  {id:'who',slots:['co','ev'],opt:['co']},
+  {id:'count',slots:['ev']},
+  {id:'rate',slots:['scope','year'],opt:['year']},
+  {id:'hist',slots:['pe']},
+  {id:'never',slots:['cm','ev']},
+  {id:'geo',slots:['geo','ev']}
+];
+const AG_TM=Object.fromEntries(AG_T.map(T=>[T.id,T]));
+const AG_KW={who:['qui','present','presents','presente','venu','venus','venue','etait','who','attended','attendees','participe','participants'],count:['combien','nombre','invites','invite','invitation','invitations','how','many','total','invited'],
+  rate:['taux','rate','pourcentage','presence','percentage'],hist:['historique','history','parcours'],never:['jamais','never','clients','client','cmo'],
+  geo:['nationalite','nationalites','region','regions','pays','country','countries','nationality','origine','provenance','geographie','venaient','viennent']};
+/* phrase avec les valeurs (ou les cases vides entre crochets) */
+function agText(tid,v,st,blank){const T=AG_TM[tid],o={st};T.slots.forEach(s=>{const x=v&&v[s];o[s]=x&&x.label!=null?(s==='ev'?`« ${x.label} »`:x.label):(!blank&&T.opt&&T.opt.includes(s)?'':`[${t('agSl')[s]}]`)});
+  if(tid==='rate'&&v&&v.year&&v.year.id==='')o.year='';return t('agT')[tid](o)}
+const agEvLabel=s=>{const n=evName(s.e),y=yearOf(s.e);return y&&!n.includes(y)?n+' '+y:n};
+/* --- valeurs possibles d'une case --- */
+const agNN=s=>normName(s||'');
+function agCountries(){const s=new Set();((REFDATA&&REFDATA.rows)||[]).forEach(r=>{if(r.covCountry)s.add(r.covCountry);if(r.cmCountry)s.add(r.cmCountry)});return[...s].sort(cmp)}
+function agYears(){return[...new Set(TOPS.map(s=>yearOf(s.e)).filter(Boolean))].sort().reverse()}
+function agPool(kind){
+  if(kind==='co')return COMPANIES.filter(c=>!c.internal).slice().sort((a,b)=>b.pres-a.pres||b.ins-a.ins).map(c=>({id:c.id,label:c.name,sub:c.pres?t('presOf')(c.pres,c.ins):''}));
+  if(kind==='ev')return TOPS.slice().sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')).map(s=>({id:s.e.id,label:agEvLabel(s),sub:numWhen(s.e)}));
+  if(kind==='pe')return PEOPLE.filter(p=>!p.archived&&p.nom).slice().sort((a,b)=>b.pres-a.pres||b.nReg-a.nReg).map(p=>({id:p.id,label:p.full||(p.prenom+' '+p.nom),sub:p.societe||''}));
+  if(kind==='cm')return CMOS.filter(c=>!c.archived).slice().sort((a,b)=>b.people.length-a.people.length).map(c=>({id:c.id,label:c.name,sub:t('contactsN')(c.people.length)}));
+  if(kind==='year')return[...agYears().map(y=>({id:y,label:y})),{id:'',label:t('agAllY')}];
+  if(kind==='geo')return[{id:'ctry',label:t('agCtryL')},{id:'reg',label:t('agRegL')}];
+  if(kind==='scope'){const K=t('agKind');return[...ENTS.map(e=>({id:'ent:'+e.name,label:e.name,sub:K.ent,kind:'ent'})),...agCountries().map(c=>({id:'ctry:'+c,label:c,sub:K.ctry,kind:'ctry'})),
+    ...agPool('co').map(o=>({...o,id:'co:'+o.id,sub:K.co+(o.sub?' · '+o.sub:''),kind:'co'}))]}
+  return[];
+}
+function agOpts(kind,text){
+  const all=agPool(kind),w=agNN(text);
+  if(!w){if(kind!=='scope')return all.slice(0,8);const by=k=>all.filter(o=>o.kind===k);return[...by('ent').slice(0,3),...by('ctry').slice(0,3),...by('co').slice(0,4)]}
+  const ws=w.split(' ');const sc=o=>{const k=agNN(o.label)+' '+agNN(o.sub);if(k.startsWith(w))return 3;if((' '+k).includes(' '+w))return 2;if(ws.every(x=>k.includes(x)))return 1;return 0};
+  let L=all.map(o=>[o,sc(o)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  if(!L.length&&w.length>=3)L=all.map(o=>{const k=agNN(o.label);let s=arSim(w,k);k.split(' ').forEach(p=>{if(p.length>=3)s=Math.max(s,arSim(w,p)*.95)});return[o,s]}).filter(x=>x[1]>=.7).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  return L.slice(0,8);
+}
+/* --- état des questions guidées (une par bulle) --- */
+ARNO.ag={};ARNO.agN=0;ARNO.agO={};ARNO.agS=[];
+function agNew(tid,v,st,extra){const key='g'+(++ARNO.agN);ARNO.ag[key]={tid,v:{...(v||{})},st:st||'',done:false,act:null,txt:{},...(extra||{})};return key}
+function agComplete(G){const T=AG_TM[G.tid];return T.slots.every(s=>G.v[s]||(T.opt||[]).includes(s))}
+function agFormHTML(key){
+  const G=ARNO.ag[key];if(!G)return'';const T=AG_TM[G.tid],parts=t('agParts')[G.tid];
+  if(G.done)return`<div class="ag-done">${esc(agText(G.tid,G.v,G.st))}</div>`;
+  const sent=parts.map(p=>{const m=/^\{(\w+)\}$/.exec(p);if(!m)return esc(p);const s=m[1],x=G.v[s],opt=(T.opt||[]).includes(s);
+    const val=x?x.label:(G.txt[s]||'');
+    return`<span class="ag-slot${x?' ok':''}${opt?' opt':''}"><input class="ag-in" data-ag="${key}" data-slot="${s}" value="${esc(val)}" placeholder="${esc(t('agSl')[s]+(opt?' ('+t('agOpt')+')':''))}" autocomplete="off" aria-label="${esc(t('agSlL')[s])}"></span>`}).join('');
+  const O=G.act?ARNO.agO[key]||[]:[];
+  const opts=G.act?`<div class="ag-opts" role="listbox">${O.length?O.map((o,i)=>`<button type="button" class="ag-o${i===G.hi?' hi':''}" data-ara="agpick:${key}:${i}"><b>${esc(o.label)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join(''):`<p class="ag-none">${esc(t('agNoOpt'))}</p>`}</div>`:'';
+  return`<div class="ag-form" id="agf-${key}"><div class="ag-sent">${sent}</div>${opts}<div class="ag-act"><button type="button" class="btn sm" data-ara="aggo:${key}"${agComplete(G)?'':' disabled'}>${esc(t('agAsk'))}</button><button type="button" class="btn-o sm" data-ara="agx:${key}">${esc(t('agCancel'))}</button></div></div>`;
+}
+function agRedraw(key,focusSlot){const el=$('agf-'+key);if(!el){arnoRender();return}el.outerHTML=agFormHTML(key);
+  if(focusSlot){const i=document.querySelector(`.ag-in[data-ag="${key}"][data-slot="${focusSlot}"]`);if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}}}
+/* la bulle-formulaire : son contenu suit l'état de la question */
+function agShowForm(key,focusSlot){
+  const msg={who:'bot',at:new Date(),anim:true,id:++ARNO.seq,chips:null,agKey:key};Object.defineProperty(msg,'html',{get:()=>agFormHTML(key),enumerable:true});
+  ARNO.msgs.push(msg);arnoRender();
+  const G=ARNO.ag[key],T=AG_TM[G.tid],s=focusSlot||T.slots.find(x=>!G.v[x])||T.slots[0];
+  setTimeout(()=>{const i=document.querySelector(`.ag-in[data-ag="${key}"][data-slot="${s}"]`);if(i){i.focus();if(G.edit)i.select()}agOpen(key,s,G.edit?'':null)},40);
+}
+function agOpen(key,slot,text){const G=ARNO.ag[key];if(!G||G.done)return;G.act=slot;G.hi=0;ARNO.agO[key]=agOpts(agKindOf(G,slot),text==null?(G.v[slot]?'':G.txt[slot]||''):text);agRedraw(key,slot)}
+const agKindOf=(G,slot)=>slot;
+function agPick(key,i){
+  const G=ARNO.ag[key],o=(ARNO.agO[key]||[])[i];if(!G||!o)return;const cur=G.act;G.v[cur]=o;G.txt[cur]='';const T=AG_TM[G.tid],ci=T.slots.indexOf(cur);
+  const next=T.slots.find((s,j)=>j>ci&&!G.v[s])||T.slots.find(s=>!G.v[s]&&!(T.opt||[]).includes(s));G.act=null;
+  if(!next&&G.edit)return agGo(key);
+  if(next){agRedraw(key);agOpen(key,next,'')}else{agRedraw(key);const b=document.querySelector(`[data-ara="aggo:${key}"]`);if(b)b.focus()}
+}
+async function agGo(key){
+  const G=ARNO.ag[key];if(!G||G.done)return;if(!agComplete(G)){toast(t('agMissing'),true);return}
+  G.done=true;G.act=null;arnoRender();arnoPush('me',esc(agText(G.tid,G.v,G.st)));
+  let out;try{out=agAnswer(G)}catch(e){console.warn('Arno guidé',e);out=[{html:esc(arPick(t('arDontKnow')))}]}
+  await arnoSay(out);
+}
+/* --- calcul des réponses : critères construits à partir des fiches choisies --- */
+let AR_FIXED=null;
+{const _ap=askParse;askParse=function(q){if(AR_FIXED&&q===AR_FIXED.q)return AR_FIXED.P;return _ap(q)}}
+const agRegEnts=r=>regEnts({ext:r.ext,cmoKeys:cmoKeysOf(r)});
+function agP(G){
+  const v=G.v,P={q:'',years:[],evs:[],pe:[],cm:[],co:[],status:null,kind:'',intent:'who',dim:'',metric:'pres',rk:'',ctry:'',ent:''};
+  const ev=v.ev&&EMAP[v.ev.id];if(ev)P.evs=[ev];
+  if(G.tid==='who'){if(v.co&&CMAP[v.co.id])P.co=[CMAP[v.co.id]];P.status=G.st==='absent'?'absent':'present'}
+  if(G.tid==='count')P.intent='count';
+  if(G.tid==='rate'){P.intent='rate';P.metric='rate';const s=v.scope;if(s){const id=s.id.slice(s.id.indexOf(':')+1);if(s.kind==='co'&&CMAP[id])P.co=[CMAP[id]];else if(s.kind==='ctry')P.ctry=id;else if(s.kind==='ent')P.ent=id}
+    if(v.year&&v.year.id)P.years=[v.year.id]}
+  if(G.tid==='hist'){P.intent='hist';const p=v.pe&&PMAP[v.pe.id];if(p)P.pe=[p]}
+  if(G.tid==='never'){P.status='none';const c=v.cm&&CMOMAP[v.cm.id];if(c)P.cm=[c]}
+  P.q=agText(G.tid,G.v,G.st)+' \u200b'+(++ARNO.seq);return P;
+}
+function agRun(P,fn){AR_FIXED={q:P.q,P};try{return fn(P.q)}finally{AR_FIXED=null}}
+function agPills(G,key){
+  const T=AG_TM[G.tid],L=t('agSlL');
+  return`<div class="ag-pills">${T.slots.filter(s=>G.v[s]||(T.opt||[]).includes(s)).map(s=>{const x=G.v[s],opt=(T.opt||[]).includes(s);
+    const lab=x?(x.kind?t('agKind')[x.kind]:L[s]):L[s],val=x?x.label:(s==='year'?t('agAllY'):'—');
+    return`<span class="ag-pill"><button type="button" data-ara="agedit:${key}:${s}" title="${esc(t('agEdit'))}"><span>${esc(lab)}</span>${esc(val)}<i aria-hidden="true">✎</i></button>${opt&&x?`<button type="button" class="ag-rm" data-ara="agrm:${key}:${s}" title="${esc(t('agRm'))}" aria-label="${esc(t('agRm'))}">×</button>`:''}</span>`}).join('')}</div>`;
+}
+function agGeo(G){
+  const s=G.v.ev&&EMAP[G.v.ev.id];if(!s)return t('agNobodyGeo');const kind=G.v.geo?G.v.geo.id:'ctry';
+  let R=s.regs.filter(r=>r.present),base='present';if(!R.length){R=s.regs.slice();base='inv'}
+  if(!R.length)return`<p class="ar-sent">${esc(t('agNobodyGeo'))}</p>`;
+  const re=kind==='reg'?/r[ée]gion|regio|zone|province/i:/pays|country|nationalit|land|nation/i;
+  const val=r=>{for(const src of[r.ext||{},r.p.ext||{}])for(const[k,x]of Object.entries(src))if(x&&re.test(k)&&!/pilot|cmo|coverage/i.test(k))return String(x).trim();
+    if(kind==='ctry'&&r.p.cref)return r.p.cref.covCountry||r.p.cref.cmCountry||'';return''};
+  const g={};R.forEach(r=>{const k=val(r)||t('agGeoNone');g[k]=(g[k]||0)+1});
+  const L=Object.entries(g).sort((a,b)=>(a[0]===t('agGeoNone'))-(b[0]===t('agGeoNone'))||b[1]-a[1]),mx=Math.max(...L.map(x=>x[1]));
+  return`<p class="ar-sent">${esc(t('agGeoH')(kind,R.length,t('agGeoBase')[base]))} :</p><ul class="ag-bars">${L.slice(0,12).map(([k,n])=>`<li><span class="ag-bl">${esc(k)}</span><span class="ag-bb"><i style="width:${Math.max(4,Math.round(n/mx*100))}%"></i></span><b>${n}</b><small>${Math.round(n/R.length*100)} %</small></li>`).join('')}</ul>${L.length>12?`<p class="ar-more">${esc(t('arMore')(L.length-12))}</p>`:''}<p class="ar-more">${esc(t('agGeoSrc'))}</p>`;
+}
+function agBody(G){
+  if(G.tid==='geo')return{html:agGeo(G),list:null};
+  const P=agP(G);let out=null;try{out=agRun(P,q=>arnoData(q))}catch(e){console.warn(e)}
+  let list=null;
+  if(out){out=out.filter(Boolean);const iu=out.findIndex(m=>/ar-und/.test(String(m.html)));const body=out[iu>=0?iu+1:1];
+    out.forEach(m=>(m.chips||[]).forEach(c=>{if(/^list:/.test(c[1]))list=c[1]}));return{html:body?body.html:'',list}}
+  const d=document.createElement('div');d.innerHTML=agRun(P,q=>askAnswer(q));
+  const big=((d.querySelector('.big')||{}).textContent||'').trim(),head=((d.querySelector('.head')||{}).textContent||'').trim();
+  return{html:`<div class="ar-big"><b>${esc(big)}</b><span>${esc(head)}</span></div>`,list};
+}
+/* rebonds : suites logiques selon la question posée */
+function agEvOf(G){return G.v.ev&&EMAP[G.v.ev.id]}
+function agEvV(s){return{id:s.e.id,label:agEvLabel(s),sub:numWhen(s.e)}}
+function agNextQ(G,list){
+  const C=[],q=(tid,v,st)=>C.push([agText(tid,v,st),'agq:'+agNew(tid,v,st,{done:true})]),s=agEvOf(G),v=G.v;
+  if(G.tid==='who'){q('who',v,G.st==='absent'?'':'absent');C[0][0]=G.st==='absent'?t('agPresents'):t('agAbsents');if(s)q('count',{ev:v.ev});
+    if(v.co&&s&&yearOf(s.e))q('rate',{scope:{id:'co:'+v.co.id,label:v.co.label,kind:'co'},year:{id:yearOf(s.e),label:yearOf(s.e)}});if(s)q('geo',{geo:agPool('geo')[0],ev:v.ev})}
+  if(G.tid==='count'&&s){q('who',{ev:v.ev});q('geo',{geo:agPool('geo')[0],ev:v.ev});
+    const prev=TOPS.filter(x=>x!==s&&famKey(x.e.name)===famKey(s.e.name)&&(x.e.date||'')<(s.e.date||'')).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''))[0];
+    if(prev){q('count',{ev:agEvV(prev)});C[C.length-1][0]=t('agPrevEd')(evName(prev.e)+' · '+numWhen(prev.e))}}
+  if(G.tid==='rate'){const y=v.year&&v.year.id;if(y&&agYears().includes(String(+y-1))){q('rate',{...v,year:{id:String(+y-1),label:String(+y-1)}});C[C.length-1][0]=t('agPrevEd')(String(+y-1))}
+    if(y)q('rate',{...v,year:{id:'',label:t('agAllY')}})}
+  if(G.tid==='hist'){const p=v.pe&&PMAP[v.pe.id];if(p){C.push([t('agOpenP'),'open:person:'+p.id]);const y=String(new Date().getFullYear()),yy=agYears().includes(y)?y:agYears()[0];
+    if(p.coId&&CMAP[p.coId])q('rate',{scope:{id:'co:'+p.coId,label:CMAP[p.coId].name,kind:'co'},year:yy?{id:yy,label:yy}:{id:'',label:t('agAllY')}})}}
+  if(G.tid==='never'&&s){q('count',{ev:v.ev});q('who',{ev:v.ev})}
+  if(G.tid==='geo'&&s){const o=agPool('geo').find(x=>x.id!==(v.geo&&v.geo.id));q('geo',{...v,geo:o});q('who',{ev:v.ev});q('count',{ev:v.ev})}
+  if(list&&G.tid!=='count'&&G.tid!=='rate')C.push([t('agList'),list]);
+  if(s&&(G.tid==='count'||G.tid==='geo'))C.push([t('agOpenE'),'ev:'+s.e.id]);
+  return C.slice(0,5);
+}
+function agAnswer(G){
+  const key=Object.keys(ARNO.ag).find(k=>ARNO.ag[k]===G);const B=agBody(G);
+  return[{html:`${agPills(G,key)}${B.html}`},{html:esc(t('agNext')),chips:agNextQ(G,B.list)}];
+}
+/* --- suggestions à partir d'une saisie libre --- */
+const AG_ISO={Belgium:'BE',France:'FR',Germany:'DE',Netherlands:'NL',Luxembourg:'LU','United Kingdom':'GB',Spain:'ES',Italy:'IT',Switzerland:'CH',Sweden:'SE',Poland:'PL',Portugal:'PT',Austria:'AT',Denmark:'DK',Norway:'NO',Finland:'FI',Ireland:'IE','United States':'US'};
+function agSuggest(q){
+  const n=' '+agNN(q)+' ',toks=n.trim().split(' ').filter(Boolean);if(!toks.length)return[];
+  let P;try{P=askParse(q)}catch(_){P={evs:[],co:[],pe:[],cm:[],years:[],ctry:''}}
+  let F=[];try{F=arFuzzy(arRuns(q,P)).filter(c=>c.s>=.8)}catch(_){}
+  const last=toks[toks.length-1],partial=/\S$/.test(q)&&last.length>=3;
+  const H={},fz=cat=>{const L=F.filter(c=>c.cat===cat);if(L.length>1&&L[1].s>=L[0].s-.05&&!(cat==='ev'&&L[1].fam===L[0].fam)){H[{co:'co',pe:'pe',cm:'cm',ev:'ev'}[cat]]=L[0].g;return null}return L[0]};
+  const ev=P.evs.length?P.evs.slice().sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''))[0]:(fz('ev')&&EMAP[fz('ev').id]);
+  const co=P.co[0]||(fz('co')&&CMAP[fz('co').id]),pe=P.pe[0]||(fz('pe')&&PMAP[fz('pe').id]),cm=P.cm[0]||(fz('cm')&&CMOMAP[fz('cm').id]);
+  const ent=ENTS.find(e=>{const k=agNN(e.name);return k.length>=3&&n.includes(' '+k+' ')}),ctry=P.ctry;
+  const y=P.years[0];
+  const V={};if(ev)V.ev=agEvV(ev);if(co)V.co={id:co.id,label:co.name};if(pe)V.pe={id:pe.id,label:pe.full,sub:pe.societe};if(cm)V.cm={id:cm.id,label:cm.name};
+  V.scope=ent?{id:'ent:'+ent.name,label:ent.name,kind:'ent'}:ctry?{id:'ctry:'+ctry,label:ctry,kind:'ctry'}:co?{id:'co:'+co.id,label:co.name,kind:'co'}:null;
+  if(y)V.year={id:y,label:y};
+  const geoK=/\b(region|regions|zone|province)\b/.test(n)?'reg':/\b(nationalit\w*|pays|country|countries|origine|provenance)\b/.test(n)?'ctry':'';
+  const out=[];
+  AG_T.forEach(T=>{let sc=0;AG_KW[T.id].forEach(k=>{if(toks.includes(k))sc+=2;else if(partial&&k.startsWith(last)&&k!==last)sc+=1});
+    const v={};T.slots.forEach(s=>{if(s==='geo'){if(geoK)v.geo=agPool('geo').find(o=>o.id===geoK)}else if(V[s])v[s]=V[s]});
+    const hint={};T.slots.forEach(s=>{const h=H[s]||(s==='scope'&&H.co);if(h&&!v[s])hint[s]=h});
+    const has=s=>v[s]||hint[s],fit=T.slots.filter(has).length;
+    if(T.id==='who'&&!has('co')&&!has('ev'))sc=Math.min(sc,1);
+    if(T.id==='never'&&cm)sc+=2;if(T.id==='hist'&&pe&&!co&&!ev)sc+=2;if(T.id==='geo'&&geoK)sc+=2;if(T.id==='rate'&&(ent||ctry)&&!pe)sc+=1;
+    if(sc+fit<=0)return;if(!sc&&T.slots.some(s=>!v[s]&&!(T.opt||[]).includes(s))&&fit<1)return;
+    if(T.id==='hist'&&!has('pe')&&sc<2)return;if(T.id==='never'&&!has('cm')&&sc<2)return;
+    if(T.id==='who'&&!has('ev')&&!has('co')&&sc<2)return;
+    const G={tid:T.id,v,st:T.id==='who'&&/\b(absent\w*|pas venu\w*|no show)\b/.test(n)?'absent':''};
+    out.push({...G,hint,sc:sc*2+fit+Object.keys(hint).length,done:agComplete(G)&&!Object.keys(hint).length});
+  });
+  return out.sort((a,b)=>b.sc-a.sc||b.done-a.done).slice(0,4);
+}
+/* questions d'exemple, pré-remplies avec des données de la base */
+function agDefaults(){
+  const ev=TOPS.slice().sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')).find(s=>s.pres>0)||TOPS[0];
+  const reg=ev&&ev.regs.find(r=>r.present&&r.p.coId&&!r.p.internal),co=reg&&CMAP[reg.p.coId],pe=PEOPLE.slice().sort((a,b)=>b.pres-a.pres)[0];
+  const L=[];if(ev&&co)L.push({tid:'who',v:{co:{id:co.id,label:co.name},ev:agEvV(ev)}});if(ev)L.push({tid:'count',v:{ev:agEvV(ev)}});
+  if(co&&ev&&yearOf(ev.e))L.push({tid:'rate',v:{scope:{id:'co:'+co.id,label:co.name,kind:'co'},year:{id:yearOf(ev.e),label:yearOf(ev.e)}}});
+  if(pe)L.push({tid:'hist',v:{pe:{id:pe.id,label:pe.full,sub:pe.societe}}});return L.map(x=>({...x,st:'',done:true}));
+}
+function agHintText(o){const hk=Object.keys(o.hint||{});let s=agText(o.tid,o.v,o.st,hk.length>0);Object.entries(o.hint||{}).forEach(([k,h])=>{s=s.replace(`[${t('agSl')[k]}]`,`[${t('agSl')[k]} : ${h}…]`)});return s}
+function agUseSug(o){const key=agNew(o.tid,o.v,o.st,{txt:{...(o.hint||{})}});const G=ARNO.ag[key],h=Object.keys(o.hint||{});if(!h.length&&agComplete(G)){agGo(key)}else agShowForm(key,h[0])}
+/* liste des suggestions au-dessus de la zone de saisie */
+function agSugRender(){
+  const box=$('agSug');if(!box)return;const L=ARNO.agS;
+  if(!L.length){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;box.innerHTML=`<div class="ag-sug-h">${esc(t('agSugH'))}</div>${L.map((o,i)=>`<button type="button" class="ag-sug-i${i===ARNO.agSi?' hi':''}" data-ara="agsug:${i}">${esc(agHintText(o))}</button>`).join('')}`;
+}
+function agSugUpdate(){const i=$('arIn');if(!i)return;const v=i.value;ARNO.agSi=-1;try{ARNO.agS=ARNO.expect||v.trim().length<2?[]:agSuggest(v)}catch(e){console.warn(e);ARNO.agS=[]}agSugRender()}
+/* --- montage dans la fenêtre d'Arno --- */
+{const _m=arnoMount;arnoMount=function(){const had=!!$('arno');_m.apply(this,arguments);if(had||$('agSug'))return;
+  $('arForm').insertAdjacentHTML('beforebegin','<div class="ag-sug" id="agSug" hidden></div>');const W=$('arno'),inp=$('arIn');
+  inp.addEventListener('input',()=>{clearTimeout(ARNO.agT);ARNO.agT=setTimeout(agSugUpdate,120)});
+  $('arForm').addEventListener('submit',()=>{ARNO.agS=[];agSugRender()},true);
+  W.addEventListener('keydown',e=>{
+    if(e.target===inp&&ARNO.agS.length){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();const n=ARNO.agS.length;ARNO.agSi=e.key==='ArrowDown'?(ARNO.agSi+1)%n:(ARNO.agSi<=0?n-1:ARNO.agSi-1);agSugRender();return}
+      if(e.key==='Enter'&&!e.shiftKey&&ARNO.agSi>=0){e.preventDefault();e.stopPropagation();const o=ARNO.agS[ARNO.agSi];inp.value='';ARNO.agS=[];agSugRender();agUseSug(o);return}
+      if(e.key==='Escape'){e.stopPropagation();ARNO.agS=[];agSugRender();return}}
+    const a=e.target.closest&&e.target.closest('.ag-in');if(!a)return;const key=a.dataset.ag,G=ARNO.ag[key];if(!G)return;const O=ARNO.agO[key]||[];
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();if(!O.length)return;G.hi=e.key==='ArrowDown'?((G.hi||0)+1)%O.length:((G.hi||0)<=0?O.length-1:G.hi-1);
+      document.querySelectorAll(`#agf-${key} .ag-o`).forEach((b,i)=>b.classList.toggle('hi',i===G.hi));return}
+    if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(G.act===a.dataset.slot&&O.length)agPick(key,G.hi||0);else if(agComplete(G))agGo(key);return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();G.act=null;agRedraw(key);return}
+  },true);
+  W.addEventListener('input',e=>{const a=e.target.closest&&e.target.closest('.ag-in');if(!a)return;const key=a.dataset.ag,G=ARNO.ag[key],s=a.dataset.slot;if(!G)return;
+    G.txt[s]=a.value;if(G.v[s]){delete G.v[s];const b=document.querySelector(`[data-ara="aggo:${key}"]`);if(b)b.disabled=!agComplete(G);a.parentNode.classList.remove('ok')}
+    G.act=s;G.hi=0;ARNO.agO[key]=agOpts(s,a.value);const box=document.querySelector(`#agf-${key} .ag-opts`),html=agFormHTML(key),tmp=document.createElement('div');tmp.innerHTML=html;
+    const nb=tmp.querySelector('.ag-opts');if(box&&nb)box.replaceWith(nb);else if(nb){const f=$('agf-'+key);f.insertBefore(nb,f.querySelector('.ag-act'))}});
+  W.addEventListener('focusin',e=>{const a=e.target.closest&&e.target.closest('.ag-in');if(!a)return;const key=a.dataset.ag,G=ARNO.ag[key];if(!G||G.act===a.dataset.slot)return;
+    G.act=a.dataset.slot;G.hi=0;ARNO.agO[key]=agOpts(a.dataset.slot,G.v[a.dataset.slot]?'':a.value);const tmp=document.createElement('div');tmp.innerHTML=agFormHTML(key);
+    const f=$('agf-'+key),old=f&&f.querySelector('.ag-opts'),nb=tmp.querySelector('.ag-opts');if(!f)return;if(old)old.replaceWith(nb);else f.insertBefore(nb,f.querySelector('.ag-act'));if(G.v[a.dataset.slot])a.select()});
+}}
+/* --- actions des boutons --- */
+{const _a=arnoAct;arnoAct=function(a,b){
+  const p=a.split(':'),k=p[0];
+  if(k==='agnew'){agShowForm(agNew(p[1],{},''));return}
+  if(k==='agpick'){agPick(p[1],+p[2]);return}
+  if(k==='aggo'){agGo(p[1]);return}
+  if(k==='agx'){if(ARNO.ag[p[1]]){ARNO.msgs=ARNO.msgs.filter(m=>m.agKey!==p[1]);delete ARNO.ag[p[1]];arnoRender()}return}
+  if(k==='agq'){const G=ARNO.ag[p[1]];if(!G)return;G.done=false;agGo(p[1]);return}
+  if(k==='agsug'||k==='agsc'){const L=k==='agsug'?ARNO.agS:(ARNO.agC||{})[p[1]]||[],o=L[+p[k==='agsug'?1:2]];if(!o)return;const i=$('arIn');if(i&&k==='agsug')i.value='';ARNO.agS=[];agSugRender();agUseSug(o);return}
+  if(k==='agedit'){const G=ARNO.ag[p[1]];if(!G)return;const v={...G.v};agShowForm(agNew(G.tid,v,G.st,{edit:true}),p[2]);return}
+  if(k==='agrm'){const G=ARNO.ag[p[1]];if(!G)return;const v={...G.v};delete v[p[2]];agGo(agNew(G.tid,v,G.st));return}
+  return _a(a,b)}}
+/* accueil : les questions à compléter, au lieu d'un tchat vide */
+arnoGreetChips=function(){return[...AG_T.map(T=>[agText(T.id,{},'',true),'agnew:'+T.id]),[t('arQs').help,'ask:'+t('arQs').help]]};
+{const _st=arnoStart;arnoStart=async function(){if(ARNO.started)return;ARNO.started=true;const n=(meName()||'').split(' ')[0];
+  await arnoSay([{html:esc(n?t('arHelloName')(n):t('arHelloAnon'))},{html:`<b>${esc(t('agHello'))}</b>`,chips:arnoGreetChips()},{html:esc(t('agOrType'))}])}}
+/* rien ne correspond : les 3 questions les plus proches, pré-remplies */
+{const _b=arnoBrain;arnoBrain=function(q,depth){
+  const r=_b(q,depth);if(depth||!r||!r.some(m=>m&&m.chips&&m.chips.some(c=>/^seek:/.test(c[1]))))return r;
+  let L=[];try{L=agSuggest(q)}catch(_){}if(L.length<3)agDefaults().forEach(d=>{if(L.length<3&&!L.some(x=>x.tid===d.tid))L.push(d)});
+  const key='c'+(++ARNO.seq);ARNO.agC=ARNO.agC||{};ARNO.agC[key]=L.slice(0,3);
+  return[{html:esc(t('agNoMatch'))},{html:esc(t('agClosest')),chips:[...L.slice(0,3).map((o,i)=>[agHintText(o),'agsc:'+key+':'+i]),[t('agOther'),'seekq']]}];
+}}
 
 if(KXD){
   const I=KXD.info,D=I.dirs;
