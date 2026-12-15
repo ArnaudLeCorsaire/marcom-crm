@@ -1007,6 +1007,7 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 /* didacticiel : panneau fixé en bas à gauche, toujours visible, même sur un écran de portable */
 @media (min-width:861px){.tuto-on .tuto:not([hidden]){position:fixed;left:12px;bottom:12px;width:244px;margin:0;max-height:calc(100vh - 24px);overflow:auto;z-index:75}}
 @media (max-width:860px){.tuto-on .tuto:not([hidden]){position:fixed;left:8px;right:8px;bottom:8px;margin:0;max-height:55vh;overflow:auto;z-index:75}}
+.kx-body input:not([type]):not([class]),.kx-body input[type=text]:not([class]),.kx-body input[type=email]:not([class]),.kx-body input[type=date]:not([class]),.kx-body select:not([class]),.kx-body textarea:not([class]){width:100%;max-width:520px;border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;background:var(--card);color:var(--ink)}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
@@ -3434,7 +3435,7 @@ function unbusy(){ $('#busy').hidden=true; }
 function modal(o){
   return new Promise(res=>{
     const m=$('#modal');
-    m.innerHTML=`<div class="modal-card" role="dialog" aria-modal="true"><h2>${esc(o.title||'')}</h2>${o.text?`<p>${esc(o.text)}</p>`:''}${o.html||''}
+    m.innerHTML=`<div class="modal-card" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h2>${esc(o.title||'')}</h2><button type="button" id="mX" aria-label="×" style="border:0;background:var(--bg,#F2F5F3);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;color:var(--muted,#667);flex:none">×</button></div>${o.text?`<p>${esc(o.text)}</p>`:''}${o.html||''}
       ${(o.inputs||[]).map(i=>`<div class="field" style="margin-bottom:10px"><label for="mi_${i.id}">${esc(i.label)}</label>${i.options?`<select class="inp" id="mi_${i.id}">${i.options.map(([v,l])=>`<option value="${esc(v)}"${v===i.value?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input class="inp" id="mi_${i.id}" type="${i.type||'text'}" value="${esc(i.value||'')}" autocomplete="off">`}</div>`).join('')}
       <div class="lock-err" id="mErr"></div><div class="modal-foot">${o.cancel===false?'':`<button class="btn-o" type="button" id="mNo">${esc(o.cancel||'Annuler')}</button>`}<button class="btn${o.danger?' danger-btn':''}" type="button" id="mOk" ${o.danger?'style="background:var(--red)"':''}>${esc(o.ok||'Confirmer')}</button></div></div>`;
     m.hidden=false;
@@ -3442,7 +3443,7 @@ function modal(o){
     const ok=()=>{ if(o.inputs){ const v={}; o.inputs.forEach(i=>v[i.id]=$('#mi_'+i.id).value); if(o.validate){ const e=o.validate(v); if(e){ $('#mErr').textContent=e; return; } } done(v); } else done(true); };
     const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(null); } if(e.key==='Enter'&&o.inputs){ e.preventDefault(); ok(); } };
     document.addEventListener('keydown',kd,true);
-    $('#mOk').onclick=ok; if($('#mNo')) $('#mNo').onclick=()=>done(null);
+    $('#mOk').onclick=ok; if($('#mNo')) $('#mNo').onclick=()=>done(null); $('#mX').onclick=()=>done(null);
     setTimeout(()=>{ const f=m.querySelector('input')||$('#mOk'); f&&f.focus(); },20);
   });
 }
