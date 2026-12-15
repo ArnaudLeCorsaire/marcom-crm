@@ -1008,6 +1008,8 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 @media (min-width:861px){.tuto-on .tuto:not([hidden]){position:fixed;left:12px;bottom:12px;width:244px;margin:0;max-height:calc(100vh - 24px);overflow:auto;z-index:75}}
 @media (max-width:860px){.tuto-on .tuto:not([hidden]){position:fixed;left:8px;right:8px;bottom:8px;margin:0;max-height:55vh;overflow:auto;z-index:75}}
 .kx-body input:not([type]):not([class]),.kx-body input[type=text]:not([class]),.kx-body input[type=email]:not([class]),.kx-body input[type=date]:not([class]),.kx-body select:not([class]),.kx-body textarea:not([class]){width:100%;max-width:520px;border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;background:var(--card);color:var(--ink)}
+.cq-row .cq-ent{width:180px;max-width:32vw;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--card,#fff);color:var(--ink)}
+@media (max-width:760px){.cq-row{flex-wrap:wrap}.cq-row .cq-ent{flex:1 1 140px;max-width:none}}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
@@ -6040,7 +6042,7 @@ function buildModel(){
     const autoInt=isInternalName(societe)||emails.some(e=>/bnpparibas|bnpp\./.test(e.split('@')[1]||''));
     const internal=pm.internal!=null?!!pm.internal:(r.internal!=null?!!r.internal:autoInt), vip=pm.vip!=null?!!pm.vip:!!r.vip;
     const ext=Object.fromEntries(Object.entries({...(p.pext||{}),...(pm.extra||{})}).filter(([,v])=>v!=='')), U=unitsOf(p,hist), units=U.units, niUnits=U.ni, nReg=units.length, nRegd=units.filter(h=>h.cat==='registered').length, nAbs=units.filter(h=>h.cat==='absent').length;
-    return{id:p.id,prenom,nom,full:(prenom+' '+nom).trim(),societe,poste,coId,rmpm:r.rmpm||'',refP:!!r.refP,phone,linkedin,internal,autoInt,vip,ext,nReg,nRegd,nAbs,units,niUnits,archived:pm.archived||null,
+    return{id:p.id,prenom,nom,full:(prenom+' '+nom).trim(),societe,poste,coId,rmpm:r.rmpm||'',refP:!!r.refP,phone,linkedin,internal,autoInt,baseInt:r.internal!=null?!!r.internal:autoInt,vip,ext,nReg,nRegd,nAbs,units,niUnits,archived:pm.archived||null,
       fixed:!!(fix||pm.prenom!=null||pm.nom!=null),rows:p.rows,email,emails,hist,pres:units.filter(h=>h.present).length,
       pn:normName(prenom),nn:normName(nom),
       hay:strip(`${prenom} ${nom} ${nom} ${prenom} ${societe} ${poste} ${emails.join(' ')} ${phone} ${vip?'vip':''} ${internal?'interne internal':''} ${Object.values(ext).join(' ')} ${hist.map(h=>[h.cmo,...Object.values(h.ext||{})].join(' ')).join(' ')}`),ehay:strip(emails.join(' '))};
@@ -7165,7 +7167,7 @@ function crmSnapshot(){
     if(pm.email)set.email=p.email;
     if(p.phone)set['Téléphone']=p.phone; if(p.linkedin)set['LinkedIn']=p.linkedin;
     if(p.vip)set['VIP']='Oui'; else if(pm.vip===false&&r.vip)set['VIP']='Non';
-    if(p.internal&&!p.autoInt)set['Interne']='Oui'; else if(!p.internal&&p.autoInt)set['Interne']='Non';
+    if(pm.internal!=null)set['Interne']=pm.internal?'Oui':'Non'; else if(p.internal!==p.autoInt)set['Interne']=p.internal?'Oui':'Non';
     Object.entries(pm.extra||{}).forEach(([k,v])=>{set[k]=v});
     const ns=(NOTES[p.id]||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(ns.length)set['Notes']=ns.map(fmtNote).join(' | ');
     if(p.archived)set['Statut fiche']='Archivé'+(p.archived.reason?' – '+p.archived.reason:'');
@@ -7209,8 +7211,9 @@ function rekeyAfterPublish(cmos){
     if(NOTES['cmo:'+ok]){NOTES['cmo:'+nk]=(NOTES['cmo:'+nk]||[]).concat(NOTES['cmo:'+ok]);delete NOTES['cmo:'+ok]}movePhotoKey('cmo:'+ok,'cmo:'+nk);
     if(SYNCED&&SYNCED.c){const o=SYNCED.c[ok];delete SYNCED.c[ok];if(o){try{const f=JSON.parse(o);delete f.name;SYNCED.c[nk]=JSON.stringify(f)}catch(_){}}}ch++});
   // coordonnées des CMO saisies dans le module
-  cmos.forEach(c=>{const k=normName(c.label),mm=c.meta||{};if(!k)return;const cur=CMOMETA[k]||{};let d=0;const nx={...cur};
-    ['email','phone','region','team'].forEach(f=>{if(mm[f]&&!cur[f]){nx[f]=mm[f];d++}});if(d){CMOMETA[k]=nx;ch++}});
+  cmos.forEach(c=>{const k0=normName(c.label),mm=c.meta||{};if(!k0)return;let k=resolveCmo(k0);if(!CMOMAP['cmo:'+k]){const o=CMOS.find(x=>Object.keys(x.variants||{}).some(v=>normName(v)===k0));if(o)k=o.key}
+    const cur=CMOMETA[k]||{};let d=0;const nx={...cur};
+    ['email','phone','region','team'].forEach(f=>{if(mm[f]&&!cur[f]){nx[f]=mm[f];d++}});if(nx.team&&nx.noEnt)delete nx.noEnt;if(d){CMOMETA[k]=nx;ch++}});
   if(ch){saveVault(true);buildModel();refreshAll()}
 }
 function afterPublish(srcId){
@@ -7669,7 +7672,7 @@ function drawDrawer(keepScroll){
   d.querySelectorAll('[data-flag]').forEach(c=>c.onchange=()=>{
     const pm={...(PMETA[id]||{})},v=c.checked;
     if(c.dataset.flag==='vip'){if(v)pm.vip=true;else delete pm.vip}
-    else{if(v===o.autoInt)delete pm.internal;else pm.internal=v}
+    else{if(v===o.baseInt)delete pm.internal;else pm.internal=v}
     PMETA[id]=pm;saveVault();rebuild();
     toast(c.dataset.flag==='vip'?t(v?'vipOn':'vipOff'):t(v?'intOn':'intOff'));
   });
@@ -7699,7 +7702,7 @@ function renderNotes(key){
    ========================================================= */
 let pendingPhoto;   // undefined = inchangée, null = retirée, Blob = nouvelle image
 const FORMS={
-  person:{img:[400,400,'cover'],imgL:'fPhotoP',rows:[[['prenom','fPrenom'],['nom','fNom']],[['poste','fPoste'],['societe','fSociete',{list:'coList'}]],[['email','fEmail',{type:'email'}],['phone','fPhone',{type:'tel'}]],[['linkedin','fLinkedin',{type:'url'}]]],req:'nom'},
+  person:{img:[400,400,'cover'],imgL:'fPhotoP',rows:[[['prenom','fPrenom'],['nom','fNom']],[['poste','fPoste'],['societe','fSociete',{list:'coList'}]],[['email','fEmail',{type:'email'}],['phone','fPhone',{type:'tel'}]],[['linkedin','fLinkedin',{type:'url'}]]],checks:[['internal','fInternal','int'],['vip','fVip','vip']],req:'nom'},
   company:{img:[400,400,'contain'],imgL:'fLogo',rows:[[['name','fCoName']],[['rmpm','rfRmpm']],[['sector','fSector',{list:'sectorList'}],['website','fWebsite',{type:'url'}]],[['address','fAddress']],[['desc','fDesc',{area:1,ph:'fDescPh'}]]],req:'name'},
   cmo:{img:[400,400,'cover'],imgL:'fPhotoP',rows:[[['prenom','fPrenom'],['nom','fNom']],[['email','fEmail',{type:'email'}],['phone','fPhone',{type:'tel'}]],[['region','fRegion'],['team','fTeam']]],req:'nom'},
   event:{img:[960,600,'cover'],imgL:'fPhoto',rows:[[['name','fName']],[['date','fDate',{type:'date'}],['lieu','fPlace']],[['parent','fParent',{list:'parentList',ph:'fParentPh'}]],[['type','fType',{list:'typeList',ph:'fTypePh'}]],[['desc','fDesc',{area:1,ph:'fDescPh'}]]],req:'name'},
@@ -7888,7 +7891,7 @@ function wireForm(type,o,top){
           const c=ch.societe&&COMPANIES.find(c=>normName(c.name)===normName(ch.societe));
           if(c){pm.coRef=c.id;pm.coName=c.name;delete pm.societe}else{pm.societe=ch.societe;delete pm.coRef;delete pm.coName}
         }else if(k==='vip'){pm.vip=!!ch.vip}
-        else if(k==='internal'){if(ch.internal===o.autoInt)delete pm.internal;else pm.internal=ch.internal}
+        else if(k==='internal'){if(ch.internal===o.baseInt)delete pm.internal;else pm.internal=ch.internal}
         else pm[k]=ch[k];
       }
       if(xChanged){const base=PMAP[o.id]?Object.fromEntries(Object.entries((o.rows||[]).reduce((a,r)=>({...a,...(r.pext||{})}),{}))):{};const ex={};
@@ -9442,7 +9445,7 @@ Object.assign(L.fr,{
   cmoqual:{title:'CMO à harmoniser',sub:'Noms écrits « Prénom Nom », avec une majuscule au début, et CMO non rattachés à une entité. Une validation suffit.',ph:'Filtrer par nom…',all:'Fiches CMO à harmoniser'},
   cqNamesH:n=>`Noms à écrire « Prénom Nom » (${n})`,cqAll:n=>`Tout valider (${n})`,cqOk:'Valider',cqIgn:'Garder tel quel',cqNoEntH:n=>`Non rattachés à une entité (${n})`,cqEdit:'Indiquer l\'entité',
   cqNone:'Rien à harmoniser',cqNoneH:'Tous les noms de CMO sont écrits « Prénom Nom » et chaque CMO est rattaché à une entité.',cqDone:n=>`${n} nom${n>1?'s':''} harmonisé${n>1?'s':''}.`,cqIgnored:'Nom gardé tel quel.',cqAllQ:n=>`Écrire ${n} nom${n>1?'s':''} de CMO au format « Prénom Nom » ?`,
-  cqEntHint:'Ouvrez la fiche pour indiquer l\'entité (ex. « CIB Nordics »).'
+  cqEntHint:'Saisissez l\'entité (ex. « CIB Nordics ») puis validez, ou indiquez « Pas d\'entité » pour ne plus la demander. Quand l\'entité figure dans les fichiers, la fiche contact ou le référentiel, elle est reprise automatiquement.'
 });
 Object.assign(L.en,{pCoH:'Company (employer)',pCoOpen:'Open the company record',pCoRanks:'Company ranking',pCoCountry:'Company country',pCoCmo:'Company Pilot CMO',pCoNote:'This information describes the company, not the person.',
   pCoNone:'No company recorded',pInfoH:'Additional information',pIdH:'Contact details',entNone:'Not attached to an entity',navCq:'CMOs to tidy',
@@ -9497,7 +9500,7 @@ const noEnt=()=>`<span class="muted-i">${t('entNone')}</span>`;
 function cmoNice(o){const n=cmoNames(o);return[fixCase(n.prenom||''),fixCase(n.nom||'')].filter(Boolean).join(' ')}
 function cmoQualItems(){
   const names=CMOS.filter(c=>!c.meta.nameOk&&!c.archived&&!cmoArtWhy(c)&&c.name&&cmoNice(c)&&cmoNice(c)!==c.name).map(c=>({c,to:cmoNice(c)}));
-  const noent=CMOS.filter(c=>!c.team&&!c.archived&&!cmoArtWhy(c));
+  const noent=CMOS.filter(c=>!c.team&&!c.meta.noEnt&&!c.archived&&!cmoArtWhy(c));
   return{names,noent,n:names.length+noent.length};
 }
 function cmoQualHTML(tk){
@@ -9509,8 +9512,11 @@ function cmoQualHTML(tk){
     ${names.map((x,i)=>`<div class="cq-row" style="${delay(i)}">${mAv(x.c)}<div class="cq-main"><s>${esc(x.c.name)}</s> → <b>${esc(x.to)}</b><span>${[x.c.team||t('entNone'),t('contactsN')(x.c.people.length)].map(esc).join(' · ')}</span></div>
       <button class="btn-o sm" data-x="cq-ign" data-k="${esc(x.c.key)}">${t('cqIgn')}</button><button class="btn sm" data-x="cq-ok" data-k="${esc(x.c.key)}">${t('cqOk')}</button></div>`).join('')}</div>`;
   if(noent.length)h+=`<div class="cq-sec"><div class="cq-h"><b>${t('cqNoEntH')(noent.length)}</b><span class="muted" style="font-size:13px">${t('cqEntHint')}</span></div>
-    ${noent.map((c,i)=>`<div class="cq-row" style="${delay(i)}">${mAv(c)}<div class="cq-main"><b>${esc(c.name)}</b><span>${[c.region,t('contactsN')(c.people.length)].filter(Boolean).map(esc).join(' · ')}</span></div>
-      <button class="btn sm" data-x="cq-edit" data-id="${esc(c.id)}">${t('cqEdit')}</button></div>`).join('')}</div>`;
+    <datalist id="cqEntList">${ENTS.map(e=>`<option value="${esc(e.name)}">`).join('')}</datalist>
+    ${noent.map((c,i)=>{const ctx=[c.region,c.country&&c.country!==c.region?c.country:'',mode(c.poles)&&t('rfPole')+' : '+mode(c.poles),t('contactsN')(c.people.length)].filter(Boolean);
+      return `<div class="cq-row" style="${delay(i)}">${mAv(c)}<div class="cq-main"><b>${esc(c.name)}</b><span>${ctx.map(esc).join(' · ')}</span></div>
+      <input class="cq-ent" data-cq-ent="${esc(c.key)}" list="cqEntList" placeholder="${esc(t('fTeam'))}" aria-label="${esc(t('fTeam'))} – ${esc(c.name)}">
+      <button class="btn sm" data-x="cq-ent-set" data-k="${esc(c.key)}">${t('cqOk')}</button><button class="btn-o sm" data-x="cq-ent-none" data-k="${esc(c.key)}" title="${esc(t('cqNoEntT'))}">${t('cqNoEnt')}</button><button class="btn-o sm" data-x="cq-edit" data-id="${esc(c.id)}">${t('cqFiche')}</button></div>`}).join('')}</div>`;
   return{n:names.length+noent.length,html:h};
 }
 function cqApply(keys){
@@ -14972,6 +14978,59 @@ function kxFitSheets(){document.querySelectorAll('.cfb-sheet').forEach(s=>{if(!s
   if(sc&&sc!==document.body){const top=sc.getBoundingClientRect().top,btn=s.parentElement.getBoundingClientRect().top;sc.scrollTop+=Math.max(0,Math.min(r.bottom-lim,btn-top-90));r=s.getBoundingClientRect()}
   if(r.bottom>lim)s.style.maxHeight=Math.max(160,lim-r.top)+'px'})}
 document.addEventListener('click',()=>requestAnimationFrame(kxFitSheets),true);addEventListener('resize',()=>requestAnimationFrame(kxFitSheets));
+
+/* =========================================================
+   CMO : entité reprise automatiquement (participations, fiche contact, référentiel RMPM),
+   saisie directe dans le contrôle, « Pas d'entité » pour ne plus la demander ;
+   fiche CMO complète (e-mail, téléphone et fonction repris de la fiche contact)
+   ========================================================= */
+Object.assign(L.fr,{cqNoEnt:'Pas d\'entité',cqNoEntT:'Ce CMO n\'est rattaché à aucune entité : ne plus le demander',cqFiche:'Ouvrir la fiche',cqEntSet:(n,e)=>`${n} rattaché(e) à « ${e} ».`,cqEntNoneDone:n=>`${n} : plus d'entité demandée.`,cqEntEmpty:'Saisissez une entité.',
+  entSrcFiles:'relevé dans les fichiers',entSrcPerson:'repris de sa fiche contact',entSrcRef:'repris du référentiel',entNoneOk:'Aucune entité (confirmé)',entNoneUndo:'Demander à nouveau',fromContact:'repris de sa fiche contact'});
+Object.assign(L.en,{cqNoEnt:'No entity',cqNoEntT:'This CMO belongs to no entity: stop asking',cqFiche:'Open record',cqEntSet:(n,e)=>`${n} attached to “${e}”.`,cqEntNoneDone:n=>`${n}: entity no longer requested.`,cqEntEmpty:'Enter an entity.',
+  cqEntHint:'Type the entity (e.g. “CIB Nordics”) and accept, or choose “No entity” to stop asking. When the entity is in the files, the contact record or the referential, it is filled in automatically.',
+  entSrcFiles:'found in the files',entSrcPerson:'from their contact record',entSrcRef:'from the referential',entNoneOk:'No entity (confirmed)',entNoneUndo:'Ask again',fromContact:'from their contact record'});
+function cmoEntAuto(c){
+  const p=c.person,cnt={},add=(v,w)=>{if(entOk(v)){const x=entCanon(v);cnt[x]=(cnt[x]||0)+w}};
+  if(p){Object.entries(p.ext||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,3)});(p.hist||[]).forEach(h=>Object.entries(h.ext||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,1)}))}
+  if(Object.keys(cnt).length)return{v:mode(cnt),src:'person'};
+  (c.cos||[]).forEach(co=>{const r=co.ref;if(r)Object.entries(r.extra||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,1)})});
+  if(Object.keys(cnt).length)return{v:mode(cnt),src:'ref'};
+  return null}
+function cmoFill(){
+  CMOS.forEach(c=>{
+    c.teamSrc=c.team?(entOk(c.meta.team)?'manual':'files'):'';
+    if(!c.team){const a=cmoEntAuto(c);if(a){c.team=a.v;c.teamSrc=a.src;c.hay+=' '+strip(a.v)}}
+    const p=c.person;c.emailAuto=c.phoneAuto=false;
+    if(p){if(!c.email&&p.email){c.email=p.email;c.emailAuto=true;c.hay+=' '+strip(p.email)}if(!c.phone&&p.phone){c.phone=p.phone;c.phoneAuto=true}}
+  });
+  buildEnts();
+}
+{const _bm=buildModel;buildModel=function(){const r=_bm.apply(this,arguments);try{cmoFill()}catch(e){console.warn('entités CMO',e)}return r}}
+/* fiche CMO : origine des valeurs reprises, fonction et société de la fiche contact */
+{const _cb=cmoBody;cmoBody=function(o,top){let h=_cb(o,top);
+  const sub=x=>` <span class="reg-sub">· ${esc(x)}</span>`;
+  const swap=(lab,val)=>{const a=`<dt>${t(lab)}</dt><dd>`,i=h.indexOf(a);if(i<0)return;const j=h.indexOf('</dd>',i);h=h.slice(0,j)+val+h.slice(j)};
+  if(o.emailAuto)swap('fEmail',sub(t('fromContact')));
+  if(o.phoneAuto)swap('fPhone',sub(t('fromContact')));
+  const src={files:'entSrcFiles',person:'entSrcPerson',ref:'entSrcRef'}[o.teamSrc];
+  if(o.team&&src)swap('fTeam',sub(t(src)));
+  if(!o.team&&o.meta.noEnt){const a=`<dt>${t('fTeam')}</dt><dd>`,i=h.indexOf(a);if(i>=0){const j=h.indexOf('</dd>',i);h=h.slice(0,i+a.length)+`${esc(t('entNoneOk'))} <button class="link" data-x="cmo-ent-ask" data-k="${esc(o.key)}">${t('entNoneUndo')}</button>`+h.slice(j)}}
+  const p=o.person;if(p&&(p.poste||p.societe)){const a='<dl class="kv">',i=h.indexOf(a);if(i>=0)h=h.slice(0,i+a.length)+`<dt>${t('fPoste')}</dt><dd>${esc([p.poste,p.societe].filter(Boolean).join(' · '))}${sub(t('fromContact'))}</dd>`+h.slice(i+a.length)}
+  return h}}
+/* formulaire CMO : valeurs reprises affichées en indication (non enregistrées tant qu'elles ne sont pas modifiées) */
+{const _fv=formVals;formVals=function(type,o){const v=_fv(type,o);if(type==='cmo'){if(o.emailAuto)v.email='';if(o.phoneAuto)v.phone='';if(o.teamSrc&&o.teamSrc!=='manual')v.team=''}return v}}
+{const _fh=formHTML;formHTML=function(type,o){let h=_fh(type,o);if(type!=='cmo')return h;
+  const ph=(k,val,why)=>{if(val)h=h.replace(`id="f_${k}" data-f="${k}"`,`id="f_${k}" data-f="${k}" placeholder="${esc(val+' ('+why+')')}"`)};
+  if(o.emailAuto)ph('email',o.email,t('fromContact'));if(o.phoneAuto)ph('phone',o.phone,t('fromContact'));
+  if(o.regionAuto)ph('region',o.region,t('cmoSeen').toLowerCase());
+  const src={files:'entSrcFiles',person:'entSrcPerson',ref:'entSrcRef'}[o.teamSrc];if(src)ph('team',o.team,t(src));
+  return h.replace('data-f="team"','data-f="team" list="cqEntList2"')+`<datalist id="cqEntList2">${ENTS.map(e=>`<option value="${esc(e.name)}">`).join('')}</datalist>`}}
+function cqEntSave(k,v){const c=CMOMAP['cmo:'+k];const m={...(CMOMETA[k]||{})};if(v){m.team=v;delete m.noEnt}else{delete m.team;m.noEnt=1}CMOMETA[k]=m;saveVault();rebuild();return c?c.name:k}
+XACT['cq-ent-set']=b=>{const k=b.dataset.k,inp=[...document.querySelectorAll('[data-cq-ent]')].find(x=>x.dataset.cqEnt===k),v=inp?inp.value.trim():'';
+  if(!entOk(v)){toast(t('cqEntEmpty'),true);if(inp)inp.focus();return}const n=cqEntSave(k,entCanon(v));toast(t('cqEntSet')(n,entCanon(v)))};
+XACT['cq-ent-none']=b=>{const n=cqEntSave(b.dataset.k,'');toast(t('cqEntNoneDone')(n))};
+XACT['cmo-ent-ask']=b=>{const k=b.dataset.k,m={...(CMOMETA[k]||{})};delete m.noEnt;CMOMETA[k]=m;saveVault();rebuild()};
+document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el&&el.dataset&&el.dataset.cqEnt!=null){e.preventDefault();const b=el.parentNode.querySelector('[data-x="cq-ent-set"]');if(b)b.click()}});
 
 if(KXD){
   const I=KXD.info,D=I.dirs;
