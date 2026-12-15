@@ -83,5 +83,5 @@ module.exports=[
 ['merci',/plaisir|prie|ravi/],
 ['comment créer une liste ?',/Pour créer une liste/],
 ['comment ajouter des invités ?',/Pour ajouter des invités/],
-['qsdqsd azeaze',/vous cherchez plutôt/],
+['qsdqsd azeaze',/plus proches|closest/],
 ];

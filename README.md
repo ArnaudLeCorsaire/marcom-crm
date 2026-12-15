@@ -456,8 +456,27 @@ Pour rejouer : `python3 tests/gen-test-data.py`, puis `node tests/data-e2e1.js` 
 
 ## Arno, l'assistant
 
+### Arno guidé : il propose, vous complétez
+
+Arno ne devine plus : il propose les questions qu'il sait traiter, et montre toujours ce qu'il a compris.
+- **Questions à trous**, dès l'ouverture :
+  - « Qui de **[entreprise]** était présent à **[événement]** ? » (entreprise facultative) ;
+  - « Combien d'invités à **[événement]** ? » ;
+  - « Taux de présence de **[entreprise, entité ou pays]** en **[année]** » (année facultative) ;
+  - « Historique de **[personne]** » ;
+  - « Clients de **[CMO]** jamais invités à **[événement]** ? » ;
+  - « Quelle était la **[nationalité / région]** des participants à **[événement]** ? » (pays : colonne pays / nationalité des fichiers, sinon pays de l'entreprise dans le référentiel ; région : colonne région / zone des fichiers ; « Non renseigné » sinon).
+- Chaque **case** est une liste qui se filtre en tapant quelques lettres, à partir des vraies valeurs de Konex (flèches et Entrée au clavier). La réponse est calculée à partir des fiches choisies : pas de mauvaise interprétation possible.
+- **Pastilles** au-dessus de chaque réponse (*Entreprise : …*, *Événement : …*) : un clic pour changer une valeur, la réponse se met à jour ; « × » retire une case facultative.
+- **Suggestions pendant la frappe** : en écrivant, Arno affiche les questions qui ressemblent à la saisie, cases déjà remplies quand il reconnaît un nom. Si plusieurs noms correspondent (« delta »), la case s'ouvre avec la liste filtrée.
+- **Jamais de « je n'ai pas compris » sec** : Arno propose les 3 questions les plus proches, pré-remplies.
+- **Rebonds** après chaque réponse : voir les absents, combien d'invités, édition précédente, année précédente, nationalité des participants, créer une liste / exporter…
+- Les **codes pays** du référentiel (« DE », « ES », « IT »…) ne sont plus confondus avec les mots « de », « es »… : un code ne compte que s'il est écrit en majuscules ou après « pays ».
+
+Test : `tests/arno-guided-test.js` (parcours au clavier, pastilles, rebonds, chiffres comparés au calcul direct, suggestions, questions proches, codes pays). Données fictives.
+
 Une fois connecté, **Arno** attend en bas à droite de l'écran (bulle avec sa photo — celle de la fiche d'Arnaud Tolon si elle existe dans Konex, sinon une illustration — et une pastille verte « en ligne »). Un clic ouvre la discussion, comme dans une messagerie :
-- Arno commence toujours par « **Posez-moi n'importe quelle question et j'y répondrai.** » (« *Ask me anything and I'll answer.* » en anglais), avec quelques questions toutes prêtes à cliquer ;
+- Arno commence par proposer les **questions qu'il sait traiter**, sous forme de phrases à compléter (voir *Arno guidé* ci-dessous) ;
 - pendant qu'il cherche, les **trois petits points** s'affichent et l'en-tête indique « est en train d'écrire… » ; ses réponses arrivent en plusieurs bulles, avec l'heure, et vos messages passent à « ✓✓ Vu » ;
 - un clic sur sa photo ouvre son **profil**, le crayon démarre une **nouvelle conversation**, la flèche réduit la fenêtre.
 
