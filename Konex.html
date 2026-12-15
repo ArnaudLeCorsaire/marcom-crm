@@ -996,6 +996,13 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .btn-link{background:none;border:0;color:var(--green-dark);cursor:pointer;padding:0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .side .brand-home{cursor:pointer;border-radius:12px;transition:background .15s}.side .brand-home:hover{background:rgba(255,255,255,.06)}.side .brand-home:hover .mark{filter:brightness(1.1)}.side .brand-home:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 @media (min-width:861px){body.drawer-on .side{z-index:22}body.drawer-on .overlay{left:268px}}
+/* fenêtres : toujours entières à l'écran (portable 1280×600 compris) ; seul le contenu défile, titre et boutons restent visibles */
+.modal{overflow:hidden}
+.modal>.modal-card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden;min-height:0}
+.modal-card>.modal-head,.modal-card>.modal-hint,.modal-card>.modal-foot{flex:none}
+.modal-card>.kx-body,.modal-card>.pw-body,.modal-card>.us-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+.modal-card.cm-box{overflow:auto}
+@media (max-height:700px){.modal{padding:10px}.modal-head{padding-top:14px}.modal-foot{padding:10px 22px 12px}.modal-hint{margin-bottom:8px}}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
@@ -8389,7 +8396,17 @@ async function pickSave(name){
   catch(e){if(e&&e.name==='AbortError')return null;toast(String(e&&e.message||e),true);return null}
 }
 async function writeSave(h,content){const w=await h.createWritable();await w.write(content);await w.close()}
-async function download(content,name){if(typeof window.showSaveFilePicker!=='function'&&typeof saveBlob==='function'){const ty=(SAVE_TYPES[name.split('.').pop().toLowerCase()]||[])[1];return saveBlob(content,name,ty)}const h=await pickSave(name);if(!h)return false;try{await writeSave(h,content);return true}catch(e){toast(t('storageErr'),true);return false}}
+/* téléchargement : fenêtre « Enregistrer sous » si le navigateur l'offre ; si elle est refusée ou indisponible
+   (poste verrouillé, droits, délai dépassé…), téléchargement classique dans le dossier Téléchargements */
+function dlAnchor(content,name){const ty=(SAVE_TYPES[name.split('.').pop().toLowerCase()]||[])[1];
+  try{const blob=content instanceof Blob?content:new Blob([content],{type:ty||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[^\x20-\x7E]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(_){return false}}
+async function download(content,name){
+  if(typeof window.showSaveFilePicker!=='function')return dlAnchor(content,name);
+  const ext=name.split('.').pop().toLowerCase(),ty=SAVE_TYPES[ext]||['File','application/octet-stream'];let h;
+  try{h=await window.showSaveFilePicker({suggestedName:name,types:[{description:ty[0],accept:{[ty[1]]:['.'+ext]}}]})}
+  catch(e){if(e&&e.name==='AbortError'&&!/gesture|activation|not allowed/i.test(String(e.message)))return false;return dlAnchor(content,name)}
+  try{await writeSave(h,content);return true}catch(e){return dlAnchor(content,name)}}
 function downloadTemplate(){
   const fr=lang==='fr';
   const hd=fr?['Prénom','Nom','E-mail','Société','Poste','Événement','Date','Lieu','Présence']:['First name','Last name','Email','Company','Job title','Event','Date','Venue','Attended'];
@@ -14263,11 +14280,11 @@ function kxHomonym(A,B){const da=(A.emails||[]).map(kxDom).filter(d=>!kxGeneric(
    ========================================================= */
 Object.assign(L.fr,{xcT:'Colonnes de l’export',xcH:'Ces colonnes sont toujours exportées. Cochez celles que vous voulez ajouter.',
   xcBase:'Toujours exportées',xcMore:'À ajouter',xcOk:'Exporter',xcNone:'Rien de plus à ajouter pour cette liste.',xcSheet:'Contacts',
-  xcC:{first:'Prénom',last:'Nom',job:'Fonction',company:'Entreprise',email:'E-mail',pcmo:'Pilot CMO',rcms:'Regional Cash Mgt Sales',rmpm:'Code RMPM',notes:'Notes'},
+  xcC:{first:'Prénom',last:'Nom',job:'Fonction',company:'Entreprise',email:'E-mail',pcmo:'Pilot CMO',rcms:'Regional Cash Mgt Sales',rmpm:'Code RMPM',notes:'Notes',evsrc:'Événement',evst:'Statut à l’événement',lsrc:'Liste d’origine'},
   xcX:{phone:'Téléphone',linkedin:'LinkedIn',vip:'VIP',internal:'Interne',pp:'Presse / Partenaire',sector:'Secteur',country:'Pays (référentiel)',rank:'Classements',cmoreg:'Région du CMO',ents:'Entité',ins:'Invitations',pres:'Présences',arch:'Statut fiche',ev:'Événement',evdate:'Date de l’événement',status:'Statut'}});
 Object.assign(L.en,{xcT:'Export columns',xcH:'These columns are always exported. Tick the ones you want to add.',
   xcBase:'Always exported',xcMore:'To add',xcOk:'Export',xcNone:'Nothing more to add for this list.',xcSheet:'Contacts',
-  xcC:{first:'First name',last:'Last name',job:'Job',company:'Company',email:'Email',pcmo:'Pilot CMO',rcms:'Regional Cash Mgt Sales',rmpm:'RMPM code',notes:'Notes'},
+  xcC:{first:'First name',last:'Last name',job:'Job',company:'Company',email:'Email',pcmo:'Pilot CMO',rcms:'Regional Cash Mgt Sales',rmpm:'RMPM code',notes:'Notes',evsrc:'Event',evst:'Event status',lsrc:'Source list'},
   xcX:{phone:'Phone',linkedin:'LinkedIn',vip:'VIP',internal:'Internal',pp:'Press / Partner',sector:'Sector',country:'Country (reference file)',rank:'Rankings',cmoreg:'CMO region',ents:'Entity',ins:'Invitations',pres:'Attendances',arch:'Record status',ev:'Event',evdate:'Event date',status:'Status'}});
 let KXCOLS={sel:[]};
 {const _vs=vaultState;vaultState=function(){const s=_vs.apply(this,arguments);s.xcols=KXCOLS;return s}}
@@ -14298,16 +14315,17 @@ function kxExport(list,title,opt){
   const R=(list||[]).map(x=>x&&x.p?x:{p:x}).filter(x=>x&&x.p);
   if(!R.length){toast(t('lbEmpty'),true);return}
   const hasEv=R.some(r=>r.ev),X=kxExtraCols(hasEv),sel=new Set((KXCOLS.sel||[]));
-  const body=`<div class="xc-g"><b>${esc(t('xcBase'))}</b><div class="xc-base">${KXC_BASE.map(c=>`<span>${esc(kxColLbl(c[0]))}</span>`).join('')}</div></div>
+  const B=KXC_BASE.slice();if(opt.cols&&opt.cols.length)B.splice(B.findIndex(c=>c[0]==='email')+1,0,...opt.cols);
+  const body=`<div class="xc-g"><b>${esc(t('xcBase'))}</b><div class="xc-base">${B.map(c=>`<span>${esc(kxColLbl(c[0]))}</span>`).join('')}</div></div>
     <div class="xc-g"><b>${esc(t('xcMore'))}</b>${X.length?`<div class="xc-more">${X.map((c,i)=>`<label><input type="checkbox" data-xc id="xc${i}" value="${esc(c[0])}"${sel.has(c[0])?' checked':''}><span>${esc(kxColLbl(c[0]))}</span></label>`).join('')}</div>`:`<p class="muted small">${esc(t('xcNone'))}</p>`}</div>`;
   const m=kxModal(t('xcT'),t('xcH'),body,t('xcOk'),async()=>{
     const ks=[...m.querySelectorAll('[data-xc]:checked')].map(c=>c.value);
-    KXCOLS.sel=ks;saveVault();
-    const C=[...KXC_BASE,...X.filter(c=>ks.includes(c[0]))];
+    KXCOLS.sel=ks;
+    const C=[...B,...X.filter(c=>ks.includes(c[0]))];
     const rows=[C.map(c=>kxColLbl(c[0])),...R.map(r=>C.map(c=>{let v;try{v=c[1](r)}catch(_){v=''}return kxCell(v)}))];
     const sheets=[{name:String(opt.sheet||t('xcSheet')).slice(0,30),freeze:1,rows,styles:{0:1}},...(opt.sheets||[])];
     const name=`${title||t('xcSheet')} - ${isoDay()}.xlsx`.replace(/[\\/:*?"<>|]/g,'-');
-    const ok=await download(xlsxBook(sheets),name);if(ok)toast(t('lbExported')(R.length));
+    const ok=await download(xlsxBook(sheets),name);try{saveVault()}catch(_){}if(ok)toast(t('lbExported')(R.length));
     return true});
 }
 
@@ -14511,7 +14529,7 @@ function kxLiveList(inp,dl,max){
 /* --- les trois exports de contacts passent par le format unique --- */
 {const _le=lbExport;lbExport=function(){if(TUTO||LQ.mode==='cmos')return _le.apply(this,arguments);
   const res=sortRes(lbRows(curTokens()));
-  kxExport(res.map(r=>({p:r.p})),((LUI&&LUI.name)||'').trim()||t('lists').title,{sheet:t('xcSheet')})}}
+  kxExport(res.map(r=>({p:r.p})),((LUI&&LUI.name)||'').trim()||t('lists').title,{sheet:t('xcSheet'),cols:typeof kxSrcCols==='function'?kxSrcCols():[]})}}
 {const _ce=cfbExport;cfbExport=function(kind){if(kind==='myk')return _ce.apply(this,arguments);
   if(kind==='pp'){const tk=strip(input.value.trim()).split(/\s+/).filter(Boolean);
     const L0=cfxApply(PPTOP,'pp',ppList().filter(p=>(!PPF||ppOf(p)===PPF)&&tk.every(x=>(p.hay+' '+strip(t('ppL')[ppOf(p)])).includes(x))).sort(byPerson));
@@ -14788,7 +14806,7 @@ Object.assign(XACT,{
   'lib-fam':b=>{LIB.fam=b.dataset.k;render()},
   'lib-more':b=>{LIB.all[b.dataset.k]=!LIB.all[b.dataset.k];render()},
   'lib-open':b=>libNewList({inc:[b.dataset.k],exc:[],op:'or'}),
-  'lib-exp':b=>{const ids=[...libMembers(b.dataset.k)];kxExport(ids.map(id=>PMAP[id]).filter(Boolean),libName(b.dataset.k),{sheet:libName(b.dataset.k)})},
+  'lib-exp':b=>{const k=b.dataset.k,ids=[...libMembers(k)];kxExport(ids.map(id=>PMAP[id]).filter(Boolean),libName(k),{sheet:libName(k),cols:'EP'.includes(k[0])?kxOrigCols([k],[]):[]})},
   'lib-ev':b=>{const k=b.dataset.k,id=k.slice(2);if(k[0]==='E')openFiche('event',id);else{const P=PLANS[id],eid=P&&plEvId(P);if(eid&&EMAP[eid])openFiche('event',eid);else goView('events')}},
   'lib-del-l':b=>lbDel(b.dataset.k),
   'lib-del-i':b=>{const x=IMPL.find(l=>l.id===b.dataset.k);if(!x||!confirm(t('libDelQ')(x.name)))return;IMPL=IMPL.filter(l=>l!==x);LIB.sel=LIB.sel.filter(k=>k!=='I:'+x.id);saveVault();rebuild();render()},
@@ -14909,6 +14927,39 @@ window.addEventListener('popstate',e=>{if(NAV_SKIP){NAV_SKIP=false;return}const 
     if(s.d&&s.f&&!stack.length&&find[s.f.type]&&find[s.f.type](s.f.id))openFiche(s.f.type,s.f.id);
   }finally{NAV_POP=false;NAV_LAST=navKey()}});
 
+/* =========================================================
+   EXPORT : d'où vient chaque contact
+   Liste issue d'événements (critère « lié à un événement » ou listes d'événements combinées) :
+   colonnes « Événement » et « Statut à l'événement » (A | B si la personne était aux deux).
+   Liste issue de plusieurs autres listes : colonne « Liste d'origine ».
+   ========================================================= */
+function kxOrigCols(keys,evIds,evNone){
+  const evs=[],others=[];
+  const addE=(id,key)=>{if(evs.some(x=>x.id===id&&x.kind==='E'))return;const s=EVSTATS.find(x=>x.e.id===id),e=(s&&s.e)||EMAP[id];if(!e)return;
+    evs.push({kind:'E',id,e,name:evName(e),date:e.date||'',set:key?libMembers(key):null,P:typeof planFor==='function'?planFor(id):null})};
+  (evIds||[]).forEach(id=>addE(id,null));
+  (keys||[]).forEach(k=>{const id=k.slice(2);if(k[0]==='E')addE(id,k);
+    else if(k[0]==='P'){const P=PLANS[id];if(P)evs.push({kind:'P',id,P,name:P.meta.name||'?',date:P.meta.date||'',set:libMembers(k)})}
+    else others.push({k,name:libName(k),set:libMembers(k)})});
+  evs.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const cnt={};evs.forEach(x=>{cnt[x.name]=(cnt[x.name]||0)+1});
+  evs.forEach(x=>{x.lbl=cnt[x.name]>1&&x.date?`${x.name} (${numDate(String(x.date).slice(0,10))})`:x.name});
+  const guestSt=(P,p)=>{const g=P&&plGuests(P).find(g=>g.pid&&resolve(g.pid)===p.id);return g?t('plSt')[guestInfo(P,g).st]||'':''};
+  const inEv=(x,p)=>{if(x.set)return x.set.has(p.id);if(evNone)return true;return!stAt(p,x.id).x.none};
+  const stOf=(x,p)=>{if(x.kind==='P')return guestSt(x.P,p);const s=stAt(p,x.id);return s.x.none&&x.P?guestSt(x.P,p)||s.txt:s.txt};
+  const cols=[];
+  if(evs.length){const mine=p=>evs.filter(x=>inEv(x,p));
+    cols.push(['evsrc',r=>mine(r.p).map(x=>x.lbl).join(' | ')],['evst',r=>{const m=mine(r.p);return m.map(x=>(m.length>1?x.lbl+' : ':'')+stOf(x,r.p)).join(' | ')}])}
+  if(others.length>1||(others.length&&evs.length))cols.push(['lsrc',r=>others.filter(x=>x.set.has(r.p.id)).map(x=>x.name).join(' | ')]);
+  return cols;
+}
+function kxSrcCols(){
+  if(!LQ||LQ.mode==='cmos')return[];
+  const s=typeof libSrc==='function'?libSrc():{inc:[]};
+  const evIds=(LQ.ev||[]).filter(id=>EMAP[id]||EVSTATS.some(x=>x.e.id===id));
+  return kxOrigCols(s.inc,evIds,LQ.evStatus==='none');
+}
+
 if(KXD){
   const I=KXD.info,D=I.dirs;
   /* base partagée : le dossier du serveur, sans fenêtre de choix */
@@ -14928,9 +14979,9 @@ if(KXD){
   {const _sh=shareHTML;shareHTML=function(){return _sh().replace(/<button class="btn-o" data-x="sh-join">[^<]*<\/button>(?=<\/div><\/div><\/div>)/,'')+kxCard()}}
   /* exports : copie dans <données>/exports/, et téléchargement habituel */
   async function kxExport(blob,name){
-    let ok=false;try{await KXD.write('exports',name,blob);ok=true}catch(_){}
-    try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7E]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(_){}
-    setTimeout(()=>toast(ok?t('kxSaved')(D.exports+'/'+name):t('kxSaveErr'),!ok),300);return true;
+    let ok=false;const dl=(()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7E]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(_){return false}})();
+    try{await KXD.write('exports',name,blob);ok=true}catch(_){}
+    if(ok||!dl)setTimeout(()=>toast(ok?t('kxSaved')(D.exports+'/'+name):t('kxSaveErr'),!ok),300);return dl||ok;
   }
   window.kxSaveAs=async function(name,makeData){const d=await makeData();return kxExport(d instanceof Blob?d:new Blob([d]),name)};
   pickSave=async function(name){const parts=[];return{createWritable:async()=>({write:async d=>{parts.push(d)},close:async()=>{await kxExport(new Blob(parts),name)}})}};
