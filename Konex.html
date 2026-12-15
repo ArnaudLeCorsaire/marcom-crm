@@ -1003,6 +1003,10 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .modal-card>.kx-body,.modal-card>.pw-body,.modal-card>.us-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 .modal-card.cm-box{overflow:auto}
 @media (max-height:700px){.modal{padding:10px}.modal-head{padding-top:14px}.modal-foot{padding:10px 22px 12px}.modal-hint{margin-bottom:8px}}
+#newForm{min-height:0}.cm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+/* didacticiel : panneau fixé en bas à gauche, toujours visible, même sur un écran de portable */
+@media (min-width:861px){.tuto-on .tuto:not([hidden]){position:fixed;left:12px;bottom:12px;width:244px;margin:0;max-height:calc(100vh - 24px);overflow:auto;z-index:75}}
+@media (max-width:860px){.tuto-on .tuto:not([hidden]){position:fixed;left:8px;right:8px;bottom:8px;margin:0;max-height:55vh;overflow:auto;z-index:75}}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
@@ -1781,7 +1785,7 @@ details.cq-sec>summary{cursor:pointer;list-style:none}details.cq-sec>summary::-w
 <div class="tuto" id="tuto" hidden role="dialog" aria-live="polite"></div>
 <div class="modal" id="shModal" hidden><form class="modal-card pw-card" id="shForm" autocomplete="off" novalidate><div class="modal-head"><h2 id="shTitle"></h2><button class="modal-x" id="shClose" type="button">×</button></div><p class="modal-hint" id="shHint"></p><div class="pw-body sh-body" id="shBody"></div><div class="pw-body"><div class="lock-err" id="shErr"></div></div><div class="modal-foot"><button class="btn-o" id="shCancel" type="button"></button><button class="btn" id="shOk" type="submit"></button></div></form></div>
 
-<div class="modal" id="newModal" hidden><div class="modal-card nm-box" role="dialog" aria-modal="true" aria-labelledby="newTitle"><div class="modal-head"><h2 id="newTitle"></h2></div><form id="newForm" novalidate style="overflow:auto;padding:4px 22px 18px"></form></div></div>
+<div class="modal" id="newModal" hidden><div class="modal-card nm-box" role="dialog" aria-modal="true" aria-labelledby="newTitle"><div class="modal-head"><h2 id="newTitle"></h2><button class="modal-x" type="button" id="nX" aria-label="×">×</button></div><form id="newForm" novalidate style="overflow:auto;padding:4px 22px 18px"></form></div></div>
 <div class="modal" id="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="modal-head"><h2 id="mTitle"></h2><button class="modal-x" id="mClose" type="button">×</button></div>
@@ -7404,7 +7408,7 @@ function openNew(type){
     ${used.map(l=>`<datalist id="n${l}">${[...new Set(lists[l].filter(Boolean))].sort(cmp).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('')}
     ${xFieldsHTML(type,type==='event'?{e:{id:'__new'}}:{})}
     <div class="f-err" id="nErr"></div><div class="f-actions"><button type="button" class="btn-o" id="nCancel">${t('cancel')}</button><button type="submit" class="btn">${t('create')}</button></div></div>`;
-  $('newModal').hidden=false;delete $('newForm').dataset.nearOk;xWire();$('nCancel').onclick=()=>{$('newModal').hidden=true};
+  $('newModal').hidden=false;delete $('newForm').dataset.nearOk;xWire();$('nCancel').onclick=$('nX').onclick=()=>{$('newModal').hidden=true};
   const f=$('newForm').querySelector('[data-n]');if(f)f.focus();
 }
 function createNew(){
@@ -10053,7 +10057,7 @@ function coMergeOpen(A,B){
   const m=$('coMergeModal')||(()=>{const d=document.createElement('div');d.id='coMergeModal';d.className='modal';d.hidden=true;document.body.appendChild(d);
     d.addEventListener('mousedown',e=>{if(e.target===d)d.hidden=true});return d})();
   const radio=(n,v,i,lbl)=>`<label class="cm-opt"><input type="radio" name="${n}" value="${esc(v)}"${i===0?' checked':''}> ${lbl}</label>`;
-  m.innerHTML=`<div class="modal-card cm-box" role="dialog" aria-modal="true"><h3 style="margin-top:0">${t('coMergeT')}</h3><p class="muted" style="font-size:13.5px">${esc(t('coMergeIntro')(from.name,to.name))}</p>
+  m.innerHTML=`<div class="modal-card cm-box" role="dialog" aria-modal="true"><div class="cm-h"><h3 style="margin-top:0">${t('coMergeT')}</h3><button class="modal-x" type="button" data-x="co-merge-cancel" aria-label="×">×</button></div><p class="muted" style="font-size:13.5px">${esc(t('coMergeIntro')(from.name,to.name))}</p>
     ${COMG.names.length>1?`<div class="cm-q"><b>${t('coMergeName')}</b>${COMG.names.map((n,i)=>radio('cmName',n,i,esc(n))).join('')}</div>`:''}
     ${COMG.rm.length>1?`<div class="cm-q"><b>${t('coMergeRmpm')}</b>${COMG.rm.map((r,i)=>radio('cmRmpm',r,i,`RMPM ${esc(r)} — ${esc((REFMAP[r]&&REFMAP[r].group)||(r===ra?from.name:to.name))}`)).join('')}</div>`
       :COMG.rm.length?`<p class="cm-keep">${esc(t('coMergeRmpmKeep')(COMG.rm[0]))}</p>`:''}
