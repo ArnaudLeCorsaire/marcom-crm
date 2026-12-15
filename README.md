@@ -250,7 +250,9 @@ Konex interprète classement, pays, entreprise, année et statut de présence, e
 - **Historique détaillé** : chaque événement affiche son statut en couleur (présent, inscrit, absent, refusé, *Non inscrit*, *Non convié(e)*), y compris pour les sous-événements ; bouton **Copier l'historique…** pour le coller dans Teams ou un e-mail.
 - **Compteurs sur les fiches** : inscriptions, présences et **taux de présence** (personnes, entreprises, CMO, événements).
 - **Fiche entreprise** : code RMPM, classements (Top 1000/500, Strategic, Core 75, GSC, GNPC), secteur, géographie, Pilot CMO, logo, contacts.
-- **Fiche CMO** et **fiche événement** (avec filtre par entreprise et filtres présents/absents).
+- **Statut Interne** : dans **Modifier** d'une fiche personne, les cases **Interne (BNP Paribas)** et **VIP**. On peut décocher « Interne » pour une personne classée interne par erreur (nom de société, e-mail ou colonne « Interne » de la master file) ; le choix est conservé et renvoyé à « Importer et contrôler ». Fonctionne aussi en vue standard.
+- **Fiche CMO** : région, entité, e-mail, téléphone et fonction, avec leur origine (*relevé dans les fichiers*, *repris de sa fiche contact*, *repris du référentiel*). Dans **Modifier**, les valeurs reprises apparaissent en indication grisée ; elles ne sont figées que si on les modifie.
+- **Fiche événement** (avec filtre par entreprise et filtres présents/absents).
 - Actions en tête de fiche :
   - **Copier la fiche** — à coller dans Teams ou un e-mail ;
   - **E-mail** — message prêt avec l'historique, éditable avant copie (version mise en forme ou texte brut) ;
@@ -323,6 +325,14 @@ Sur chaque fiche personne et entreprise : **Suivre** (étoile), **Inviter à un 
 - **CMO d'une entreprise** : sur la fiche entreprise, la ligne **CMO** affiche le ou les CMO (référentiel RMPM par défaut) et le bouton **Modifier le CMO**. On coche un ou plusieurs CMO ; le premier coché est le CMO principal, et les contacts de l'entreprise deviennent ses clients (My Konex, filtre CMO, fiche du CMO). « Revenir au référentiel » annule la modification. Fonctionne aussi pour une entreprise sans code RMPM. La modification est partagée avec l'équipe et visible dans le journal.
 - **Presse & partenaires** : sur la fiche d'une personne, le choix **Aucune / Presse / Partenaire**. Un onglet dédié dans Rechercher (**Presse & partenaires**, après RMPM) liste ces personnes, avec Tous / Presse / Partenaire, la barre de filtres (dont « Catégorie »), l'export Excel et le bouton **Ajouter une personne**. Une pastille Presse ou Partenaire apparaît sur les cartes.
 - **Fusion de fiches** (admin et vue standard) : en bas de chaque fiche personne, entreprise, CMO et événement, **Fusionner avec une autre fiche…**. On cherche le doublon, on choisit la fiche à garder ; l'autre disparaît et son historique, ses notes et sa photo passent sur la fiche gardée. Pour les entreprises, la fenêtre habituelle demande aussi le nom et le RMPM à garder. Les fusions sont partagées avec l'équipe (contribution « mrg »), annulables juste après (« Annuler ») et visibles dans le journal de l'admin. Les fusions d'événements sont enregistrées dans `evMerges` ; les doublons détectés automatiquement restent dans les onglets de contrôle de l'admin.
+
+## Entité des CMO
+
+- **Reprise automatique**, dans cet ordre : entité saisie dans Konex → colonne d'entité des fichiers d'événement (« Entité », « Entity », « Team », « Desk », « Business line »…) → colonne d'entité de la fiche contact du CMO → colonne d'entité du référentiel RMPM pour les entreprises qu'il pilote.
+- **Contrôle « CMO et entités »** : seuls les CMO sans entité trouvée restent listés. On saisit l'entité directement sur la ligne (liste des entités existantes proposée), puis **Valider** ou Entrée. **Pas d'entité** retire le CMO du contrôle pour de bon ; « Demander à nouveau » sur sa fiche annule ce choix.
+- L'entité reste attachée au CMO après harmonisation de son nom (« DUPUIS Laurent » → « Laurent Dupuis ») et après chaque mise à jour par « Importer et contrôler », même si le nom y est écrit autrement.
+
+Test : `tests/cmo-entity-internal-test.js` (statut Interne décoché, y compris en vue standard ; entité saisie, « Pas d'entité », reprise du référentiel, passage par « Importer et contrôler »).
 
 ## Konex et « Importer et contrôler » : mise à jour automatique, sans conflit
 
