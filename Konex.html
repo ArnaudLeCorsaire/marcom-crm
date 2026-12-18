@@ -2727,7 +2727,7 @@ const FIELDS=[
   {k:'ignore',l:'— Ne pas utiliser —'},
   {k:'prenom',l:'Prénom',g:'Client'},{k:'nom',l:'Nom',g:'Client'},{k:'fullname',l:'Nom complet (prénom + nom)',g:'Client'},
   {k:'email',l:'E-mail',g:'Client'},{k:'societe',l:'Société',g:'Client'},{k:'poste',l:'Fonction',g:'Client'},
-  {k:'statut',l:'Présence / statut',g:'Événement'},{k:'cmo',l:'CMO (contact interne)',g:'Événement'},
+  {k:'statut',l:'Présence / statut',g:'Événement'},{k:'cmo',l:'CMO — non lu (seul le référentiel RMPM fait foi)',g:'Événement'},
   {k:'sub',l:'Sous-événement (une colonne = un événement, 1/0…)',g:'Événement'},{k:'event',l:"Nom de l'événement",g:'Événement'},{k:'date',l:"Date de l'événement",g:'Événement'},{k:'lieu',l:"Lieu de l'événement",g:'Événement'}
 ];
 const FIELD_L=Object.fromEntries(FIELDS.map(f=>[f.k,f.l]));
@@ -3016,7 +3016,7 @@ function compute(){
       const dCell=col.date!=null&&clean(g('date'))!==''?g('date'):m.fx.date;
       let evDate=parseDate(dCell), dateBad='';
       if(evDate===null){ dateBad=clean(dCell); evDate=''; }
-      const lieu=clean(g('lieu'))||clean(m.fx.lieu), cmo=clean(g('cmo'))||clean(m.fx.cmo);
+      const lieu=clean(g('lieu'))||clean(m.fx.lieu), cmo=''; /* CMO : seul le référentiel RMPM fait foi */
       const cfVals={}; cfCols.forEach(([ci,id])=>{ const v=/^\d{4}-\d{2}-\d{2}$/.test(row[ci])?fmtDate(row[ci]):clean(row[ci]); if(v) cfVals[id]=cfVals[id]?cfVals[id]+' '+v:v; });
       const base={src,order,email:em.email,others:em.others,emailBad:!!em.bad,emailRaw,pr,no,prRaw,noRaw,derived,swapped,swapKey,
         societe,co0,coKey,poste:clean(g('poste')),cmo,nk:(pr||no)?norm(pr)+'|'+norm(no)+'|'+coKey:'',cf:cfVals};
@@ -3052,7 +3052,7 @@ function compute(){
       if(!em.email&&!pr&&!no) return;
       const societe=clean(x.societe), co0=norm(societe), coKey=co0?follow(D.coMap,co0):'';
       const base={src,order,email:em.email,others:em.others||[],emailBad:false,emailRaw:clean(x.email),pr,no,prRaw:pr,noRaw:no,derived:false,swapped:false,swapKey:norm(pr)+'|'+norm(no),
-        societe,co0,coKey,poste:clean(x.poste),cmo:clean(x.cmo),nk:(pr||no)?norm(pr)+'|'+norm(no)+'|'+coKey:'',cf:{},crm:true};
+        societe,co0,coKey,poste:clean(x.poste),cmo:'',nk:(pr||no)?norm(pr)+'|'+norm(no)+'|'+coKey:'',cf:{},crm:true};
       const evName=clean(x.event);
       if(!evName){ recs.push(Object.assign({},base,{i:recs.length,noEv:true,evName:'',evDate:'',dateBad:'',lieu:'',evKey0:'',st:null,stRaw:'',sub:''})); return; }
       let d=parseDate(x.date), bad=''; if(d===null){ bad=clean(x.date); d=''; }
@@ -3123,13 +3123,13 @@ function compute(){
     keys.forEach(k=>{ (D.ovKeys[k]||[]).forEach(id=>mkEv(id)); });
     rs.forEach(r=>{ if(r.noEv) return; const e=mkEv(r.ev); if(r.st) e.st.add(r.st); else if(r.stRaw) e.raw.add(r.stRaw); if(r.cmo) e.cmo.add(r.cmo); e.recs.push(r); if(r.cf) for(const [k,v] of Object.entries(r.cf)){ const f=cfById(k); if(f&&f.scope==='event') (e.cf[k]=e.cf[k]||new Set()).add(v); } });
     for(const [evId,e] of Object.entries(p.ev)){
-      let ov=null, oc=null; keys.forEach(k=>{ const a=D.presence[k+'@'+evId]; if(a&&(!ov||a.seq>ov.seq)) ov=a; const c=D.cmo[k+'@'+evId]; if(c&&(!oc||c.seq>oc.seq)) oc=c; });
+      let ov=null, oc=null; keys.forEach(k=>{ const a=D.presence[k+'@'+evId]; if(a&&(!ov||a.seq>ov.seq)) ov=a; });
       const ids=[...e.st]; e.conflict=false;
       if(ids.length){ const mx=Math.max(...ids.map(id=>statusById(id).stage)); const t=ids.filter(id=>statusById(id).stage===mx).sort((a,b)=>statusRank(a)-statusRank(b)); e.auto=t[0]; e.conflict=t.length>1; e.candidates=t; }
       else e.auto=null;
       e.override=ov?ov.v:null; e.final=e.override&&statusById(e.override)?e.override:e.auto;
       e.rawShow=!e.final&&e.raw.size?[...e.raw].join(' / '):'';
-      e.cmoFinal=oc?oc.v:[...e.cmo].join(' / ');
+      e.cmoFinal='';
       e.cfFinal={}; for(const [k,set] of Object.entries(e.cf)) e.cfFinal[k]=[...set].join(' / ');
     }
     persons.push(p);
@@ -3141,7 +3141,8 @@ function compute(){
 
   /* --- CMO : noms harmonisés (casse, accents, fusions décidées) et fiches --- */
   const cmoVar={}, cmoKeyOf=l=>follow(D.cmoMap,norm(l)), cmoDel=k=>!!((S.cmoMeta||{})[k]||{}).deleted;
-  const eachCmo=(p,fn)=>{ const al=p.ref&&p.ref.cmo&&(D.refAlign.has(p.refCoKey)||!D.ack.has('rc:'+p.refCoKey))?splitCmo(p.ref.cmo):null; for(const [evId,e] of Object.entries(p.ev)){ let oc=null; p.keys.forEach(k=>{ const c=D.cmo[k+'@'+evId]; if(c&&(!oc||c.seq>oc.seq)) oc=c; }); e.cmoPartsRaw=splitCmo(oc?oc.v:[...e.cmo].join(' / ')); e.cmoParts=e.cmoPartsRaw; /* règle CMO : le CMO d'un fichier d'événement = « invité par », jamais remplacé ; le CMO du contact est le Pilot CMO de son entreprise */ fn(e,evId); } };
+  /* règle CMO : seul le référentiel RMPM fait foi (Pilot CMO de l'entreprise) ; rien n'est lu des fichiers d'événements */
+  const eachCmo=(p,fn)=>{ for(const [evId,e] of Object.entries(p.ev)){ e.cmoPartsRaw=[]; e.cmoParts=[]; fn(e,evId); } };
   REF.cmoNames.forEach(l=>{ const k=cmoKeyOf(l); if(!k||cmoDel(k)) return; const v=cmoVar[k]=cmoVar[k]||{}; v[l]=(v[l]||0)+1000; });
   persons.forEach(p=>eachCmo(p,e=>e.cmoParts.forEach(l=>{ const k=cmoKeyOf(l); if(!k||cmoDel(k)) return; const v=cmoVar[k]=cmoVar[k]||{}; v[l]=(v[l]||0)+1; })));
   const cmoLabel={}; for(const k in cmoVar){ if(D.cmoLabel[k]){ cmoLabel[k]=D.cmoLabel[k]; continue; } let b='',bs=-1; for(const [l,n] of Object.entries(cmoVar[k])){ const sc=n+(isAllCaps(l)?0:0.5)+(l===l.toLowerCase()?-0.3:0)+l.split(' ').length*0.2; if(sc>bs){bs=sc;b=l;} } cmoLabel[k]=b; }
@@ -3155,13 +3156,14 @@ function compute(){
   REF.rows.forEach(r=>{ splitCmo(r.cmo||'').forEach((l,ix)=>{ const k=cmoKeyOf(l); if(!k||cmoDel(k)) return;
     const c=cmos[k]=cmos[k]||{key:k,label:cmoLabel[k]||l,variants:cmoVar[k]||{[l]:1},links:[],clients:new Set(),evs:new Set(),cfSeen:{},meta:(S.cmoMeta||{})[k]||{}};
     (c.refCos=c.refCos||[]).push(r); if(r.cmCountry){ c.countries=c.countries||{}; c.countries[r.cmCountry]=(c.countries[r.cmCountry]||0)+1; } if(r.pole){ c.poles=c.poles||{}; c.poles[r.pole]=(c.poles[r.pole]||0)+1; } }); });
-  persons.forEach(p=>{ const ov=(crmCo(p.societe)||{}).cmo, l=ov!=null&&ov!==''?splitCmo(ov)[0]:p.ref?splitCmo(p.ref.cmo||'')[0]:''; const k=l&&!cmoDel(cmoKeyOf(l))?cmoKeyOf(l):''; p.refCmoKey=k||''; p.refCmo=k&&cmos[k]?cmos[k].label:(l||''); if(k&&cmos[k]) (cmos[k].refClients=cmos[k].refClients||new Set()).add(p); });
+  persons.forEach(p=>{ const l=p.ref?splitCmo(p.ref.cmo||'')[0]:''; const k=l&&!cmoDel(cmoKeyOf(l))?cmoKeyOf(l):''; p.refCmoKey=k||''; p.refCmo=k&&cmos[k]?cmos[k].label:(l||''); if(k&&cmos[k]) (cmos[k].refClients=cmos[k].refClients||new Set()).add(p); });
+  persons.forEach(p=>{ const c=p.refCmoKey&&cmos[p.refCmoKey]; for(const [evId,e] of Object.entries(p.ev)){ e.cmoKeys=c?[c.key]:[]; e.cmoKeysRaw=[]; const ev=evById[evId]; if(!c||!ev||ev.excluded) continue; c.links.push({p,ev,e}); c.clients.add(p); c.evs.add(ev); } });
   const cmoList=Object.values(cmos);
   const CC=(S.crm&&S.crm.cmos)||{}; cmoList.forEach(c=>{ const x=CC[c.key]||Object.entries(CC).map(([k,v])=>v).find(v=>(v.keys||[]).some(n=>norm(n)===c.key||Object.keys(c.variants||{}).some(w=>norm(w)===norm(n))));
-    if(x){ c.meta=Object.assign({},c.meta); ['email','phone','region','team'].forEach(f=>{ if(x[f]) c.meta[f]=x[f]; }); } });
+    if(x){ c.meta=Object.assign({},c.meta); ['email','phone','team'].forEach(f=>{ if(x[f]) c.meta[f]=x[f]; }); } });
   cmoList.forEach(c=>{ c.nPres=c.links.filter(l=>l.e.final==='present').length; c.nReg=c.links.filter(l=>l.e.final&&!['none','invite','refuse'].includes(l.e.final)).length;
     const rf=cfList().find(f=>f.scope==='event'&&/region|zone|province|territoire|regio/.test(norm(f.label))); const rv=rf&&c.cfSeen[rf.id]?topK(c.cfSeen[rf.id]):'';
-    const rc=topCount(c.countries)[0]; c.country=rc?rc[0]:''; c.region=c.meta.region||c.country||rv; c.regionAuto=!c.meta.region&&!!(c.country||rv); });
+    const rc=Object.entries(c.countries||{}).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]; c.country=rc?rc[0]:''; c.region=c.country; c.regionAuto=!!c.country; /* région = CM Pilot Country du référentiel */ });
   cmoList.sort((a,b)=>norm(a.label).localeCompare(norm(b.label)));
   const cmoByName={}; cmoList.forEach(c=>{ cmoByName[norm(c.label)]=c; Object.keys(c.variants).forEach(v=>{ cmoByName[norm(v)]=cmoByName[norm(v)]||c; }); });
   persons.forEach(p=>{ const c=cmoByName[fullN(p.prenom,p.nom)]||cmoList.find(c=>c.meta.email&&p.emails.includes(c.meta.email.toLowerCase())); p.isCmo=c?c.key:''; if(c) c.person=p; });
@@ -3515,7 +3517,7 @@ const HERO={
   controls:['Étape 5','Contrôles','Tous les points à vérifier, regroupés par type. Chaque décision est enregistrée dans le journal et peut être annulée.'],
   master:['Étape 6','Master file & export','Une ligne par client : son identité, puis un bloc par événement (événement, date, lieu, CMO, présence). Exportez en Excel, CSV, JSON ou HTML imprimable.'],
   names:['Outils','Corriger les noms','Corrigez à la main un prénom ou un nom erroné, directement dans le tableau. Les noms qui méritent un coup d\'œil sont repérés pour vous. Chaque correction est mémorisée et reste appliquée quand vous ajoutez de nouveaux fichiers.'],
-  cmos:['Outils','CMO','Les contacts internes (CMO) relevés dans vos fichiers : leur fiche, leurs clients et leurs événements. Les noms écrits différemment (« Fanny » / « Fanny Mouser ») se fusionnent dans les contrôles.'],
+  cmos:['Outils','CMO','Les CMO du référentiel RMPM (colonne Pilot CMO), seule source qui fait foi : leurs entreprises, leurs clients et les événements de ces clients. Région = CM Pilot Country. Les colonnes CMO des fichiers d\'événements ne sont pas lues.'],
   journal:['Outils','Journal des décisions','Toutes les fusions, corrections et validations effectuées, de la plus récente à la plus ancienne. Annulez celles qui ne vous conviennent plus.'],
   security:['Outils','Sauvegarde & sécurité','Sauvegardez votre travail dans un fichier chiffré, réglez le verrouillage automatique et gérez votre mot de passe.']
 };
@@ -3597,7 +3599,7 @@ function vMapping(){
   const fx=(k,label,ph,hint)=>{ const col=usedCol(k); return `<div class="field"><label>${label}</label><input class="inp" data-chg="fx" data-k="${k}" value="${esc(k==='date'?(fmtDate(parseDate(m.fx[k])||'')||m.fx[k]||''):(m.fx[k]||''))}" placeholder="${esc(ph)}">${col?`<span class="muted small">La colonne « ${esc(hdr[col[0]])} » est utilisée ; cette valeur sert quand la cellule est vide.</span>`:hint?`<span class="muted small">${hint}</span>`:''}</div>`; };
   const dpar=m.fx.date?parseDate(m.fx.date):'';
   const evCard=`<div class="card"><h3>Événement de cette feuille</h3><p class="sub">Toutes les lignes de cette feuille sont rattachées à cet événement (sauf si une colonne « Nom de l'événement » est indiquée plus bas). Deux feuilles avec le même nom et la même date forment un seul événement : c'est ainsi que l'on relie la liste des invités et la liste des présents.</p>
-    <div class="fields">${fx('event',"Nom de l'événement",'Ex. Forum Entreprises')}${fx('date','Date (un jour ou une plage)','jj/mm/aaaa ou jj/mm/aaaa – jj/mm/aaaa',dpar===null?'<span style="color:var(--red)">Date non reconnue : utilisez jj/mm/aaaa, ou une plage comme 15/10/2026 – 17/10/2026.</span>':isRange(dpar)?`Événement sur ${rangeDays(dpar)} jours : ${esc(fmtDateShort(dpar))}.`:dpar&&!isFullDate(dpar)?'Date incomplète : précisez le jour si vous le connaissez.':'')}${fx('lieu','Lieu','Ex. Bruxelles')}${fx('cmo','CMO par défaut','Si la liste n\'a pas de colonne CMO')}</div></div>`;
+    <div class="fields">${fx('event',"Nom de l'événement",'Ex. Forum Entreprises')}${fx('date','Date (un jour ou une plage)','jj/mm/aaaa ou jj/mm/aaaa – jj/mm/aaaa',dpar===null?'<span style="color:var(--red)">Date non reconnue : utilisez jj/mm/aaaa, ou une plage comme 15/10/2026 – 17/10/2026.</span>':isRange(dpar)?`Événement sur ${rangeDays(dpar)} jours : ${esc(fmtDateShort(dpar))}.`:dpar&&!isFullDate(dpar)?'Date incomplète : précisez le jour si vous le connaissez.':'')}${fx('lieu','Lieu','Ex. Bruxelles')}</div></div>`;
   const W=sheetWidth(sh.rows,m.headerRow);
   const rows=Array.from({length:W},(_,i)=>hdr[i]??'').map((h,i)=>{ const ex=body.filter(r=>!isTotalRow(r)).map(r=>/^\d{4}-\d{2}-\d{2}$/.test(r[i])?fmtDate(r[i]):clean(r[i])).filter(Boolean); const uniq=[...new Set(ex)].slice(0,4); const v=m.cols[i]||'ignore';
     const opts=fieldOptions().map(fd=>`<option value="${fd.k}"${fd.k===v?' selected':''}>${esc(fd.l)}</option>`).join('')+'<option value="__new">➕ Créer un champ personnalisé…</option>';
@@ -3822,10 +3824,10 @@ function vMaster(){
     <select class="inp sm" data-chg="fEv"><option value="">Tous les événements</option>${evs.map(e=>`<option value="${esc(e.id)}"${V.fEv===e.id?' selected':''}>${esc(e.code+' · '+e.name+(e.date?' · '+fmtDateShort(e.date):''))}</option>`).join('')}</select>
     ${fev?`<select class="inp sm" data-chg="fSt"><option value="">Tous les invités et participants</option>${statusOptions(V.fSt)}<option value="?"${V.fSt==='?'?' selected':''}>Valeur non reconnue</option></select>`:''}
     <span class="muted small">${plural(list.length,'client')}</span></div>`;
-  const band=`<tr class="band"><th class="id" colspan="${4+cfList().filter(f=>f.scope!=='event').length}">Client</th>${evs.map(e=>`<th colspan="2" class="ev-first">${esc(e.code)} · ${esc(e.name)}<small>${esc([fmtDateShort(e.date),e.lieu].filter(Boolean).join(' · ')||'sans date')}</small></th>`).join('')}</tr>`;
-  const lab=`<tr class="lab"><th class="stick">Prénom Nom</th><th>E-mail</th><th>Société</th><th>Fonction</th>${cfList().filter(f=>f.scope!=='event').map(f=>`<th>${esc(f.label)}</th>`).join('')}${evs.map(()=>'<th class="ev-first">Présence</th><th>CMO</th>').join('')}</tr>`;
+  const band=`<tr class="band"><th class="id" colspan="${4+cfList().filter(f=>f.scope!=='event').length}">Client</th>${evs.map(e=>`<th class="ev-first">${esc(e.code)} · ${esc(e.name)}<small>${esc([fmtDateShort(e.date),e.lieu].filter(Boolean).join(' · ')||'sans date')}</small></th>`).join('')}</tr>`;
+  const lab=`<tr class="lab"><th class="stick">Prénom Nom</th><th>E-mail</th><th>Société</th><th>Fonction</th>${cfList().filter(f=>f.scope!=='event').map(f=>`<th>${esc(f.label)}</th>`).join('')}${evs.map(()=>'<th class="ev-first">Présence</th>').join('')}</tr>`;
   const rows=shown.map(p=>`<tr data-act="openP" data-pid="${p.id}"><td class="stick"><b>${esc(p.prenom)} ${esc(p.nom)}</b>${p.isCmo?' '+cmoBadge:''}${Object.keys(p.edited).length?' <span class="src-tag mem" title="Modifiée manuellement">✎</span>':''}</td><td>${esc(p.email)}</td><td>${esc(p.societe)}</td><td>${esc(p.poste)}</td>${cfList().filter(f=>f.scope!=='event').map(f=>`<td>${esc(p.cf[f.id]||'')}</td>`).join('')}
-    ${evs.map(e=>{ const s=personStatus(p,e); return `<td class="ev-first">${s.id==='none'?`<span class="muted small">${esc(statusById('none').label)}</span>`:stChip(s)}</td><td class="small">${esc(s.cmo||'')}</td>`; }).join('')}</tr>`).join('');
+    ${evs.map(e=>{ const s=personStatus(p,e); return `<td class="ev-first">${s.id==='none'?`<span class="muted small">${esc(statusById('none').label)}</span>`:stChip(s)}</td>`; }).join('')}</tr>`).join('');
   return exp+cellCard()+`<div class="card"><h2 style="margin-bottom:12px">Aperçu</h2>${tb}<div class="master-wrap"><table class="mtable"><thead>${band}${lab}</thead><tbody>${rows||`<tr><td colspan="${4+cfList().filter(f=>f.scope!=='event').length+evs.length*2}" class="empty">Aucun client ne correspond.</td></tr>`}</tbody></table></div>
     ${list.length>V.limit?`<div class="row" style="margin-top:12px"><button class="btn-o" data-act="moreRows" type="button">Afficher 300 lignes de plus</button><span class="muted small">${V.limit} sur ${list.length} affichés</span></div>`:''}
     <p class="muted small" style="margin:10px 0 0">Cliquez sur une ligne pour ouvrir la fiche, la corriger ou modifier une présence. L'aperçu montre la présence et le CMO ; l'export contient aussi le nom, la date et le lieu dans chaque bloc.</p></div>`;
@@ -3870,7 +3872,7 @@ function vNames(){
 
 /* ---------- CMO ---------- */
 function vCmos(){
-  if(!C.cmos.length) return `<div class="card"><div class="empty">${svg(IC.cmo,40)}<div>Aucun CMO pour l'instant.</div><p class="small">Associez une colonne de vos fichiers au champ « CMO (contact interne) » (ou deux colonnes, prénom et nom, qui seront fusionnées), ou indiquez un CMO par défaut pour une feuille.</p><button class="btn-o btn-s" data-act="go" data-v="mapping" type="button">Correspondance des colonnes</button></div></div>`;
+  if(!C.cmos.length) return `<div class="card"><div class="empty">${svg(IC.cmo,40)}<div>Aucun CMO pour l'instant.</div><p class="small">Les CMO viennent uniquement du référentiel RMPM (colonnes Coverage Pilot Country, CM Pilot Country, Pilot CMO, Regional Cash Mgt Sales in Europe). Importez le référentiel avec vos fichiers.</p><button class="btn-o btn-s" data-act="go" data-v="files" type="button">Fichiers</button></div></div>`;
   const q=norm(V.cq||''), list=C.cmos.filter(c=>!q||norm([c.label,...Object.keys(c.variants),c.region,c.meta.email,c.meta.team].join(' ')).includes(q));
   const tot=C.cmos.reduce((a,c)=>a+c.links.length,0);
   return `<div class="kpis"><div class="kpi"><b>${C.cmos.length}</b><span>CMO</span></div><div class="kpi"><b>${new Set(C.cmos.flatMap(c=>[...c.clients])).size}</b><span>clients suivis</span></div><div class="kpi"><b>${tot}</b><span>participations avec un CMO</span></div><div class="kpi${C.K.cmoDupes.length?' warn':''}"><b>${C.K.cmoDupes.length}</b><span>${C.K.cmoDupes.length?'groupes de noms à associer':'aucun doublon de CMO'}</span></div></div>
@@ -3892,7 +3894,7 @@ function renderCmoDrawer(){
   const others=C.cmos.filter(x=>x!==c);
   $('#drawer').innerHTML=`<div class="dr-head"><div style="flex:1"><div class="small muted">Contact interne</div><h2>${esc(c.label)} ${cmoBadge}</h2><div class="muted">${esc([c.region,m.team].filter(Boolean).join(' · '))}</div></div><button class="x" data-act="closeDr" type="button" aria-label="Fermer">×</button></div>
     <div class="dr-body"><div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px"><div class="kpi"><b>${c.clients.size}</b><span>clients</span></div><div class="kpi"><b>${c.evs.size}</b><span>événements</span></div><div class="kpi"><b>${c.links.length}</b><span>participations</span></div><div class="kpi"><b>${c.nPres}</b><span>présences</span></div></div>
-    <h3>Fiche</h3><div class="fields"><div class="field"><label>Nom affiché</label><input class="inp" id="cm_label" value="${esc(c.label)}"></div>${fld('email','E-mail','prenom.nom@…')}${fld('phone','Téléphone')}${fld('region','Région',c.regionAuto?c.region:'')}${fld('team','Équipe / département')}</div>
+    <h3>Fiche</h3><div class="fields"><div class="field"><label>Nom affiché</label><input class="inp" id="cm_label" value="${esc(c.label)}"></div>${fld('email','E-mail','prenom.nom@…')}${fld('phone','Téléphone')}<div class="field"><label>Région (CM Pilot Country, référentiel)</label><input class="inp" value="${esc(c.region||'')}" disabled></div>${fld('team','Équipe / département')}</div>
     <div class="row" style="margin-top:10px"><button class="btn btn-s" data-act="cmoSave" type="button">Enregistrer</button>${c.person?`<button class="btn-o btn-s" data-act="openP" data-pid="${c.person.id}" type="button">Voir sa fiche de participant</button>`:''}</div>
     ${seen||Object.keys(c.variants).length>1?`<h3>Relevé dans les fichiers</h3>${Object.keys(c.variants).length>1?`<div style="margin-bottom:6px"><span class="small muted" style="font-weight:600">Écritures du nom :</span> ${Object.entries(c.variants).map(([v,n])=>`<span class="tag grey">${esc(v)} <span class="muted">×${n}</span></span>`).join(' ')}</div>`:''}${seen}`:''}
     ${others.length?`<h3>Même personne qu'un autre CMO ?</h3><div class="row"><select class="inp sm" style="width:auto;max-width:300px" id="cmoInto"><option value="">Fusionner avec…</option>${others.map(o=>`<option value="${esc(o.key)}">${esc(o.label)} (${plural(o.clients.size,'client')})</option>`).join('')}</select><button class="btn-o btn-s" data-act="cmoMergeInto" type="button">Fusionner</button></div>`:''}
@@ -3941,13 +3943,13 @@ function renderDrawer(){
   const evRows=C.evList.filter(e=>!e.excluded).map(e=>{ const ee=p.ev[e.id], s=personStatus(p,e);
     return `<tr><td><b>${esc(e.code)}</b> ${esc(e.name)}<div class="src">${esc(fmtDate(e.date))}${e.lieu?' · '+esc(e.lieu):''}${ee?' · '+plural(ee.recs.length,'ligne'):''}</div></td>
       <td><select class="inp sm" data-chg="pPresence" data-ev="${esc(e.id)}">${ee?`<option value="">Automatique (${esc(ee.auto?statusById(ee.auto).label:ee.rawShow||'—')})</option>`:''}${statusOptions(ee&&ee.override?ee.override:(ee?'':'none'))}</select>${s.raw?'<div class="small" style="color:var(--amber)">Valeur non reconnue : '+esc(s.raw)+'</div>':''}${ee&&ee.conflict&&!ee.override?'<div class="small" style="color:var(--amber)">Statuts contradictoires</div>':''}</td>
-      <td><input class="inp sm" data-chg="pCmo" data-ev="${esc(e.id)}" value="${esc(s.cmo||'')}" placeholder="—">${cfList().filter(f=>f.scope==='event'&&s.cf&&s.cf[f.id]).map(f=>`<div class="small muted" style="margin-top:4px">${esc(f.label)} : ${esc(s.cf[f.id])}</div>`).join('')}</td></tr>`; }).join('');
+      <td>${cfList().filter(f=>f.scope==='event'&&s.cf&&s.cf[f.id]).map(f=>`<div class="small muted" style="margin-top:4px">${esc(f.label)} : ${esc(s.cf[f.id])}</div>`).join('')}</td></tr>`; }).join('');
   $('#drawer').innerHTML=`<div class="dr-head"><div style="flex:1"><div class="small muted">${esc(p.code)}</div><h2>${personLine(p)} ${p.isCmo?`<button class="btn-link small" data-act="openCmo" data-k="${esc(p.isCmo)}" type="button">${cmoBadge}</button>`:''}</h2><div class="muted">${esc([p.societe,p.poste].filter(Boolean).join(' · '))}</div></div><button class="x" data-act="closeDr" type="button" aria-label="Fermer">×</button></div>
     <div class="dr-body"><h3>Identité retenue</h3><div class="fields">${fld('prenom','Prénom')}${fld('nom','Nom')}${fld('email','E-mail')}${fld('societe','Société')}${fld('poste','Fonction')}${cfList().filter(f=>f.scope!=='event').map(f=>`<div class="field"><label>${esc(f.label)}${p.edited['cf:'+f.id]?' <span class="src-tag mem">modifié</span>':''}</label><input class="inp" id="pf_cf_${f.id}" value="${esc(p.cf[f.id]||'')}"></div>`).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="btn btn-s" data-act="pSave" type="button">Enregistrer les modifications</button><span class="muted small">Par défaut, l'information la plus récente est retenue.</span></div>
     ${p.emails.length>1?`<h3>E-mails connus</h3><div>${p.emails.map(e=>`<span class="tag grey">${esc(e)}</span>`).join(' ')}</div>`:''}
     ${vhtml?`<h3>Variantes trouvées dans les fichiers</h3>${vhtml}`:''}
-    <h3>Événements</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Événement</th><th>Présence</th><th>CMO</th></tr></thead><tbody>${evRows}</tbody></table></div>
+    <h3>Événements</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Événement</th><th>Présence</th><th>Détails</th></tr></thead><tbody>${evRows}</tbody></table></div>
     <h3>Lignes sources (${p.recs.length})</h3><div class="small" style="line-height:1.7">${p.recs.map(r=>`<div>${esc(srcTxt(r.src))} · <span class="muted">${esc([r.pr+' '+r.no,r.email||r.emailRaw,r.societe,r.stRaw].filter(x=>clean(x)).join(' · '))}</span></div>`).join('')}</div></div>`;
 }
 <\/script>
@@ -4068,7 +4070,7 @@ const ACT={
   refRemove:async()=>{ if(!await confirmBox('Retirer le référentiel ?','Les classements, Pilot CMO et codes RMPM disparaîtront de la master file. Vos rapprochements restent dans le journal et resserviront au prochain import.','Retirer')) return; delete S.ref; changed('Référentiel retiré.'); },
   openCmo:el=>openCmo(el.dataset.k),
   cmoSave:()=>{ const c=C.cmoByKey[V.drawerCmo]; if(!c) return; S.cmoMeta=S.cmoMeta||{}; const m=S.cmoMeta[c.key]=Object.assign({},S.cmoMeta[c.key]);
-    for(const k of ['email','phone','region','team']){ const v=clean(elv('cm_'+k)); if(k==='email'&&v&&!EMAIL_RE.test(v.toLowerCase())){ toast('L\'e-mail saisi n\'est pas valide.',true); return; } if(v) m[k]=k==='email'?v.toLowerCase():v; else delete m[k]; }
+    for(const k of ['email','phone','team']){ const v=clean(elv('cm_'+k)); if(k==='email'&&v&&!EMAIL_RE.test(v.toLowerCase())){ toast('L\'e-mail saisi n\'est pas valide.',true); return; } if(v) m[k]=k==='email'?v.toLowerCase():v; else delete m[k]; }
     const nl=clean(elv('cm_label'));
     if(nl&&nl!==c.label){ const nk=norm(nl); if(!nk){ toast('Nom invalide.',true); return; } const tgt=C.cmoByKey[follow(C.D.cmoMap,nk)];
       if(tgt&&tgt!==c){ moveCmoMeta([c.key],tgt.key); logAdd({t:'cmoMerge',from:[c.key],to:tgt.key,label2:tgt.label,label:`CMO fusionnés : ${c.label} → ${tgt.label}`}); V.drawerCmo=tgt.key; }
@@ -4516,9 +4518,8 @@ const presId=id=>{ if(id==='present') return true; const s=statusById(id); retur
 const ENT_RE_B=/entit|entity|team|equipe|équipe|departement|département|desk|business line/i;
 let ENTB=null; const entB=v=>{ const c=S.crm||{}, l=c.ents||[]; if(!ENTB||ENTB.h!==c.hash){ ENTB={h:c.hash,m:{}}; l.forEach(([a,b])=>{ ENTB.m[norm(a)]=b; }); } const x=String(v==null?'':v); return ENTB.m[norm(x)]||x; };
 const entF=(f,v)=>v&&ENT_RE_B.test((f&&f.label)||'')?entB(v):v;
-function cmoPres(p,e,s){ if(!p.isCmo||presId(s.id)) return s; const c=C.cmoByKey[p.isCmo]; if(!c) return s;
-  if(!c._pev){ c._pev=new Set(); c.links.forEach(l=>{ if(l.ev&&presId(l.e.final)) c._pev.add(l.ev.id); }); }
-  return c._pev.has(e.id)?{...s,id:'present',auto:true}:s; }
+/* plus de présence déduite pour un CMO : seule compte sa propre ligne dans les fichiers d'événements */
+function cmoPres(p,e,s){ return s; }
 /* CMO sans fiche client : une ligne « contact interne » dans la master file, au même niveau d'information que les clients */
 const INTERNAL_CO='BNP Paribas';
 function cmoSplit(l){ const tk=clean(l).split(/\s+/).filter(Boolean); if(tk.length<2) return {prenom:'',nom:tk[0]||''}; const caps=w=>w.length>1&&w===w.toUpperCase()&&/\p{L}/u.test(w);
@@ -4553,11 +4554,11 @@ function masterMatrix(){
   const X=crmCols(evs,cfC), cfVal=(p,f)=>{ const k=Object.keys(p.crm).find(k=>norm(k)===norm(f.label)); return k!=null?p.crm[k]:(p.cf[f.id]||''); };
   const RC=refCols();
   const idH=[...(ex.id?['ID client']:[]),'Prénom','Nom','E-mail','Société','Fonction',...RC.map(c=>c[1]),...X.p1,...cfC.map(f=>f.label),...X.extras,...X.co.map(c=>c[1]),...X.coX.map(k=>'Société – '+k),...X.p2,...(ex.otherEmails?['Autres e-mails']:[]),...(ex.count?['Nb de présences']:[]),...(ex.sources?['Fichiers sources']:[])];
-  const evH=e=>['Événement '+e.code,'Date '+e.code,'Lieu '+e.code,'CMO '+e.code,...X.ev.map(c=>c[1]+' '+e.code),...cfE.map(f=>f.label+' '+e.code),'Présence '+e.code];
+  const evH=e=>['Événement '+e.code,'Date '+e.code,'Lieu '+e.code,...X.ev.map(c=>c[1]+' '+e.code),...cfE.map(f=>f.label+' '+e.code),'Présence '+e.code];
   const rows=exportPersons().map(p=>{ const co=crmCo(p.societe)||{}; return {p,
     id:[...(ex.id?[p.code]:[]),p.prenom,p.nom,p.email,coName(p.societe),p.poste,...RC.map(c=>c[2](p)),...X.p1.map(k=>p.crm[k]||''),...cfC.map(f=>entF(f,cfVal(p,f))),...X.extras.map(k=>p.crm[k]||''),...X.co.map(([k])=>co[k]||''),...X.coX.map(k=>(co.extra||{})[k]||''),...X.p2.map(k=>p.crm[k]||''),...(ex.otherEmails?[p.emails.filter(e=>e!==p.email).join(', ')]:[]),...(ex.count?[evs.filter(e=>presId(mainPres(p,e,G,cmoPres(p,e,personStatus(p,e))).id)).length]:[]),...(ex.sources?[[...new Set(p.recs.map(r=>r.src.file))].join(', ')]:[])],
     ev:evs.map(e=>{ const s=mainPres(p,e,G,cmoPres(p,e,personStatus(p,e))); const unreg=s.id==='none'&&isUnreg(p,e,G); return {name:e.name,date:e.date,lieu:e.lieu,cmo:s.cmo||'',cf:[...X.ev.map(([k])=>crmEvVal(e,k)),...cfE.map(f=>entF(f,(s.cf||{})[f.id]||''))],st:s.id||null,label:unreg?'Non inscrit':s.id?statusById(s.id).label:s.raw}; })}; });
-  return {evs,idH,evH,rows,BW:5+X.ev.length+cfE.length,cfC,cfE,X};
+  return {evs,idH,evH,rows,BW:4+X.ev.length+cfE.length,cfC,cfE,X};
 }
 const mix=(hex,w,t)=>{ const n=parseInt(hex6(hex),16), c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*(1-w)+t*w)); return c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(); };
 function itemSummary(k,it){
@@ -4606,7 +4607,7 @@ function cellCols(M){ const X=M.X, RC=new Set(refCols().map(c=>c[1])), crm=new S
   const ID={'Prénom':'prenom','Nom':'nom','E-mail':'email','Société':'societe','Fonction':'poste'}, calc=new Set(['ID client','Autres e-mails','Nb de présences','Fichiers sources']);
   const id=M.idH.map((h,i)=>{ const f=M.cfC.find(f=>f.label===h);
     return {i,h,col:'id'+CELL_SEP+h,k:ID[h]?'edit':f?'cf':calc.has(h)?'ro':RC.has(h)?'ro':crm.has(h)?'ro':'ro',f:ID[h]||(f?'cf:'+f.id:''),why:calc.has(h)?'calculée':RC.has(h)?'référentiel':'Konex'}; });
-  const ev=[{fld:'name',h:'Événement',k:'evm'},{fld:'date',h:'Date',k:'evm'},{fld:'lieu',h:'Lieu',k:'evm'},{fld:'cmo',h:'Invité par',k:'cmo'},...X.ev.map(c=>({fld:'crm',h:c[1],k:'ro',why:'Konex'})),...M.cfE.map(f=>({fld:'cf:'+f.id,h:f.label,k:'cell'})),{fld:'st',h:'Présence',k:'st'}];
+  const ev=[{fld:'name',h:'Événement',k:'evm'},{fld:'date',h:'Date',k:'evm'},{fld:'lieu',h:'Lieu',k:'evm'},...X.ev.map(c=>({fld:'crm',h:c[1],k:'ro',why:'Konex'})),...M.cfE.map(f=>({fld:'cf:'+f.id,h:f.label,k:'cell'})),{fld:'st',h:'Présence',k:'st'}];
   return {id,ev}; }
 function cellValue(r,c,ei){ if(ei==null) return r.id[c.i]==null?'':String(r.id[c.i]); const x=r.ev[ei];
   switch(c.fld){ case 'name': return x.name||''; case 'date': return fmtDate(x.date)||''; case 'lieu': return x.lieu||''; case 'cmo': return x.cmo||''; case 'st': return x.label||''; }
@@ -4683,7 +4684,7 @@ async function exportXlsx(){
   if(band){ const r=[{v:'CLIENT',s:hId},...Array(nId-1).fill({v:'',s:hId})]; M.evs.forEach((e,i)=>{ r.push({v:`${e.code} · ${e.name}`+(e.date?' — '+fmtDate(e.date):'')+(e.lieu?' — '+e.lieu:''),s:bandS(i)},...Array(M.BW-1).fill({v:'',s:bandS(i)})); merges.push(`${colL(nId+i*M.BW)}1:${colL(nId+i*M.BW+M.BW-1)}1`); }); rows.push(r); if(nId>1) merges.unshift(`A1:${colL(nId-1)}1`); }
   rows.push([...M.idH.map(h=>({v:mhEn(h),s:hId})),...M.evs.flatMap((e,i)=>M.evH(e).map(h=>({v:mhEn(h),s:headS(i)})))]);
   M.rows.forEach(r=>{ rows.push([...r.id.map(v=>({v,s:idS})),...r.ev.flatMap((x,i)=>{ const ser=isoToSerial(x.date);
-    return [{v:x.name,s:blk(i)},ser?{v:ser,s:blkD(i)}:{v:fmtDate(x.date),s:blk(i)},{v:x.lieu,s:blk(i)},{v:x.cmo,s:blk(i)},...x.cf.map(v=>({v,s:blk(i)})),{v:x.label||'',s:x.st?stS[x.st]:rawS}]; })]); });
+    return [{v:x.name,s:blk(i)},ser?{v:ser,s:blkD(i)}:{v:fmtDate(x.date),s:blk(i)},{v:x.lieu,s:blk(i)},...x.cf.map(v=>({v,s:blk(i)})),{v:x.label||'',s:x.st?stS[x.st]:rawS}]; })]); });
   const last=rows.length, first=off+2, totalCols=nId+M.evs.length*M.BW;
   const presCols=M.evs.map((e,i)=>colL(nId+i*M.BW+M.BW-1));
   const master={name:'Master file',rows,merges,freeze:{r:off+1,c:Math.min(nId,S.settings.extra.id?3:2)},autoFilter:`A${off+1}:${colL(totalCols-1)}${Math.max(last,off+1)}`,
@@ -4727,10 +4728,10 @@ const MH_EV={'Événement':'EVENT','Date':'DATE','Lieu':'VENUE','CMO':'INVITED B
 const mhEn=h=>{ const s=String(h==null?'':h), m=s.match(/^(.*\S)\s+(E\d+)$/);
   if(m){ if(MH_EV[m[1]]) return MH_EV[m[1]]+' '+m[2]; const x=m[1].match(/^Info événement – (.+)$/); if(x) return 'EVENT INFO – '+x[1]+' '+m[2]; return s; }
   if(MH_EN[s]) return MH_EN[s]; const c=s.match(/^Société – (.+)$/); return c?'COMPANY – '+c[1]:s; };
-function masterFlat(){ const M=masterMatrix(); return [[...M.idH,...M.evs.flatMap(M.evH)].map(mhEn),...M.rows.map(r=>[...r.id,...r.ev.flatMap(x=>[x.name,fmtDate(x.date),x.lieu,x.cmo,...x.cf,x.label||''])])]; }
+function masterFlat(){ const M=masterMatrix(); return [[...M.idH,...M.evs.flatMap(M.evH)].map(mhEn),...M.rows.map(r=>[...r.id,...r.ev.flatMap(x=>[x.name,fmtDate(x.date),x.lieu,...x.cf,x.label||''])])]; }
 function longRows(){ const cfC=cfList().filter(f=>f.scope!=='event'), cfE=cfList().filter(f=>f.scope==='event');
-  const out=[['Prénom','Nom','E-mail','Société','Poste',...cfC.map(f=>f.label),'Événement','Date','Lieu','Invité par (CMO)',...cfE.map(f=>f.label),'Présence']];
-  const GL=evGroups(C.evList.filter(e=>!e.excluded)); exportPersons().forEach(p=>C.evList.filter(e=>!e.excluded).forEach(e=>{ const s=mainPres(p,e,GL,cmoPres(p,e,personStatus(p,e))); if(s.id==='none') return; out.push([p.prenom,p.nom,p.email,coName(p.societe),p.poste,...cfC.map(f=>p.cf[f.id]||''),e.name,fmtDate(e.date),e.lieu,s.cmo||'',...cfE.map(f=>entF(f,(s.cf||{})[f.id]||'')),s.id?statusById(s.id).label:s.raw]); })); return out; }
+  const out=[['Prénom','Nom','E-mail','Société','Poste',...cfC.map(f=>f.label),'Événement','Date','Lieu',...cfE.map(f=>f.label),'Présence']];
+  const GL=evGroups(C.evList.filter(e=>!e.excluded)); exportPersons().forEach(p=>C.evList.filter(e=>!e.excluded).forEach(e=>{ const s=mainPres(p,e,GL,cmoPres(p,e,personStatus(p,e))); if(s.id==='none') return; out.push([p.prenom,p.nom,p.email,coName(p.societe),p.poste,...cfC.map(f=>p.cf[f.id]||''),e.name,fmtDate(e.date),e.lieu,...cfE.map(f=>entF(f,(s.cf||{})[f.id]||'')),s.id?statusById(s.id).label:s.raw]); })); return out; }
 function jsonExport(){ const evs=C.evList.filter(e=>!e.excluded);
   return JSON.stringify({app:APP,format:'marcom-master-v1',generated:new Date().toISOString(),plans:(S.crm&&S.crm.plans)||[],
     statuses:S.statuses.map(s=>({id:s.id,label:s.label,stage:s.stage,color:'#'+hex6(s.color)})),
@@ -5978,14 +5979,13 @@ function refPersonRows(){
 }
 /* chaque entreprise du référentiel a une fiche ; le CMO est celui de l'entreprise (Pilot CMO), plus celui d'un événement */
 function refCompanies(){
-  const R=(REFDATA&&REFDATA.rows)||[];COMPANIES.forEach(c=>{c.ref=null;c.rmpm=''});PEOPLE.forEach(p=>{p.cref=null;p.pilotCmoId=''});
-  if(!R.length&&!COMPANIES.some(c=>Array.isArray((CMETA[c.id]||{}).cmos)))return;
+  const R=(REFDATA&&REFDATA.rows)||[];COMPANIES.forEach(c=>{c.ref=null;c.rmpm=''});PEOPLE.forEach(p=>{p.cref=null;p.pilotCmoId='';p._cmoK=[]});
+  if(!R.length)return;
   const used=new Set();
   COMPANIES.forEach(c=>{const m=CMETA[c.id]||{};const cnt={};c.people.forEach(p=>{if(p.rmpm)cnt[p.rmpm]=(cnt[p.rmpm]||0)+1});
     c.rmpm=m.rmpm||mode(cnt)||'';c.ref=REFMAP[c.rmpm]||null;if(c.ref)used.add(c.rmpm)});
   R.forEach(r=>{if(used.has(String(r.rmpm)))return;const id='ref:'+r.rmpm;if(CMERGES[id])return;const m=CMETA[id]||{};
     COMPANIES.push({id,name:m.name||r.group,people:[],refOnly:true,manual:false,extra:m.extra||{},internal:false,sector:m.sector||'',website:m.website||'',address:m.address||'',desc:m.desc||'',ins:0,pres:0,hay:'',core:coCore(r.group),spell:[],rmpm:String(r.rmpm),ref:r})});
-  COMPANIES.forEach(c=>{const o=(CMETA[c.id]||{}).cmos;if(c.ref&&Array.isArray(o))c.ref={...c.ref,cmoL:o.join(' / '),cmo:o.join(' / ')}});
   COMPANIES.forEach(c=>{const r=c.ref;if(!r)return;if(!c.sector)c.sector=r.sector||'';c.sectorRef=!(CMETA[c.id]||{}).sector&&!!r.sector;
     c.hay=strip(`${c.name} ${r.group} ${c.sector} ${r.covCountry} ${r.cmCountry} ${refCmoNames(r).join(' ')} ${r.rcmSales} ${r.pole} ${refTop(r)} ${r.strat?'strat strategique strategic':''} ${r.core75} ${r.gsc?'gsc':''} ${r.gnpc?'gnpc':''}`);
     c.people.forEach(p=>{p.cref=r;p.hay+=' '+strip(`${refTop(r)} ${r.strat?'strat':''} ${r.core75} ${refCmoNames(r).join(' ')}`)})});
@@ -5994,14 +5994,17 @@ function refCompanies(){
   const touched=new Set();
   const mk=(k,l)=>{let c=CMOMAP['cmo:'+k];if(!c){const m=CMOMETA[k]||{};c={id:'cmo:'+k,key:k,name:m.name||l,rawName:l,meta:m,variants:{[l]:0},regs:[],people:[],evs:new Set(),email:m.email||'',phone:m.phone||'',team:entOk(m.team)?entCanon(m.team):'',manual:false,extra:m.extra||{},ins:0,pres:0,seen:{},region:'',hay:''};CMOS.push(c);CMOMAP[c.id]=c}return c};
   COMPANIES.forEach(co=>{const r=co.ref||{},nm=coCmoNames(co);if(!nm.length)return;nm.forEach((l,ix)=>{const k=resolveCmo(normName(l));if(!k||(CMOMETA[k]||{}).deleted)return;const c=mk(k,l);
-    if(!touched.has(c)){touched.add(c);c.histPeople=c.people;c.people=[];c._pp=new Set();c.cos=[];c.countries={};c.poles={}}
-    c.cos.push(co);if(r.cmCountry)c.countries[r.cmCountry]=(c.countries[r.cmCountry]||0)+1;if(r.pole)c.poles[r.pole]=(c.poles[r.pole]||0)+1;
-    co.people.forEach(p=>{if(!c._pp.has(p)){c._pp.add(p);c.people.push(p)}if(!ix)p.pilotCmoId=c.id});if(!ix)co.pilotCmoId=c.id})});
+    if(!touched.has(c)){touched.add(c);c.histPeople=c.people;c.people=[];c._pp=new Set();c.cos=[];c.countries={};c.poles={};c._rm=new Set()}
+    c.cos.push(co);const rk=String(r.rmpm||co.id);if(!c._rm.has(rk)){c._rm.add(rk);if(r.cmCountry)c.countries[r.cmCountry]=(c.countries[r.cmCountry]||0)+1;if(r.pole)c.poles[r.pole]=(c.poles[r.pole]||0)+1}
+    co.people.forEach(p=>{if(!c._pp.has(p)){c._pp.add(p);c.people.push(p)}if(!ix)p.pilotCmoId=c.id;if(!(p._cmoK=p._cmoK||[]).includes(c.key))p._cmoK.push(c.key)});if(!ix)co.pilotCmoId=c.id})});
+  /* participation : le CMO est celui de l'entreprise du contact (référentiel), jamais celui d'un fichier d'événement */
+  PEOPLE.forEach(p=>{const ks=(p._cmoK||[]).filter(k=>CMOMAP['cmo:'+k]),nm=ks.map(k=>CMOMAP['cmo:'+k].name).join(' / ');p.hist.forEach(h=>{h.cmoKeys=ks.slice();h.cmoNames=nm});(p.units||[]).forEach(h=>{h.cmoKeys=ks.slice();h.cmoNames=nm})});
   touched.forEach(c=>{c.ins=c.people.reduce((n,p)=>n+p.nReg,0);c.pres=c.people.reduce((n,p)=>n+p.pres,0);
-    const top=Object.entries(c.countries).sort((a,b)=>b[1]-a[1])[0];c.country=top?top[0]:'';if(!c.meta.region&&c.country){c.region=c.country;c.regionAuto=true}
+    c.regs=[];c.evs=new Set();c.people.forEach(p=>p.hist.forEach(h=>{c.regs.push({p,...h});c.evs.add(h.ev.id)}));
+    const top=Object.entries(c.countries).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];c.country=top?top[0]:'';c.region=c.country;c.regionAuto=!!c.country;
     c.hay=strip(`${c.name} ${Object.keys(c.variants).join(' ')} ${c.region} ${c.team} ${c.email} ${Object.keys(c.countries).join(' ')} ${Object.keys(c.poles).join(' ')} cmo`)});
   CMOS.sort((a,b)=>cmp(a.name,b.name));
-  PEOPLE.forEach(p=>{if(p.cmoId)return;const c=CMOMAP['cmo:'+resolveCmo(normName(p.full))];if(c){p.cmoId=c.id;c.person=p;p.hay+=' cmo'}});
+  PEOPLE.forEach(p=>{if(p.cmoId)return;const c=CMOMAP['cmo:'+resolveCmo(normName(p.full))]||CMOS.find(c=>c.email&&p.emails.includes(c.email.toLowerCase()));if(c){p.cmoId=c.id;c.person=p;p.hay+=' cmo'}});
   PEOPLE.forEach(p=>{if(p.refP&&!p.hay.includes(' bnp '))p.hay+=' bnp paribas '+strip(p.poste)});
 }
 function buildModel(){
@@ -6028,7 +6031,7 @@ function buildModel(){
     else if(isNoneRow(r)){if(!p.nm[ek])p.nm[ek]={ev,none:true,cat:'none',present:false,st:r.status||''}}else{const prevH=p.hm[ek], cc=catOf(r), win=!prevH||cc.rk>=prevH.rk;
     p.hm[ek]={ev,present:!!((prevH&&prevH.present)||r.present),reg:true,cat:win?cc.cat:prevH.cat,sub:win?cc.sub:prevH.sub,rk:win?cc.rk:prevH.rk,
       st:win?(r.status||''):prevH.st,col:win?(r.stColor||''):prevH.col,
-      cmo:r.cmo||(prevH?prevH.cmo:''),ext:Object.assign({},prevH&&prevH.ext,r.ext||{}),man:r.manual?r.mid:(prevH&&prevH.man)};}
+      cmo:'',ext:Object.assign({},prevH&&prevH.ext,r.ext||{}),man:r.manual?r.mid:(prevH&&prevH.man)};}
     if(r.pext&&(!p.pextRank||rank>=p.pextRank)){p.pext=r.pext;p.pextRank=rank}
     const so=(r.societe||'').trim(); if(so){const k=coKey(so);(coSpell[k]=coSpell[k]||{})[so]=(coSpell[k][so]||0)+1}
   });
@@ -6065,7 +6068,7 @@ function buildModel(){
     return{id:p.id,prenom,nom,full:(prenom+' '+nom).trim(),societe,poste,coId,rmpm:r.rmpm||'',refP:!!r.refP,phone,linkedin,internal,autoInt,baseInt:r.internal!=null?!!r.internal:autoInt,vip,ext,nReg,nRegd,nAbs,units,niUnits,archived:pm.archived||null,
       fixed:!!(fix||pm.prenom!=null||pm.nom!=null),rows:p.rows,email,emails,hist,pres:units.filter(h=>h.present).length,
       pn:normName(prenom),nn:normName(nom),
-      hay:strip(`${prenom} ${nom} ${nom} ${prenom} ${societe} ${poste} ${emails.join(' ')} ${phone} ${vip?'vip':''} ${internal?'interne internal':''} ${Object.values(ext).join(' ')} ${hist.map(h=>[h.cmo,...Object.values(h.ext||{})].join(' ')).join(' ')}`),ehay:strip(emails.join(' '))};
+      hay:strip(`${prenom} ${nom} ${nom} ${prenom} ${societe} ${poste} ${emails.join(' ')} ${phone} ${vip?'vip':''} ${internal?'interne internal':''} ${Object.values(ext).join(' ')} ${hist.map(h=>Object.values(h.ext||{}).join(' ')).join(' ')}`),ehay:strip(emails.join(' '))};
   });
   PMAP=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
   buildCmos();
@@ -6305,25 +6308,12 @@ const resolveCmo=k=>{let n=0;while(CMOMERGES[k]&&n++<50)k=CMOMERGES[k].to;return
 const splitCmo=v=>String(v||'').split(/\s*[\/;|+&]\s*|\s+et\s+|\s+and\s+/i).map(x=>x.trim()).filter(x=>normName(x));
 const entOk=v=>{const x=String(v==null?'':v).trim();return!!x&&!/^[\s?¿\-–—.\/_*]*$/.test(x)&&!/^(n\/?a|na|none|aucune?|inconnue?|unknown|tbd|tbc|nc|n\.c\.?|\?.*)$/i.test(x)};
 function buildCmos(){
+  /* CMO : seul le référentiel RMPM fait foi (colonnes Coverage Pilot Country, CM Pilot Country, Pilot CMO,
+     Regional Cash Mgt Sales in Europe). Rien n'est lu des fichiers d'événements ; refCompanies() crée les CMO. */
   entCollect();
-  const CV={};
-  PEOPLE.forEach(p=>p.hist.forEach(h=>{h.cmoKeys=[];splitCmo(h.cmo).forEach(l=>{const k=resolveCmo(normName(l));if(!k||(CMOMETA[k]||{}).deleted)return;(CV[k]=CV[k]||{})[l]=(CV[k][l]||0)+1;if(!h.cmoKeys.includes(k))h.cmoKeys.push(k)})}));
-  const best=v=>Object.entries(v).sort((a,b)=>(b[1]+(b[0]===b[0].toUpperCase()?0:.5)+b[0].split(' ').length*.2)-(a[1]+(a[0]===a[0].toUpperCase()?0:.5)+a[0].split(' ').length*.2))[0][0];
-  Object.entries(CMOMETA).forEach(([k,m])=>{if(m.manual&&!m.removed&&!m.deleted&&!CV[k]&&!CMOMERGES[k])CV[k]={[m.name]:0}});
-  CMOS=Object.keys(CV).map(k=>{const m=CMOMETA[k]||{},into=(Object.values(CMOMERGES).filter(x=>x.to===k).pop()||{}).into;
-    return{id:'cmo:'+k,key:k,name:m.name||into||best(CV[k]),rawName:into||best(CV[k]),meta:m,variants:CV[k],regs:[],people:[],evs:new Set(),email:m.email||'',phone:m.phone||'',team:m.team||'',manual:!!m.manual,extra:m.extra||{}}});
-  CMOMAP=Object.fromEntries(CMOS.map(c=>[c.id,c]));
-  PEOPLE.forEach(p=>p.hist.forEach(h=>{h.cmoNames=h.cmoKeys.map(k=>CMOMAP['cmo:'+k].name).join(' / ');
-    h.cmoKeys.forEach(k=>{const c=CMOMAP['cmo:'+k];c.regs.push({p,...h});c.evs.add(h.ev.id);if(!c._ps)c._ps=new Set();if(!c._ps.has(p)){c._ps.add(p);c.people.push(p)}})}));
-  CMOS.forEach(c=>{c.ins=c.regs.length;c.pres=c.regs.filter(r=>r.present).length;
-    const rv={};c.regs.forEach(r=>Object.entries(r.ext||{}).forEach(([k,v])=>{if(v&&/r[ée]gion|regio|zone|province/i.test(k))rv[v]=(rv[v]||0)+1}));
-    c.region=c.meta.region||mode(rv);c.regionAuto=!c.meta.region&&!!c.region;c.archived=c.meta.archived||null;
-    const ev2={};c.regs.forEach(r=>Object.entries(r.ext||{}).forEach(([k,v])=>{if(entOk(v)&&/entit|entity|team|equipe|équipe|departement|département|desk|business line/i.test(k))ev2[entCanon(v)]=(ev2[entCanon(v)]||0)+1}));c.team=(entOk(c.meta.team)?entCanon(c.meta.team):'')||mode(ev2)||'';
-    c.seen={};c.regs.forEach(r=>Object.entries(r.ext||{}).forEach(([k,v])=>{if(v){const o=c.seen[k]=c.seen[k]||{};o[v]=(o[v]||0)+1}}));
-    c.hay=strip(`${c.name} ${Object.keys(c.variants).join(' ')} ${c.region} ${c.team} ${c.email} cmo`)});
-  CMOS.sort((a,b)=>cmp(a.name,b.name));
+  PEOPLE.forEach(p=>{p._cmoK=[];p.hist.forEach(h=>{h.cmoKeys=[];h.cmoNames=''})});
+  CMOS=[];CMOMAP={};
   buildEnts();
-  PEOPLE.forEach(p=>{const c=CMOMAP['cmo:'+resolveCmo(normName(p.full))]||CMOS.find(c=>c.email&&p.emails.includes(c.email.toLowerCase()));p.cmoId=c?c.id:'';if(c){c.person=p;p.hay+=' cmo'}});
 }
 /* ---------- Entités (ex. « CIB Nordics ») : valeur relevée dans les fichiers pour la participation, sinon l'entité du CMO ---------- */
 let ENTS=[],ENTMAP={};
@@ -7182,7 +7172,7 @@ function crmSnapshot(){
   MANROWS.forEach(r=>{if(r.evOnly)return;const E=r.evId&&EMAP[r.evId]?EMAP[r.evId].e:null;
     // identité telle que le module la connaît (ligne d'origine), pour ne pas créer une deuxième fiche
     const P=PMAP[resolve(r.pid||personKey(r))],o=P&&(P.rows||[]).find(x=>!x.manual),id=o||r;
-    rows.push({prenom:id.prenom||'',nom:id.nom||'',email:id.email||'',societe:id.societe||'',poste:id.poste||'',event:r.evId?(E?E.raw:r.event):'',date:r.evId?(E?E.rawDate:r.date):'',lieu:r.evId?(E?(E.rawLieu||E.lieu):r.lieu):'',status:r.status||'',cmo:r.cmo||''})});
+    rows.push({prenom:id.prenom||'',nom:id.nom||'',email:id.email||'',societe:id.societe||'',poste:id.poste||'',event:r.evId?(E?E.raw:r.event):'',date:r.evId?(E?E.rawDate:r.date):'',lieu:r.evId?(E?(E.rawLieu||E.lieu):r.lieu):'',status:r.status||'',cmo:''})});
   const persons=[];
   PEOPLE.forEach(p=>{const pm=PMETA[p.id]||{},r=(p.rows||[]).find(x=>!x.manual)||{},set={};
     if(pm.email)set.email=p.email;
@@ -7494,7 +7484,7 @@ function cmoBody(o,top){
   const kv=[];
   if(o.email)kv.push([t('fEmail'),link('mailto:'+o.email,o.email)]);
   if(o.phone)kv.push([t('fPhone'),link('tel:'+o.phone.replace(/[^\d+]/g,''),o.phone)]);
-  if(o.region)kv.push([t('fRegion'),esc(o.region)+(o.regionAuto?` <span class="reg-sub">· ${t('cmoSeen').toLowerCase()}</span>`:'')]);
+  if(o.region)kv.push([t('fRegion'),esc(o.region)+` <span class="reg-sub">· ${t('regFromRef')}</span>`]);
   kv.push([t('fTeam'),o.team?esc(o.team):noEnt()]);
   if(Object.keys(o.variants).length>1)kv.push([t('cmoVariants'),Object.entries(o.variants).map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]);
   Object.entries(o.seen).filter(([k])=>extShow(k)&&!ENT_RE.test(k)).forEach(([k,vals])=>kv.push([esc(k),Object.entries(vals).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]));
@@ -7725,7 +7715,7 @@ let pendingPhoto;   // undefined = inchangée, null = retirée, Blob = nouvelle 
 const FORMS={
   person:{img:[400,400,'cover'],imgL:'fPhotoP',rows:[[['prenom','fPrenom'],['nom','fNom']],[['poste','fPoste'],['societe','fSociete',{list:'coList'}]],[['email','fEmail',{type:'email'}],['phone','fPhone',{type:'tel'}]],[['linkedin','fLinkedin',{type:'url'}]]],checks:[['internal','fInternal','int'],['vip','fVip','vip']],req:'nom'},
   company:{img:[400,400,'contain'],imgL:'fLogo',rows:[[['name','fCoName']],[['rmpm','rfRmpm']],[['sector','fSector',{list:'sectorList'}],['website','fWebsite',{type:'url'}]],[['address','fAddress']],[['desc','fDesc',{area:1,ph:'fDescPh'}]]],req:'name'},
-  cmo:{img:[400,400,'cover'],imgL:'fPhotoP',rows:[[['prenom','fPrenom'],['nom','fNom']],[['email','fEmail',{type:'email'}],['phone','fPhone',{type:'tel'}]],[['region','fRegion'],['team','fTeam']]],req:'nom'},
+  cmo:{img:[400,400,'cover'],imgL:'fPhotoP',rows:[[['prenom','fPrenom'],['nom','fNom']],[['email','fEmail',{type:'email'}],['phone','fPhone',{type:'tel'}]],[['team','fTeam']]],req:'nom'},
   event:{img:[960,600,'cover'],imgL:'fPhoto',rows:[[['name','fName']],[['date','fDate',{type:'date'}],['lieu','fPlace']],[['parent','fParent',{list:'parentList',ph:'fParentPh'}]],[['type','fType',{list:'typeList',ph:'fTypePh'}]],[['desc','fDesc',{area:1,ph:'fDescPh'}]]],req:'name'},
   group:{img:[960,600,'cover'],imgL:'fPhoto',rows:[[['name','fName']],[['type','fType',{list:'typeList',ph:'fTypePh'}]],[['desc','fDesc',{area:1,ph:'fDescPh'}]]],req:'name'}
 };
@@ -8321,7 +8311,7 @@ function importMaster(rows,hi,statusSheet){
       const sm=SM[normName(st)]||{}, ext={}; b.ext.forEach(([h,i])=>{ const v=g(i); if(v) ext[h]=v; });
       const present=PRESENT_RE.test(normName(st))||(/^jour j|presence|day of/.test(sm.stage||'')&&!ABSENT_DAY_RE.test(normName(st))), reg=present||!(/^invitation$/.test(sm.stage||'')||/^invite/.test(normName(st))||REFUSE_RE.test(normName(st)));
       const row={prenom:g(cli.prenom),nom,email:isEmail(em)?em.toLowerCase():em,societe:g(cli.societe),poste:g(cli.poste),event:ev,date:dt.d,dateEnd:dt.e,lieu:g(b.lieu),
-        present,reg,status:st,stage:sm.stage||'',stColor:sm.col||'',cmo:g(b.cmo),ext,pext:px,others,evId:multi?key+' @'+(dt.d||'sans-date'):key,...cliX};
+        present,reg,status:st,stage:sm.stage||'',stColor:sm.col||'',cmo:'',ext,pext:px,others,evId:multi?key+' @'+(dt.d||'sans-date'):key,...cliX};
       if(isEmail(row.poste)||(row.email&&!isEmail(row.email))||isEmail(row.societe))row.raw=r.map(x=>String(x??'').trim());
       out.push(row);
     }); }
@@ -9515,7 +9505,7 @@ const noEnt=()=>`<span class="muted-i">${t('entNone')}</span>`;
 function cmoNice(o){const n=cmoNames(o);return[fixCase(n.prenom||''),fixCase(n.nom||'')].filter(Boolean).join(' ')}
 function cmoQualItems(){
   const names=CMOS.filter(c=>!c.meta.nameOk&&!c.archived&&!cmoArtWhy(c)&&c.name&&cmoNice(c)&&cmoNice(c)!==c.name).map(c=>({c,to:cmoNice(c)}));
-  const noent=CMOS.filter(c=>!c.team&&!c.meta.noEnt&&!c.archived&&!cmoArtWhy(c));
+  const noent=[]; /* l'entité d'un CMO n'est plus demandée : seul le référentiel fait foi */
   return{names,noent,n:names.length+noent.length};
 }
 function cmoQualHTML(tk){
@@ -14015,7 +14005,7 @@ function kxSettings(){
    ========================================================= */
 var EVMERGES;
 function resolveEv(k){const M=(typeof EVMERGES==='object'&&EVMERGES)||{};let n=0;while(k&&M[k]&&n++<50)k=M[k].to;return k}
-function coCmoNames(co){const o=(CMETA[co.id]||{}).cmos;return Array.isArray(o)?o.filter(Boolean):(co.ref?refCmoNames(co.ref):[])}
+function coCmoNames(co){return co.ref?refCmoNames(co.ref):[]}
 function ppOf(p){if(!p)return'';const v=(PMETA[p.id]||{}).pp;if(v==='none')return'';if(v==='press'||v==='partner')return v;const r=(p.rows||[]).find(x=>x.pp==='press'||x.pp==='partner');return r?r.pp:''}
 function ppChip(p,sm){const v=ppOf(p);return v?`<span class="pp-chip pp-${v}${sm?' sm':''}">${esc(t('ppL')[v])}</span>`:''}
 EVMERGES={};
@@ -14048,8 +14038,8 @@ Object.assign(L.en,{tabPp:'Press & partners',pp:{title:'Press & partners',sub:'J
 
 /* ---------- 1. CMO d'une entreprise ---------- */
 {const _dd=drawDrawer;drawDrawer=function(keep){_dd(keep);const top=curTop(),d=$('drawer');if(!top||top.edit)return;const b=d.querySelector('.d-body');if(!b)return;
-  if(top.type==='company'&&!d.querySelector('.co-cmo')){const c=CMAP[top.id];if(c){const nm=coCmoNames(c),man=Array.isArray((CMETA[c.id]||{}).cmos);
-    const h=`<div class="co-cmo"><span class="co-cmo-l">${esc(t('coCmoH'))}</span><span class="co-cmo-v">${nm.length?nm.map((n,i)=>cmoLink(n)+(i===0&&nm.length>1?` <small>(${esc(t('coCmoMain'))})</small>`:'')).join(' · '):`<i>${esc(t('coCmoNone'))}</i>`}${nm.length||man?` <small class="co-cmo-src">· ${esc(man?t('coCmoSrcMan'):t('coCmoSrcRef'))}</small>`:''}</span><button type="button" class="btn-o sm" data-x="co-cmo">${esc(t('coCmoEdit'))}</button></div>`;
+  if(top.type==='company'&&!d.querySelector('.co-cmo')){const c=CMAP[top.id];if(c){const nm=coCmoNames(c),man=false;
+    const h=`<div class="co-cmo"><span class="co-cmo-l">${esc(t('coCmoH'))}</span><span class="co-cmo-v">${nm.length?nm.map((n,i)=>cmoLink(n)+(i===0&&nm.length>1?` <small>(${esc(t('coCmoMain'))})</small>`:'')).join(' · '):`<i>${esc(t('coCmoNone'))}</i>`}${nm.length?` <small class="co-cmo-src">· ${esc(t('coCmoSrcRef'))}</small>`:''}</span></div>`;
     const a=d.querySelector('.mk-acts');if(a)a.insertAdjacentHTML('afterend',h);else b.insertAdjacentHTML('afterbegin',h)}}
   if(top.type==='person'&&!d.querySelector('.pp-set')){const p=PMAP[top.id];if(p){const v=ppOf(p);
     const h=`<div class="pp-set"><span class="co-cmo-l">${esc(t('ppSet'))}</span><div class="pp-seg" role="group">${[['',t('ppNone')],['press',t('ppL').press],['partner',t('ppL').partner]].map(([k,l])=>`<button type="button" data-x="pp-set" data-v="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${esc(l)}</button>`).join('')}</div></div>`;
@@ -14058,7 +14048,7 @@ Object.assign(L.en,{tabPp:'Press & partners',pp:{title:'Press & partners',sub:'J
     b.insertAdjacentHTML('beforeend',`<div class="mg-foot"><button type="button" class="btn-o sm" data-x="mg-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a6 6 0 0 0 6 6h6M18 21v-6M14 11l4 4 4-4" transform="translate(-2 0)"/></svg>${esc(t('mgBtn'))}</button></div>`);
 }}
 const cmoLbl=c=>c.rawName||c.name;
-XACT['co-cmo']=()=>{const top=curTop();if(!top)return;const c=CMAP[top.id];if(!c)return;
+XACT['co-cmo']=()=>{return;const top=curTop();if(!top)return;const c=CMAP[top.id];if(!c)return;
   const cur=coCmoNames(c).map(n=>CMOMAP['cmo:'+resolveCmo(normName(n))]).filter(Boolean),sel=cur.map(x=>x.id),man=Array.isArray((CMETA[c.id]||{}).cmos);
   const all=CMOS.filter(x=>!x.archived&&!(CMOMETA[x.key]||{}).deleted).slice().sort((a,b)=>(sel.includes(b.id)-sel.includes(a.id))||cmp(a.name,b.name));
   const body=`<input type="search" class="kx-q" id="ccq" placeholder="${esc(t('coCmoQ'))}"><div class="kx-checks" id="ccl">${all.map(x=>`<label data-h="${esc(strip(x.name+' '+(x.team||'')+' '+(x.region||'')))}"><input type="checkbox" value="${esc(x.id)}" data-cc${sel.includes(x.id)?' checked':''}><span>${esc(x.name)}</span><small>${esc([x.team,x.region].filter(Boolean).join(' · '))}</small></label>`).join('')}</div>`;
@@ -14995,14 +14985,14 @@ document.addEventListener('click',()=>requestAnimationFrame(kxFitSheets),true);a
    saisie directe dans le contrôle, « Pas d'entité » pour ne plus la demander ;
    fiche CMO complète (e-mail, téléphone et fonction repris de la fiche contact)
    ========================================================= */
-Object.assign(L.fr,{cqNoEnt:'Pas d\'entité',cqNoEntT:'Ce CMO n\'est rattaché à aucune entité : ne plus le demander',cqFiche:'Ouvrir la fiche',cqEntSet:(n,e)=>`${n} rattaché(e) à « ${e} ».`,cqEntNoneDone:n=>`${n} : plus d'entité demandée.`,cqEntEmpty:'Saisissez une entité.',
+Object.assign(L.fr,{regFromRef:'CM Pilot Country du référentiel',cqNoEnt:'Pas d\'entité',cqNoEntT:'Ce CMO n\'est rattaché à aucune entité : ne plus le demander',cqFiche:'Ouvrir la fiche',cqEntSet:(n,e)=>`${n} rattaché(e) à « ${e} ».`,cqEntNoneDone:n=>`${n} : plus d'entité demandée.`,cqEntEmpty:'Saisissez une entité.',
   entSrcFiles:'relevé dans les fichiers',entSrcPerson:'repris de sa fiche contact',entSrcRef:'repris du référentiel',entNoneOk:'Aucune entité (confirmé)',entNoneUndo:'Demander à nouveau',fromContact:'repris de sa fiche contact'});
-Object.assign(L.en,{cqNoEnt:'No entity',cqNoEntT:'This CMO belongs to no entity: stop asking',cqFiche:'Open record',cqEntSet:(n,e)=>`${n} attached to “${e}”.`,cqEntNoneDone:n=>`${n}: entity no longer requested.`,cqEntEmpty:'Enter an entity.',
+Object.assign(L.en,{regFromRef:'CM Pilot Country from the referential',cqNoEnt:'No entity',cqNoEntT:'This CMO belongs to no entity: stop asking',cqFiche:'Open record',cqEntSet:(n,e)=>`${n} attached to “${e}”.`,cqEntNoneDone:n=>`${n}: entity no longer requested.`,cqEntEmpty:'Enter an entity.',
   cqEntHint:'Type the entity (e.g. “CIB Nordics”) and accept, or choose “No entity” to stop asking. When the entity is in the files, the contact record or the referential, it is filled in automatically.',
   entSrcFiles:'found in the files',entSrcPerson:'from their contact record',entSrcRef:'from the referential',entNoneOk:'No entity (confirmed)',entNoneUndo:'Ask again',fromContact:'from their contact record'});
 function cmoEntAuto(c){
   const p=c.person,cnt={},add=(v,w)=>{if(entOk(v)){const x=entCanon(v);cnt[x]=(cnt[x]||0)+w}};
-  if(p){Object.entries(p.ext||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,3)});(p.hist||[]).forEach(h=>Object.entries(h.ext||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,1)}))}
+  if(p){Object.entries(p.ext||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,3)})}
   if(Object.keys(cnt).length)return{v:mode(cnt),src:'person'};
   (c.cos||[]).forEach(co=>{const r=co.ref;if(r)Object.entries(r.extra||{}).forEach(([k,v])=>{if(ENT_RE.test(k))add(v,1)})});
   if(Object.keys(cnt).length)return{v:mode(cnt),src:'ref'};
