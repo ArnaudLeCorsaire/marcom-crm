@@ -264,9 +264,8 @@ Konex interprète classement, pays, entreprise, année et statut de présence, e
 ### Gestion des listes
 L'onglet ouvre la **page des listes** (voir [Gestion des listes](#gestion-des-listes--toutes-les-listes-au-même-endroit)) : les événements en premier, chacun avec **Télécharger** (la liste Excel de tous les invités et de leur statut, en un clic). Le bouton vert **+ Créer une liste** lance le parcours de création d'une liste sur mesure ; **← Toutes les listes** y ramène.
 
-Le parcours de création est guidé, en trois étapes, avec des questions en langage courant, pour que quelqu'un qui n'est pas du métier s'y retrouve :
-1. **Qui voulez-vous contacter ?** — *Des contacts* (clients, prospects, collègues) ou *Des CMO* (avec le nombre de leurs clients concernés).
-2. **Comment les choisir ?** — toutes les questions sont visibles d'emblée ; on coche seulement celles qui comptent, et le nombre de personnes correspondantes s'affiche en direct (« → 9 contacts pour l'instant ») :
+Le parcours de création construit une liste **à partir de critères sur la base existante**, en deux étapes, avec des questions en langage courant, pour que quelqu'un qui n'est pas du métier s'y retrouve. Il n'y a plus de question préalable « Des contacts ou des CMO ? » : une liste est toujours une liste de contacts de la base (pour viser les clients d'un CMO, on coche *Elles sont suivies par certains CMO*).
+1. **Vos critères** — la phrase d'en-tête rappelle la taille de la base (« La liste se construit à partir de la base (974 contacts)… ») ; toutes les questions sont visibles d'emblée ; on coche seulement celles qui comptent, et le nombre de personnes correspondantes s'affiche en direct (« → 9 contacts pour l'instant ») :
    - *Elles sont dans des listes existantes* (mes listes, listes d'événements, listes importées) : **Dans** une ou plusieurs listes (« l'une ou l'autre » ou « toutes »), **Sauf** d'autres listes ;
    - *Elles sont liées à un événement* (puis « Lesquelles ? » : toutes les personnes invitées, celles qui sont venues, celles qui ne sont pas venues, celles qui n'ont pas été invitées ; un statut précis reste disponible) ;
    - *Quel type de personnes ?* (tout le monde, externes, internes, CMO) ;
@@ -276,11 +275,11 @@ Le parcours de création est guidé, en trois étapes, avec des questions en lan
    - *Plus de critères* : donnée du référentiel, information ajoutée aux fiches.
 
    Règle rappelée à l'écran : chaque critère coché réduit la liste ; dans un même critère, plusieurs choix veulent dire « l'un ou l'autre ».
-3. **Votre liste** — le nombre, une phrase récapitulative, puis **Ajouter à un événement**, **Copier les e-mails**, **Préparer un e-mail**, **Télécharger (Excel)** et **Enregistrer cette liste**. Les listes enregistrées se reprennent d'un clic en haut de la page.
+2. **Votre liste** — vide tant qu'aucun critère n'est coché ; ensuite le nombre, une phrase récapitulative, puis **Ajouter à un événement**, **Copier les e-mails**, **Préparer un e-mail**, **Télécharger (Excel)** et **Enregistrer cette liste**. Les listes enregistrées se reprennent d'un clic en haut de la page. Sous la liste, un encadré **Il manque quelqu'un ?** permet d'ajouter des contacts à la main ou de glisser un fichier Excel (ils sont rattachés aux fiches de la base).
 
 La barre de recherche en haut cherche une personne dans la liste obtenue.
 
-En mode clients, avec 12 événements ou moins sélectionnés, une **colonne par événement** affiche le statut de chaque personne (également dans l'export).
+Avec 12 événements ou moins sélectionnés, une **colonne par événement** affiche le statut de chaque personne (également dans l'export).
 
 ### Statistiques
 - Tableau de bord des événements, entreprises, participants et CMO.
@@ -370,14 +369,29 @@ Tous les exports de contacts (« Créer une liste », participants d'un événem
 - Les en-têtes suivent la langue de Konex (Prénom / First name…).
 - **Où arrivent les fichiers ?** Tous les exports utilisent le téléchargement normal du navigateur : le fichier arrive dans le dossier **Téléchargements** (Ctrl + J pour l'ouvrir), et un message en bas de l'écran donne son nom. Konex n'ouvre plus sa propre fenêtre « Enregistrer sous », qui échouait sur certains postes (dossiers réseau, OneDrive, sécurité) en envoyant le fichier ailleurs. Pour choisir le dossier à chaque fois, activez dans Edge ou Chrome « Toujours demander où enregistrer les fichiers ». Sur Domino, une copie est aussi rangée dans `<données>/exports/`.
 - **Télécharger** sur la ligne d'un événement (Gestion des listes) : téléchargement direct, sans fenêtre, avec les neuf colonnes plus *Événement* et *Statut à l'événement*, trié par nom.
-- Le bouton **Exporter** ouvre d'abord la fenêtre **Colonnes de l'export** : elle rappelle les neuf colonnes toujours exportées et propose d'en **ajouter** (téléphone, LinkedIn, VIP, interne, Presse / Partenaire, secteur, pays, classements, région du CMO, entité, invitations, présences, statut de la fiche, informations ajoutées, et pour un événement : événement, date et statut). Le choix est mémorisé pour les exports suivants.
+- Le bouton **Exporter** ouvre d'abord la fenêtre **Colonnes de l'export** : elle rappelle les neuf colonnes toujours exportées et propose d'en **ajouter** (téléphone, LinkedIn, VIP, interne, Presse / Partenaire, secteur, Coverage Pilot Country, classements, région du CMO, entité, invitations, présences, statut de la fiche, informations ajoutées, et pour un événement : événement, date et statut). Le choix est mémorisé pour les exports suivants.
 
-## « Créer une liste » : commencer par ses contacts
+### Colonnes des exports : contrôlées automatiquement
 
-- **En haut de page**, avant les trois étapes : le bouton **+ Ajouter des contacts**, la phrase « Ajoutez vos premiers contacts pour commencer la création d'une liste, ou commencez par glisser un Excel : je m'occupe du reste. », et le rappel du nombre de **contacts dans la base**. On peut **déposer un fichier Excel n'importe où sur la page** : Konex l'analyse, rapproche les contacts et annonce ce qu'il a trouvé.
-- **L'étape 3 part d'une liste vide.** Tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché, la base entière ne s'y déverse plus : on voit « Votre liste est vide » et ce qu'il faut faire. Dès qu'un critère est coché, la liste se remplit comme avant.
+Le test `tests/export-columns-test.js` génère **tous** les fichiers que l'on peut télécharger (17 fichiers, environ 9 000 lignes, sur le jeu de données fictif) : listes par critères, liste d'un événement, fiches entreprise et événement, Presse & partenaires, My Konex, invités d'un événement à venir, statistiques (Excel et CSV), et dans « Importer et contrôler » la master file (Excel et CSV), les participations, la liste des CMO et les clients par CMO. Il vérifie :
+- des en-têtes présents et uniques, aucune valeur hors des colonnes, aucune valeur parasite (`undefined`, `null`, `NaN`, `[object …]`, `__none`…), aucune formule, des dates bien formées ;
+- dans les CSV, aucune cellule qu'Excel prendrait pour une formule (une valeur qui commence par `=`, `+`, `-` ou `@` est précédée d'une apostrophe) ;
+- pour chaque contact exporté, chaque colonne identique à sa fiche : nom, fonction, entreprise, e-mail, téléphone, **Pilot CMO** (nom de la fiche CMO, même renommée), Regional Cash Mgt Sales, code RMPM, Coverage Pilot Country, région du CMO, VIP, interne, statut à l'événement ; et le bon nombre de lignes ;
+- les entreprises pilotées et la région de chaque CMO identiques entre Konex et « Importer et contrôler ».
 
-Le reste de la page est inchangé : les trois étapes numérotées, les critères et les actions.
+Corrections apportées par ce contrôle :
+- **Entreprises pilotées** (statistiques) : comptées par **groupe RMPM du référentiel** ; deux fiches Konex du même groupe (« Sirius 83 » et « Sirius 83 Group ») ne comptent plus deux fois (25 → 13 pour un CMO du jeu fictif). Même règle pour la **couverture des entreprises clés** (Top 500, Top 1000…).
+- **Région du CMO** : vide (N/A) quand le référentiel ne donne aucun pays au CMO, au lieu de la valeur technique « __none ».
+- **Pilot CMO** : le nom de la fiche CMO (renommage, fusion), comme sur la fiche du contact.
+- **My Konex** : après le renommage de « son » CMO, la liste « Mes clients » (et son export) n'est plus vide.
+- Libellés : la colonne « Pays (référentiel) » s'appelle **Coverage Pilot Country**, comme dans le référentiel ; dans la liste des CMO de « Importer et contrôler », « Équipe » devient **Entité** et « Écritures du nom dans les fichiers » devient **Écritures du nom dans le référentiel**.
+- Noms d'onglets sans espaces multiples ; aucune cellule numérique non valide n'est écrite.
+
+## « Créer une liste » : des critères sur la base existante
+
+- **Plus de question « Des contacts ou des CMO ? »** : la page s'ouvre directement sur **1. Vos critères**, puis **2. Votre liste**. Les anciennes listes enregistrées en mode « CMO » se rouvrent comme des listes de contacts.
+- **La liste part vide.** Tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché, la base entière ne s'y déverse pas : on voit « Votre liste est vide » et ce qu'il faut faire. Dès qu'un critère est coché, la liste se remplit.
+- **Il manque quelqu'un ?** Sous la liste : **+ Ajouter des contacts** (recherche, copier-coller) ou **un fichier Excel déposé** sur la page ; Konex rapproche les contacts des fiches de la base et annonce ce qu'il a trouvé.
 
 ## Gestion des listes : toutes les listes au même endroit
 
@@ -805,7 +819,7 @@ Konex est prêt à être branché un jour à d'autres outils :
 
 ## Tests
 
-Le dossier `tests/` contient le test d'Arno : `node tests/arno-test.js` pose les questions de `tests/arno-corpus.js` (84 questions) et affiche le taux de bonnes réponses ; `C=./arno-corpus-2.js node tests/arno-test.js` pose 30 formulations différentes. Il faut Playwright et Chromium. À enrichir avec les questions réelles des utilisateurs (voir « Questions sans réponse » dans le profil d'Arno).
+`node tests/export-columns-test.js` contrôle les colonnes de tous les exports (voir [Colonnes des exports](#colonnes-des-exports--contrôlées-automatiquement)). Le dossier `tests/` contient aussi le test d'Arno : `node tests/arno-test.js` pose les questions de `tests/arno-corpus.js` (84 questions) et affiche le taux de bonnes réponses ; `C=./arno-corpus-2.js node tests/arno-test.js` pose 30 formulations différentes. Il faut Playwright et Chromium. À enrichir avec les questions réelles des utilisateurs (voir « Questions sans réponse » dans le profil d'Arno).
 
 ## Architecture technique
 
@@ -853,7 +867,7 @@ Limite connue : tout est enregistré et chiffré dans le navigateur, et la base 
 
 | Version | Fichiers | Statut / nouveautés |
 |---|---|---|
-| **Konex 3** | `Konex.html` | ✅ Version actuelle — préparation des événements à venir (création, page événement, invités, invitations `.oft`/`.msg`/`.eml`/`.ics`, suivi des envois), onglet Événements en premier, filtre Internes / Externes ; un seul fichier, deux espaces de connexion (utilisateur / administrateur) avec un mot de passe par espace, changement de mot de passe, traductions anglaises complétées ; filtres à choix multiples, création de liste simplifiée, Konex et « Importer et contrôler » en miroir, side events corrigés, VIP / interne rétablis ; comptes personnels `konex-utilisateurs.json` prêts mais désactivés jusqu'à la mise en ligne ; onglet « Gestion des listes » (téléchargement de la liste d'un événement en un clic, listes importées Top Corporate / coder avec mise à jour par comparaison) ; exports par le téléchargement du navigateur ; CMO tirés du seul référentiel RMPM |
+| **Konex 3** | `Konex.html` | ✅ Version actuelle — préparation des événements à venir (création, page événement, invités, invitations `.oft`/`.msg`/`.eml`/`.ics`, suivi des envois), onglet Événements en premier, filtre Internes / Externes ; un seul fichier, deux espaces de connexion (utilisateur / administrateur) avec un mot de passe par espace, changement de mot de passe, traductions anglaises complétées ; filtres à choix multiples, création de liste simplifiée, Konex et « Importer et contrôler » en miroir, side events corrigés, VIP / interne rétablis ; comptes personnels `konex-utilisateurs.json` prêts mais désactivés jusqu'à la mise en ligne ; onglet « Gestion des listes » (téléchargement de la liste d'un événement en un clic, listes importées Top Corporate / coder avec mise à jour par comparaison) ; exports par le téléchargement du navigateur ; CMO tirés du seul référentiel RMPM ; « Créer une liste » sans question préalable, à partir de critères sur la base ; colonnes de tous les exports contrôlées |
 | Konex 2 | `old/Konex-2.html`, `old/Konex_admin-2.html` | Archivée — onglet RMPM, champ VIP, statuts détaillés et taux de présence sur les fiches, copie de l'historique, filtres de listes par statut et présences minimum |
 | Konex 1 | `old/Konex.html`, `old/Konex_admin.html` | Archivée |
 | MarCom CRM admin v5 | `old/MarCom_CRM_admin-5.html` | Archivée |

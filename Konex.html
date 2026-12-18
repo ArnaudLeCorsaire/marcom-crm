@@ -712,12 +712,6 @@ body.v-lists #stats{display:none!important}
 .lg-c{min-width:0}.lg-c h3{margin:4px 0 12px;font-size:18px}
 .lg-h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lg-h2 h3{margin-bottom:4px}.lg-count{color:var(--green-dark);font-weight:700;font-size:14px}
 .lg-hint{margin:0 0 12px;color:var(--muted);font-size:14px}.lg-rule{margin:12px 0 0;color:var(--muted);font-size:12.5px}
-.lg-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.lg-wc{display:grid;grid-template-columns:22px 1fr;gap:2px 10px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink)}
-.lg-wc b{font-size:15.5px}.lg-wc small{grid-column:2;color:var(--muted);font-size:13px;line-height:1.4}
-.lg-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--bd3);margin-top:2px}
-.lg-wc.on{border-color:var(--green);background:var(--green-light)}.lg-wc.on .lg-dot{border:6px solid var(--green)}
-.lg-wc:hover{border-color:var(--green)}
 .lg-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;align-items:start}
 .lg-q{border:1.5px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s}
 .lg-q.on{border-color:var(--green);box-shadow:0 0 0 3px var(--green-light);grid-column:1/-1}
@@ -4769,7 +4763,7 @@ async function doExport(fmt){
   finally{ unbusy(); }
 }
 async function moveCmoMeta(from,to){ S.cmoMeta=S.cmoMeta||{}; const t=S.cmoMeta[to]=Object.assign({},...from.filter(k=>k!==to).map(k=>S.cmoMeta[k]||{}),S.cmoMeta[to]||{}); if(!Object.keys(t).length) delete S.cmoMeta[to]; }
-function cmoListRows(){ return [['CMO','E-mail','Téléphone','Région','Équipe','Pays (CM Pilot Country)','Pôle(s) en charge','Entreprises pilotées (référentiel)','Clients des entreprises pilotées','Clients suivis aux événements','Événements','Participations','Présences','Taux de présence','Écritures du nom dans les fichiers','Statut fiche'],
+function cmoListRows(){ return [['CMO','E-mail','Téléphone','Région','Entité','Pays (CM Pilot Country)','Pôle(s) en charge','Entreprises pilotées (référentiel)','Clients des entreprises pilotées','Clients suivis aux événements','Événements','Participations','Présences','Taux de présence','Écritures du nom dans le référentiel','Statut fiche'],
   ...C.cmos.map(c=>[c.label,c.meta.email||'',c.meta.phone||'',c.region||'',entB(c.meta.team||''),topCount(c.countries).map(x=>x[0]).join(', '),topCount(c.poles).map(x=>x[0]).join(', '),(c.refCos||[]).length,c.refClients?c.refClients.size:0,c.clients.size,c.evs.size,c.links.length,c.nPres,c.nReg?Math.round(c.nPres/c.nReg*100)+' %':'',Object.keys(c.variants).join(' ; '),c.meta.archived||''])]; }
 function cmoClientRows(){ const out=[['CMO','Région CMO','Prénom','Nom','E-mail','Société','Fonction','Nb d\'événements','Événements suivis ensemble','Présences','Dernier événement','Dernier statut']];
   C.cmos.forEach(c=>{ const byP=new Map(); c.links.forEach(l=>{ (byP.get(l.p)||byP.set(l.p,[]).get(l.p)).push(l); });
@@ -5035,7 +5029,7 @@ const L={
     confirmCoMerge:(a,b)=>`Fusionner « ${a} » dans « ${b} » ? Ses contacts et ses notes seront regroupés sous « ${b} ». Vous pourrez annuler depuis l'onglet Doublons d'entreprises.`,
     coIgnoredDone:'Marquées comme deux entreprises différentes.', moreN:n=>`+ ${n} autre${n>1?'s':''}`,
     sortL:'Trier', sAZ:'A → Z', sZA:'Z → A', sFirst:'Prénom A → Z', sMostPres:'Plus de présences', sMostContacts:'Plus de contacts', sRecent:'Plus récents', sOld:'Plus anciens', sCo:'Entreprise A → Z', coFilter:'Entreprises', coAll:'toutes', coSel:n=>`${n} sélectionnées`, coSearch:'Rechercher une entreprise…', selAll:'Tout cocher', selNone:'Tout décocher', only:'Uniquement',
-    lists:{title:'Gestion des listes',sub:"Répondez à quelques questions simples : Konex trouve les bonnes personnes, puis vous copiez les e-mails, téléchargez la liste ou l’ajoutez à un événement.",ph:'Chercher une personne dans la liste (nom, société, e-mail…)',all:''},
+    lists:{title:'Gestion des listes',sub:"Construisez une liste à partir de critères sur la base existante (événement, entreprise, CMO, classement…), puis copiez les e-mails, téléchargez la liste ou ajoutez-la à un événement.",ph:'Chercher une personne dans la liste (nom, société, e-mail…)',all:''},
     lbEvents:'Événements', lbEvAll:'aucun filtre', lbEvSel:n=>`${n} événements`, lbEvSearch:'Rechercher un événement…', byYear:'Par année :',
     lbStatus:'Statut à ces événements', stAny:'Inscrits', stPresent:'Présents', stAbsent:'Absents (inscrits non venus)',
     lbCos:'Entreprises', lbCoAll:'toutes', lbKind:'Type de contact', kAll:'Tous', kExt:'Externes uniquement', kInt:'Internes uniquement',
@@ -5161,7 +5155,7 @@ const L={
     confirmCoMerge:(a,b)=>`Merge "${a}" into "${b}"? Its contacts and notes will be grouped under "${b}". You can undo this from Duplicate companies.`,
     coIgnoredDone:'Marked as two different companies.', moreN:n=>`+ ${n} more`,
     sortL:'Sort', sAZ:'A → Z', sZA:'Z → A', sFirst:'First name A → Z', sMostPres:'Most attendances', sMostContacts:'Most contacts', sRecent:'Most recent', sOld:'Oldest', sCo:'Company A → Z', coFilter:'Companies', coAll:'all', coSel:n=>`${n} selected`, coSearch:'Search for a company…', selAll:'Select all', selNone:'Clear all', only:'Only',
-    lists:{title:'List management',sub:'Answer a few simple questions: Konex finds the right people, then copy the emails, download the list or add it to an event.',ph:'Filter the result by name, company, job title, email…',all:''},
+    lists:{title:'List management',sub:'Build a list from criteria on the existing database (event, company, CMO, ranking…), then copy the emails, download the list or add it to an event.',ph:'Filter the result by name, company, job title, email…',all:''},
     lbEvents:'Events', lbEvAll:'no filter', lbEvSel:n=>`${n} events`, lbEvSearch:'Search for an event…', byYear:'By year:',
     lbStatus:'Status at these events', stAny:'Registered', stPresent:'Attended', stAbsent:'Absent (registered, did not come)',
     lbCos:'Companies', lbCoAll:'all', lbKind:'Contact type', kAll:'All', kExt:'External only', kInt:'Internal only',
@@ -8577,7 +8571,7 @@ function listResults(tk){
 }
 /* Lignes selon le type de liste : clients, CMO, ou clients par CMO */
 function lbRows(tk){
-  if(LQ.mode==='pairs')LQ.mode='clients';
+  LQ.mode='clients'; /* plus de listes de CMO : une liste se construit sur les contacts de la base */
   const res=listResults(tk); if(LQ.mode==='clients')return res;
   const cmoSel=LQ.cmo?new Set(LQ.cmo):null, agg={}, pairs={};
   res.forEach(r=>r.regs.forEach(h=>(h.cmoKeys||[]).forEach(k=>{const id='cmo:'+k,c=CMOMAP[id];if(!c||(cmoSel&&!cmoSel.has(id)))return;
@@ -8693,7 +8687,7 @@ function listMailHTML(){
   const intro=LQ.mode==='cmos'?t('mListCmo')(res.length):LQ.mode==='pairs'?t('mListPairs')(res.length):t('mList')(res.length);
   return `<p>${t('hello')}</p><p>${intro}${sum?` (${sum})`:''} :</p>${table}<p>${t('regards')}</p><p><br></p>`;
 }
-const csvCell=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvCell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+([.,]\d+)?( ?%)?$/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function lbExport(){
   if(TUTO){tutoFlag('list');toast(t('tutoNoSave'));return}
   const res=sortRes(lbRows(curTokens())),C=lcols().filter(c=>c[0]!=='ins'&&c[0]!=='pres'),cl=LQ.mode==='clients'; /* pas de totaux tous événements confondus dans l'export */
@@ -8742,7 +8736,7 @@ const LB_ACTIONS=[
   ['lbp-toggle',el=>{const k=el.dataset.lbpToggle;LUI.open=LUI.open===k?null:k;render();if(LUI.open){const q=grid.querySelector(`[data-lbp-q="${k}"]`);if(q)q.focus()}}],
   ['lbp-all',el=>{const k=el.dataset.lbpAll;lbSetSel(k,k!=='co'?lbItems(k).map(i=>i.id):null)}],
   ['lbp-none',el=>{const k=el.dataset.lbpNone;lbSetSel(k,k!=='co'?null:[])}],
-  ['lb-mode',el=>{LQ.mode=el.dataset.lbMode;LSORT={k:LQ.mode==='clients'?'nom':'cmo',d:1};render()}],
+  ['lb-mode',el=>{LQ.mode='clients';render()}],
   ['lbp-only',el=>lbSetSel(el.dataset.lbpOnly,[el.value])],
   ['lbp-year',el=>{const ids=lbItems('ev').filter(i=>i.year===el.dataset.lbpYear).map(i=>i.id),sel=(LQ.ev||[]).slice(),on=ids.every(id=>sel.includes(id));
     lbSetSel('ev',on?sel.filter(id=>!ids.includes(id)):[...new Set([...sel,...ids])])}],
@@ -9762,9 +9756,9 @@ function zipStore(entries,mime){
 function xlsxBook(sheets){
   const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
   const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
-  const used=new Set(),nm=n=>{let b=String(n).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31).trim()||'Feuille',x=b,i=2;while(used.has(x.toLowerCase()))x=b.slice(0,28)+' '+i++;used.add(x.toLowerCase());return x};
+  const used=new Set(),nm=n=>{let b=String(n).replace(/[\\\/\?\*\[\]:]/g,' ').replace(/\s+/g,' ').trim().slice(0,31).trim()||'Feuille',x=b,i=2;while(used.has(x.toLowerCase()))x=b.slice(0,28)+' '+i++;used.add(x.toLowerCase());return x};
   sheets.forEach(s=>s.name=nm(s.name));
-  const cell=(v,r,c,st)=>{const ref=col(c)+(r+1);if(v==null||v==='')return'';if(typeof v==='number')return`<c r="${ref}"${st?` s="${st}"`:''}><v>${v}</v></c>`;
+  const cell=(v,r,c,st)=>{const ref=col(c)+(r+1);if(v==null||v===''||(typeof v==='number'&&!isFinite(v)))return'';if(typeof v==='number')return`<c r="${ref}"${st?` s="${st}"`:''}><v>${v}</v></c>`;
     const m=/^(-?\d+) %$/.exec(v);if(m)return`<c r="${ref}" s="3"><v>${+m[1]/100}</v></c>`;return`<c r="${ref}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${X(v)}</t></is></c>`};
   const E=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
     {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
@@ -10165,9 +10159,9 @@ statsData=function(F){
   add({id:'sector',title:t('vxSectT'),head:[t('cSector'),t('cContacts'),t('cCos')],num:[1,2],rows:(()=>{const g={};P.forEach(p=>{const c=coOf(p),v=(c&&(c.sector||(c.ref&&c.ref.sector)))||t('noSector');const o=g[v]=g[v]||{n:0,c:new Set()};o.n++;if(p.coId)o.c.add(p.coId)});return Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([v,o])=>({cells:[v,o.n,o.c.size]}))})()});
   add({id:'co',title:t('vxCoT'),head:[t('cCo'),t('cContacts'),t('cRank')],num:[1],rows:(()=>{const g={};P.forEach(p=>{const c=coOf(p);if(!c||c.internal)return;(g[c.id]=g[c.id]||{c,n:0}).n++});return Object.values(g).sort((a,b)=>b.n-a.n||cmp(a.c.name,b.c.name)).slice(0,25).map(o=>({open:['company',o.c.id],cells:[o.c.name,o.n,o.c.ref?[refTop(o.c.ref),refStrat(o.c.ref),o.c.ref.core75].filter(Boolean).join(' · '):'']}))})()});
   if(REFDATA)add({id:'cover',title:t('vxCoverT'),sub:t('vxCoverSub'),head:[t('cRank'),t('cCos'),t('cWithC'),t('cCover')],num:[1,2,3],
-    rows:RK.map(x=>{const cs=COMPANIES.filter(c=>c.ref&&x[2](c.ref)&&(!F.ctry||c.ref.covCountry===F.ctry||c.ref.cmCountry===F.ctry));const w=cs.filter(c=>K.coSet.has(c.id)).length;return{seg:x[0],cells:[rkLabel(x),cs.length,w,pctS(w,cs.length)]}}).filter(r=>r.cells[1])});
+    rows:RK.map(x=>{const cs=COMPANIES.filter(c=>c.ref&&x[2](c.ref)&&(!F.ctry||c.ref.covCountry===F.ctry||c.ref.cmCountry===F.ctry));const n=new Set(cs.map(c=>c.rmpm)).size,w=new Set(cs.filter(c=>K.coSet.has(c.id)).map(c=>c.rmpm)).size;return{seg:x[0],cells:[rkLabel(x),n,w,pctS(w,n)]}}).filter(r=>r.cells[1])});
   if(K.cmos.length)add({id:'cmo',title:t('vxCmoT'),head:[t('cCmo'),t('cEntity'),t('cClients'),t('cPilot')],num:[2,3],
-    rows:K.cmos.map(c=>({open:['cmo',c.id],cells:[c.name,[c.team||t('entNone'),c.region].filter(Boolean).join(' · '),c.people.length,(c.cos||[]).length]})).sort((a,b)=>b.cells[2]-a.cells[2]||b.cells[3]-a.cells[3]||cmp(a.cells[0],b.cells[0]))});
+    rows:K.cmos.map(c=>({open:['cmo',c.id],cells:[c.name,[c.team||t('entNone'),c.region].filter(Boolean).join(' · '),c.people.length,cmoCosN(c)]})).sort((a,b)=>b.cells[2]-a.cells[2]||b.cells[3]-a.cells[3]||cmp(a.cells[0],b.cells[0]))});
   if(ENTS.length)add({id:'ent',title:t('vxEntT'),head:[t('entL'),t('vxCmos').replace(/^./,x=>x.toUpperCase()),t('cClients')],num:[1,2],rows:(()=>{const g={};K.cmos.forEach(c=>{const v=c.team||t('entNone');const o=g[v]=g[v]||{n:0,p:new Set()};o.n++;c.people.forEach(p=>o.p.add(p.id))});return Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([v,o])=>({cells:[v,o.n,o.p.size]}))})()});
   const cliKeys=[...new Set(P.flatMap(p=>Object.keys(p.ext||{})))].filter(x=>extShow(x)&&!/^fichiers? sources?$|^source files?$/i.test(x));
   cliKeys.forEach(key=>{const r=cnt(P,p=>(p.ext||{})[key]||'—');if(r.length>60)return;add({id:'f:'+key,title:t('vxFieldT')(key),head:[t('cValue'),t('cContacts')],num:[1],rows:r.map(([v,n])=>({cells:[v,n]}))})});
@@ -10544,7 +10538,8 @@ $('pfBar').addEventListener('click',e=>{
 
 /* ---------- construire une liste : critères à valeurs multiples ---------- */
 const lqRks=()=>LQ.rks||(LQ.rk?[LQ.rk]:[]), lqRvs=()=>LQ.rvs||(LQ.rv?[LQ.rv]:[]);
-function lqNorm(){ /* anciennes listes enregistrées : une seule valeur → liste de valeurs */
+function lqNorm(){ /* anciennes listes enregistrées : une seule valeur → liste de valeurs ; une liste = toujours des contacts */
+  LQ.mode='clients';
   if(!LQ.rks&&LQ.rk)LQ.rks=[LQ.rk];if(!LQ.rvs&&LQ.rv)LQ.rvs=[LQ.rv];
   if(LQ.cfk==='__cmoreg'){const v=strip((LQ.cfv||'').trim());LQ.regs=v?[...new Set(CMOS.filter(c=>strip(c.region||'').includes(v)).map(cmoReg))]:[];LQ.cfk='';LQ.cfv=''}
   LQ.rk='';LQ.rv='';LQ.regs=LQ.regs||[];LQ.cfvs=LQ.cfvs||[];
@@ -12464,15 +12459,14 @@ Object.assign(L.en,{kxStoreT:'Domino storage',kxStoreOn:'All data is saved in fi
   kxLockLine:(d,p)=>`Data: ${d}${p?'':' (not persistent)'}`});
 /* =========================================================
    CRÉER UNE LISTE — parcours guidé, pensé pour quelqu'un qui n'est pas du métier
-   1. Qui voulez-vous contacter ?   2. Comment les choisir ? (questions simples, cochées au besoin)   3. Votre liste
+   1. Vos critères (sur la base existante, cochés au besoin)   2. Votre liste
+   Plus de question « contacts ou CMO » : une liste se construit toujours sur les contacts de la base.
    Le moteur ne change pas (mêmes critères, mêmes listes enregistrées, mêmes exports).
    ========================================================= */
 Object.assign(L.fr,{
-  lgSub:'Répondez à quelques questions simples : Konex trouve les bonnes personnes.',
-  lgS1:'Qui voulez-vous contacter ?',lgS2:'Comment les choisir ?',lgS3:'Votre liste',
-  lgWhoC:'Des contacts',lgWhoCS:'Clients, prospects ou collègues de la base. Par exemple pour inviter à un événement.',
-  lgWhoM:'Des CMO',lgWhoMS:'Les chargés de relation, avec le nombre de leurs clients concernés. Par exemple pour les prévenir d’un événement.',
-  lgS2H:n=>`Cochez seulement ce qui compte pour vous : dès qu’un critère est coché, votre liste se remplit avec les personnes concernées (sur ${n}).`,
+  lgSub:'Cochez des critères sur la base existante : Konex trouve les bonnes personnes.',
+  lgS1:'',lgS2:'Vos critères',lgS3:'Votre liste',
+  lgS2H:n=>`La liste se construit à partir de la base (${n} contacts). Cochez les critères utiles : dès qu’un critère est coché, la liste se remplit avec les personnes concernées.`,
   lgRule:'Chaque critère coché réduit la liste. Dans un même critère, plusieurs choix veulent dire « l’un ou l’autre ».',
   lgMatch:x=>`${x} pour l’instant`,lgMore:'Plus de critères',lgRm:'Retirer',lgAdd:'Ajouter',
   lgSaved:'Ou reprenez une liste enregistrée :',lgEvDet:'Ce que l’on sait de ces événements',lgExact:'Un statut précis…',
@@ -12494,11 +12488,9 @@ Object.assign(L.fr,{
   lgMin:'Venues au moins',lgCoPick:'Choisir des entreprises…',lgTimes:n=>`fois`,lgEmailOn:'Seules les personnes avec une adresse e-mail sont gardées.',
   lbMail:'Préparer un e-mail',lbExport:'Télécharger (Excel)'});
 Object.assign(L.en,{
-  lgSub:'Answer a few simple questions: Konex finds the right people.',
-  lgS1:'Who do you want to reach?',lgS2:'How should they be chosen?',lgS3:'Your list',
-  lgWhoC:'Contacts',lgWhoCS:'Clients, prospects or colleagues in the base. For example to invite them to an event.',
-  lgWhoM:'CMOs',lgWhoMS:'Relationship managers, with the number of their clients concerned. For example to let them know about an event.',
-  lgS2H:n=>`Tick only what matters to you: as soon as a criterion is ticked, your list fills with the people concerned (out of ${n}).`,
+  lgSub:'Tick criteria on the existing database: Konex finds the right people.',
+  lgS1:'',lgS2:'Your criteria',lgS3:'Your list',
+  lgS2H:n=>`The list is built from the database (${n} contacts). Tick the useful criteria: as soon as one is ticked, the list fills with the people concerned.`,
   lgRule:'Each ticked criterion narrows the list. Within one criterion, several choices mean “one or the other”.',
   lgMatch:x=>`${x} so far`,lgMore:'More criteria',lgRm:'Remove',lgAdd:'Add',
   lgSaved:'Or reuse a saved list:',lgEvDet:'What we know about these events',lgExact:'An exact status…',
@@ -12542,24 +12534,22 @@ lbCritHTML=function(){
   const moreOn=more.some(c=>lbxActive().includes(c));
   const total=PEOPLE.filter(p=>!p.archived).length;
   const saved=LISTS.length?`<div class="lg-saved"><span>${esc(t('lgSaved'))}</span>${LISTS.map(l=>`<span class="lchip"><button type="button" data-lb-load="${esc(l.id)}">${esc(l.name)}</button><button type="button" data-lb-del="${esc(l.id)}" title="${t('del')}">×</button></span>`).join('')}</div>`:'';
-  return `<div class="lg" id="lgPage">
-    <div class="lg-start" id="lgStart">
+  const start=`<div class="lg-start" id="lgStart">
       <div class="lg-si">${LG_PLUS}</div>
       <div class="lg-st"><p>${esc(t('lgStart'))}</p>
-        <button type="button" class="btn" data-x="lb-addc">${esc(t('lgAddC'))}</button></div>
-      <span class="lg-base">${esc(t('lgBase')(total))}</span>
-    </div>
+        <button type="button" class="btn-o" data-x="lb-addc">${esc(t('lgAddC'))}</button></div>
+    </div>`;
+  return `<div class="lg" id="lgPage">
     ${saved}
-    <section class="lg-s"><div class="lg-n">1</div><div class="lg-c"><h3>${esc(t('lgS1'))}</h3>
-      <div class="lg-who">${[['clients','lgWhoC','lgWhoCS'],['cmos','lgWhoM','lgWhoMS']].filter(([v])=>v==='clients'||CMOS.length).map(([v,l,s])=>`<button type="button" class="lg-wc${LQ.mode===v?' on':''}" data-lb-mode="${v}"><span class="lg-dot"></span><b>${esc(t(l))}</b><small>${esc(t(s))}</small></button>`).join('')}</div></div></section>
-    <section class="lg-s"><div class="lg-n">2</div><div class="lg-c"><div class="lg-h2"><h3>${esc(t('lgS2'))}</h3><span class="lg-count" id="lgCount"></span></div>
+    <section class="lg-s"><div class="lg-n">1</div><div class="lg-c"><div class="lg-h2"><h3>${esc(t('lgS2'))}</h3><span class="lg-count" id="lgCount"></span></div>
       <p class="lg-hint">${esc(t('lgS2H')(total))}</p>
       <div class="lg-qs">${main.map(lgCard).join('')}</div>
       ${more.length?`<details class="lg-more"${moreOn?' open':''}><summary>${esc(t('lgMore'))}</summary><div class="lg-qs">${more.map(lgCard).join('')}</div></details>`:''}
       <p class="lg-rule">${esc(t('lgRule'))}</p></div></section>
-    <section class="lg-s"><div class="lg-n">3</div><div class="lg-c"><h3>${esc(t('lgS3'))}</h3>
+    <section class="lg-s"><div class="lg-n">2</div><div class="lg-c"><h3>${esc(t('lgS3'))}</h3>
       ${LQ.ev?`<details class="lg-det lg-evdet"><summary>${esc(t('lgEvDet'))}</summary>${lbEvInfo()}</details>`:''}
-      <div class="lb-res" id="lbRes"></div></div></section>
+      <div class="lb-res" id="lbRes"></div>
+      ${start}</div></section>
   </div>`;
 };
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);document.body.classList.toggle('v-lists',view==='lists');return r}}
@@ -13781,6 +13771,9 @@ const mkSave=()=>{MYK.v++;saveVault()};
 const mkMe=()=>(MYK.who&&MYK.who.name)||meName()||'';
 /* qui est connecté : CMO(s) de la personne */
 function mkCmoIds(){const w=MYK.who,ids=new Set();if(!w)return ids;if(w.type==='cmo'&&CMOMAP[w.id])ids.add(w.id);
+  /* CMO renommé ou fusionné depuis : la fiche a changé d'identifiant, on la retrouve par son nom ou ses écritures */
+  if(w.type==='cmo'&&!CMOMAP[w.id]){const k=resolveCmo(String(w.id).replace(/^cmo:/,'')),n=normName(w.name);if(CMOMAP['cmo:'+k])ids.add('cmo:'+k);
+    else CMOS.forEach(c=>{if(normName(c.name)===n||Object.keys(c.variants||{}).some(v=>normName(v)===n))ids.add(c.id)})}
   if(w.type==='person'){const p=PMAP[w.id];if(p&&p.cmoId)ids.add(p.cmoId)}
   if(w.type!=='cmo'&&w.name){const n=normName(w.name);CMOS.forEach(c=>{if(normName(c.name)===n)ids.add(c.id)})}return ids}
 /* mes clients et pourquoi */
@@ -14012,6 +14005,8 @@ function kxSettings(){
 var EVMERGES;
 function resolveEv(k){const M=(typeof EVMERGES==='object'&&EVMERGES)||{};let n=0;while(k&&M[k]&&n++<50)k=M[k].to;return k}
 function coCmoNames(co){return co.ref?refCmoNames(co.ref):[]}
+/* nombre d'entreprises pilotées par un CMO : groupes RMPM distincts du référentiel */
+function cmoCosN(c){return c&&c._rm?c._rm.size:((c&&c.cos)||[]).length}
 function ppOf(p){if(!p)return'';const v=(PMETA[p.id]||{}).pp;if(v==='none')return'';if(v==='press'||v==='partner')return v;const r=(p.rows||[]).find(x=>x.pp==='press'||x.pp==='partner');return r?r.pp:''}
 function ppChip(p,sm){const v=ppOf(p);return v?`<span class="pp-chip pp-${v}${sm?' sm':''}">${esc(t('ppL')[v])}</span>`:''}
 EVMERGES={};
@@ -14299,18 +14294,19 @@ function kxHomonym(A,B){const da=(A.emails||[]).map(kxDom).filter(d=>!kxGeneric(
 Object.assign(L.fr,{xcT:'Colonnes de l’export',xcH:'Ces colonnes sont toujours exportées. Cochez celles que vous voulez ajouter.',
   xcBase:'Toujours exportées',xcMore:'À ajouter',xcOk:'Exporter',xcNone:'Rien de plus à ajouter pour cette liste.',xcSheet:'Contacts',
   xcC:{first:'Prénom',last:'Nom',job:'Fonction',company:'Entreprise',email:'E-mail',pcmo:'Pilot CMO',rcms:'Regional Cash Mgt Sales',rmpm:'Code RMPM',notes:'Notes',evsrc:'Événement',evst:'Statut à l’événement',lsrc:'Liste d’origine'},
-  xcX:{phone:'Téléphone',linkedin:'LinkedIn',vip:'VIP',internal:'Interne',pp:'Presse / Partenaire',sector:'Secteur',country:'Pays (référentiel)',rank:'Classements',cmoreg:'Région du CMO',ents:'Entité',ins:'Invitations',pres:'Présences',arch:'Statut fiche',ev:'Événement',evdate:'Date de l’événement',status:'Statut'}});
+  xcX:{phone:'Téléphone',linkedin:'LinkedIn',vip:'VIP',internal:'Interne',pp:'Presse / Partenaire',sector:'Secteur',country:'Coverage Pilot Country',rank:'Classements',cmoreg:'Région du CMO',ents:'Entité',ins:'Invitations',pres:'Présences',arch:'Statut fiche',ev:'Événement',evdate:'Date de l’événement',status:'Statut'}});
 Object.assign(L.en,{xcT:'Export columns',xcH:'These columns are always exported. Tick the ones you want to add.',
   xcBase:'Always exported',xcMore:'To add',xcOk:'Export',xcNone:'Nothing more to add for this list.',xcSheet:'Contacts',
   xcC:{first:'First name',last:'Last name',job:'Job',company:'Company',email:'Email',pcmo:'Pilot CMO',rcms:'Regional Cash Mgt Sales',rmpm:'RMPM code',notes:'Notes',evsrc:'Event',evst:'Event status',lsrc:'Source list'},
-  xcX:{phone:'Phone',linkedin:'LinkedIn',vip:'VIP',internal:'Internal',pp:'Press / Partner',sector:'Sector',country:'Country (reference file)',rank:'Rankings',cmoreg:'CMO region',ents:'Entity',ins:'Invitations',pres:'Attendances',arch:'Record status',ev:'Event',evdate:'Event date',status:'Status'}});
+  xcX:{phone:'Phone',linkedin:'LinkedIn',vip:'VIP',internal:'Internal',pp:'Press / Partner',sector:'Sector',country:'Coverage Pilot Country',rank:'Rankings',cmoreg:'CMO region',ents:'Entity',ins:'Invitations',pres:'Attendances',arch:'Record status',ev:'Event',evdate:'Event date',status:'Status'}});
 let KXCOLS={sel:[]};
 {const _vs=vaultState;vaultState=function(){const s=_vs.apply(this,arguments);s.xcols=KXCOLS;return s}}
 {const _as=applyState;applyState=function(s){const r=_as.apply(this,arguments);const x=(s&&s.xcols)||{};KXCOLS={sel:Array.isArray(x.sel)?x.sel:[]};return r}}
 SH_PERSONAL.push('xcols');
 {const _sp=shPersonal;shPersonal=function(){return{..._sp(),xcols:KXCOLS}}}
 const KX_NA='N/A';
-const kxPilot=p=>{const c=p.coId&&CMAP[p.coId],l=c?coCmoNames(c):[];return l.length?l.join(' / '):refVal(p.cref,'cmo')};
+const kxPilot=p=>{const h=(p._cmoK||[]).map(k=>CMOMAP['cmo:'+k]).filter(Boolean).map(c=>c.name);if(h.length)return[...new Set(h)].join(' / ');
+  const c=p.coId&&CMAP[p.coId],l=c?coCmoNames(c):[];return l.length?l.join(' / '):refVal(p.cref,'cmo')};
 const KXC_BASE=[['first',r=>r.p.prenom],['last',r=>r.p.nom],['job',r=>r.p.poste],['company',r=>r.p.societe],['email',r=>r.p.email],
   ['pcmo',r=>kxPilot(r.p)],['rcms',r=>refVal(r.p.cref,'rcmSales')],['rmpm',r=>pRm24(r.p)],
   ['notes',r=>(NOTES[r.p.id]||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(fmtNote).join(' | ')]];
@@ -14318,7 +14314,7 @@ function kxExtraCols(hasEv){
   const X=[['phone',r=>r.p.phone],['linkedin',r=>r.p.linkedin],['vip',r=>r.p.vip?t('yes'):t('no')],['internal',r=>r.p.internal?t('yes'):t('no')],
     ['pp',r=>{const v=ppOf(r.p);return v?t('ppL')[v]:''}],['sector',r=>{const c=r.p.coId&&CMAP[r.p.coId];return c?c.sector:''}],
     ['country',r=>refVal(r.p.cref,'covCountry')],['rank',r=>r.p.cref?[refTop(r.p.cref),refStrat(r.p.cref),r.p.cref.core75,r.p.cref.gsc?'GSC':'',r.p.cref.gnpc?'GNPC':''].filter(Boolean).join(' · '):''],
-    ['cmoreg',r=>{const c=r.p.pilotCmoId&&CMOMAP[r.p.pilotCmoId];return c?(typeof cmoReg==='function'?cmoReg(c):c.region)||'':''}],
+    ['cmoreg',r=>{const c=r.p.pilotCmoId&&CMOMAP[r.p.pilotCmoId];return c?String(c.region||'').trim():''}],
     ['ents',r=>[...new Set((r.p.hist||[]).flatMap(h=>h.ents||[]))].join(' · ')],
     ['ins',r=>r.p.nReg],['pres',r=>r.p.pres],['arch',r=>r.p.archived?t('archivedChip'):'']];
   if(hasEv)X.push(['ev',r=>r.ev?evName(r.ev):''],['evdate',r=>r.ev&&r.ev.date?numDate(String(r.ev.date).slice(0,10)):''],['status',r=>r.ev?askCatLbl(r):'']);
@@ -14568,17 +14564,17 @@ function kxLiveList(inp,dl,max){
    « CRÉER UNE LISTE » : commencer par ses contacts
    - en haut de page : le bouton « Ajouter des contacts », sa phrase d'accueil et le nombre de contacts de la base ;
      on peut aussi déposer un fichier Excel n'importe où sur la page ;
-   - l'étape 3 part d'une liste vide : tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché,
+   - l'étape 2 (« Votre liste ») part d'une liste vide : tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché,
      la base entière ne s'y déverse plus.
    ========================================================= */
 Object.assign(L.fr,{
-  lgStart:'Ajoutez vos premiers contacts pour commencer la création d’une liste, ou commencez par glisser un Excel : je m’occupe du reste.',
+  lgStart:'Il manque quelqu’un ? Ajoutez des contacts à la main, ou glissez un fichier Excel : ils sont rattachés aux fiches de la base.',
   lgAddC:'+ Ajouter des contacts',lgBase:n=>`${n} contact${n>1?'s':''} dans la base`,
-  lgNone:'Votre liste est vide.',lgNoneH:'Ajoutez des contacts en haut de page, déposez un fichier Excel, ou cochez un critère à l’étape 2.'});
+  lgNone:'Votre liste est vide.',lgNoneH:'Cochez un critère à l’étape 1. Vous pouvez aussi ajouter des contacts à la main ou déposer un fichier Excel (ci-dessous).'});
 Object.assign(L.en,{
-  lgStart:'Add your first contacts to start building a list, or start by dropping an Excel file: I will take care of the rest.',
+  lgStart:'Someone missing? Add contacts by hand, or drop an Excel file: they are matched with the records in the database.',
   lgAddC:'+ Add contacts',lgBase:n=>`${n} contact${n>1?'s':''} in the database`,
-  lgNone:'Your list is empty.',lgNoneH:'Add contacts at the top of the page, drop an Excel file, or tick a criterion in step 2.'});
+  lgNone:'Your list is empty.',lgNoneH:'Tick a criterion in step 1. You can also add contacts by hand or drop an Excel file (below).'});
 const LG_PLUS='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 /* rien de choisi : la liste reste vide (on ne déverse pas toute la base) */
 const lgEmpty=()=>!lbxActive().length&&!lbAddIds().length;
@@ -14591,7 +14587,7 @@ const lgEmpty=()=>!lbxActive().length&&!lbAddIds().length;
 {const _rr=renderLBRes;renderLBRes=function(){
   _rr.apply(this,arguments);
   const el=$('lbRes');if(!el||view!=='lists')return;
-  const add=el.querySelector('.lb-acts [data-x="lb-addc"]');if(add)add.remove(); /* le bouton est en haut de page */
+  const add=el.querySelector('.lb-acts [data-x="lb-addc"]');if(add)add.remove(); /* le bouton est sous la liste */
   if(!lgEmpty())return;
   el.innerHTML=`<div class="lg-none"><b>${esc(t('lgNone'))}</b><span>${esc(t('lgNoneH'))}</span></div>`;
   const c=$('lgCount');if(c)c.textContent='';
