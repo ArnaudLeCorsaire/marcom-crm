@@ -38,9 +38,9 @@ await p.keyboard.press('Escape');await sleep(400);await p.evaluate(()=>{if(typeo
 // sélection + combinaison
 await p.evaluate(()=>{LIB.mode='lib';render()});await sleep(300);
 const keys=await p.evaluate(()=>IMPL.map(x=>'I:'+x.id));
-for(const k of keys)await p.locator(`[data-lib-sel="${k}"]`).check();await sleep(400);await shot(p,'5_sel');
+await shot(p,'5_lib');
 const sets=await p.evaluate(ks=>ks.map(k=>kxLib.members(k)),keys);const or=new Set([...sets[0],...sets[1]]).size,and=sets[0].filter(x=>sets[1].includes(x)).length;
-await p.click('[data-x=lib-fromsel]');await sleep(800);
+await p.evaluate(ks=>libNewList({inc:ks,exc:[],op:'or'}),keys);await sleep(800);
 const n1=await p.evaluate(()=>listResults([]).length);await p.click('[data-x=lib-op][data-v=and]');await sleep(500);const n2=await p.evaluate(()=>listResults([]).length);
 console.log('or',or,n1,'and',and,n2,'summary',await p.evaluate(()=>lbSummary()));await shot(p,'6_build');
 // sauf
@@ -50,12 +50,11 @@ console.log('cf keys',await p.evaluate(()=>cfKeysL()),'Segment=Tier 1',await p.e
 // enregistrer comme liste et retour
 await p.evaluate(()=>{LUI.name='Coder sans Top';lbSave()});await sleep(500);
 await p.click('[data-x=lib-back]');await sleep(500);console.log('mine cards',await p.locator('.lib-card[data-fam=mine] .lib-name').allInnerTexts(),await p.locator('.lib-card[data-fam=mine] .lib-n').allInnerTexts());
-console.log('ev cards',await p.locator('.lib-card[data-fam=ev]').count(),'first',(await p.locator('.lib-card[data-fam=ev]').first().innerText()).replace(/\n/g,' | '));
+console.log('ev rows',await p.locator('.lib-evr').count(),'first',(await p.locator('.lib-evr').first().innerText()).replace(/\n/g,' | '));
 // recherche
 await p.fill('#libQ','top');await sleep(500);console.log('search top',await p.locator('.lib-card .lib-name').allInnerTexts());await p.fill('#libQ','');await sleep(400);
 // export
-await p.evaluate(()=>{try{delete window.showSaveFilePicker}catch(_){}});await p.click(`.lib-card[data-fam=imp] [data-x=lib-exp]`);await sleep(600);console.log('export modal',await p.locator('.xc-base').isVisible());
-{const [d2]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(()=>null),p.click('#kxModal [type=submit]')]);console.log('export',d2&&d2.suggestedFilename());if(d2){await d2.saveAs(path.join(SP,'export.xlsx'))}}
+await p.evaluate(()=>{try{delete window.showSaveFilePicker}catch(_){}});{const [d2]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(()=>null),p.click(`.lib-card[data-fam=imp] [data-x=lib-dl]`)]);console.log('export modal',await p.locator('#kxModal:not([hidden]) .xc-base').count());console.log('export',d2&&d2.suggestedFilename());if(d2){await d2.saveAs(path.join(SP,'export.xlsx'))}}
 // bouton vert
 await p.click('#addBtn');await sleep(500);console.log('green btn → mode',await p.evaluate(()=>LIB.mode),'crit',await p.locator('.lg2-q,.lg-card').count());
 await p.evaluate(()=>saveVault&&saveVault());await sleep(2500);

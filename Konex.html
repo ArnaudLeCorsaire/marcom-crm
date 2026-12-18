@@ -1033,6 +1033,12 @@ html[data-theme="dark"] .pp-press{color:#F7A8C6;background:#3D1828}html[data-the
 .ag-sug-i{text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 .ag-sug-i:hover,.ag-sug-i.hi{border-color:var(--green);background:var(--green-light)}
 .lib{display:flex;flex-direction:column;gap:18px;grid-column:1/-1;padding-bottom:80px}
+.lib-evr{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid var(--bd2);border-left:4px solid #1F7AE0;border-radius:12px;padding:9px 12px;transition:border-color .15s}
+.lib-evr:hover{border-color:var(--green);border-left-color:#1F7AE0}.lib-date{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.lib-nm{border:0;background:none;padding:0;font:inherit;font-weight:700;text-align:left;color:inherit;cursor:pointer;max-width:100%}.lib-nm:hover{color:var(--green);text-decoration:underline}
+.lib-soon{display:inline-block;font-size:11.5px;font-weight:700;color:#1F7AE0;background:#E8F1FD;border-radius:20px;padding:1px 8px;margin-right:4px}
+.lib-dl{display:inline-flex;align-items:center;gap:6px}.lib .lib-q{flex:1;margin-left:0;font-size:15px;padding:11px 14px}
+@media (max-width:760px){.lib-evr{grid-template-columns:1fr}.lib-evr .lib-acts{justify-content:flex-start}}
 .lib-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-tabs{display:flex;gap:4px;background:var(--bg2,#EEF1EF);border-radius:12px;padding:4px;flex-wrap:wrap}
 .lib-tab{border:0;background:none;padding:8px 14px;border-radius:9px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
@@ -3423,7 +3429,7 @@ function refControls(C,K){
   K.refCo.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'fr'));
   Object.keys(C.coVar).forEach(k=>{ if(REF.coRef[k]||REF.cand[k]||D.refLink[k]===''||D.ack.has('rn:'+k)) return; K.refNone.push({key:'rn:'+k,co:k,label:C.coLabel[k]||k,n:nP[k]||0}); });
   K.refNone.sort((a,b)=>b.n-a.n);
-  // CMO des fichiers (« invité par ») et Pilot CMO (référentiel) sont deux informations distinctes : plus d'écart à aligner
+  // CMO : seul le référentiel RMPM fait foi ; les fichiers d'événements ne portent plus de CMO : plus d'écart à aligner
   const byCo={};
   if(false) C.persons.forEach(p=>{ const r=p.ref; if(!r||!p.refCmoKey) return; const k=p.refCoKey; if(D.refAlign.has(k)||D.ack.has('rc:'+k)) return;
     for(const e of Object.values(p.ev)){ const ks=e.cmoKeysRaw||e.cmoKeys||[]; if(!ks.length||ks.includes(p.refCmoKey)) continue;
@@ -5387,7 +5393,7 @@ Object.assign(L.fr,{fNone:'Non convié(e)',notInvited:'Non convié(e)',notInvite
   navSugg:'Suggestions',sugg:{title:'Suggestions',sub:"E-mails probables pour les contacts sans adresse (format et domaine utilisés par leur entreprise), prénoms et noms déduits de l'adresse, société déduite du domaine. Vérifiez, puis appliquez.",ph:'Filtrer par nom, société…',all:'Suggestions à vérifier'},
   noSugg:'Aucune suggestion',noSuggHint:'Les fiches ont toutes les informations que l’outil sait compléter.',toSugg:'suggestions',sgSafe:'fiables',confL:{high:'fiable',med:'probable',low:'à vérifier'},
   patL:{'p.n':'prénom.nom','pn':'prénomnom','p_n':'prénom_nom','p-n':'prénom-nom','n.p':'nom.prénom','np':'nomprénom','n_p':'nom_prénom','i.n':'p.nom','in':'pnom','n.i':'nom.p','ni':'nomp','p.i':'prénom.n','p':'prénom','n':'nom'},
-  hcBtn:"Copier l'historique…",hcTitle:"Copier l'historique",hcEvents:'Événements',hcAllEv:'Tous',hcYears:'Éditions',hcAllY:'Toutes',hcInc:'Inclure',hcDate:'Date',hcPlace:'Lieu',hcCmo:'Invité par',hcSubs:'Détail des sous-événements',hcNone:'Événements non conviés',
+  hcBtn:"Copier l'historique…",hcTitle:"Copier l'historique",hcEvents:'Événements',hcAllEv:'Tous',hcYears:'Éditions',hcAllY:'Toutes',hcInc:'Inclure',hcDate:'Date',hcPlace:'Lieu',hcCmo:'CMO',hcSubs:'Détail des sous-événements',hcNone:'Événements non conviés',
   hcPreview:'Aperçu et copie',hcSaveName:'Nom de ces critères (ex. Rencontres Techs)',hcSave:'Enregistrer les critères',hcSaved:'Critères enregistrés',hcSavedT:n=>`Critères « ${n} » enregistrés.`,hcEdN:n=>`${n} édition${n>1?'s':''}`,hcEmpty:"Aucun événement ne correspond à ces critères.",
   mHist:(n,w,what)=>`Voici l'historique de <b>${n}</b>${w?` (${w})`:''}${what?` pour ${what}`:''} :`,mHistSum:(a,b)=>`${a} présence${a>1?'s':''} sur ${b} invitation${b>1?'s':''}.`,
   mPerson:(n,w,a,b,p,r,x)=>`Voici l'historique de <b>${n}</b>${w?` (${w})`:''} à nos événements : ${a} présence${a>1?'s':''} sur ${b} invitation${b>1?'s':''} (${p} %)${r?`, ${r} inscription${r>1?'s':''} sans présence connue`:''}${x?`, ${x} absence${x>1?'s':''} (refus, sans réponse ou non venu)`:''}.`,
@@ -8959,7 +8965,7 @@ Object.assign(L.fr,{
   tutoS:[['Rechercher un contact','Tapez « Lambert » dans la barre de recherche, puis cliquez sur la carte d\'Éric Lambert pour ouvrir sa fiche.'],
     ['Copier la fiche pour Teams','Sur la fiche ouverte, cliquez sur « Copier la fiche ». Vous pourriez maintenant la coller dans Teams.'],
     ['Filtrer les entreprises Top 500','Fermez la fiche, cliquez sur l\'onglet « Entreprises », puis sur le filtre « Top 500 ».'],
-    ['Créer une liste et l\'exporter','Cliquez sur « Gestion des listes » dans le menu de gauche, puis sur « Exporter ». Vous pouvez d\'abord ajouter un critère, par exemple un événement.'],
+    ['Télécharger la liste d\'un événement','Cliquez sur « Gestion des listes » dans le menu de gauche, cherchez l\'événement, puis « Télécharger » : le fichier Excel de tous les invités et de leur statut arrive dans votre dossier Téléchargements (Ctrl + J). Pour une liste sur mesure, « Créer une liste ».'],
     ['Compléter une information','Ouvrez une fiche de personne, cliquez sur « Compléter », ajoutez un numéro de téléphone puis « Enregistrer ».']]
 });
 Object.assign(L.en,{
@@ -9912,7 +9918,7 @@ Object.assign(L.fr,{
   cmArchReasons:['A quitté l\'entreprise','A changé de fonction','Plus CMO','Autre'],cmArchBanner:(r,d)=>`CMO archivé${r?' · '+r:''}${d?' · '+d:''}. Il reste dans l'historique et la master file, mais n'apparaît plus dans les listes.`,
   cmArchived:'CMO archivé.',cmUnarchived:'CMO désarchivé.',cmDelQ:n=>`Supprimer « ${n} » ?\n\nCe nom sera retiré de toutes les participations (colonne CMO), des fiches, des statistiques et de la master file. Les fichiers d'origine ne changent pas. Vous pourrez le rétablir depuis « CMO et entités ».`,
   cmDeleted:n=>`${n} CMO supprimé${n>1?'s':''}.`,cmRestored:'CMO rétabli.',cmArchChip:'Archivé',cmArchF:'Archivés',
-  cqArtH:n=>`Noms qui ne ressemblent pas à des CMO (${n})`,cqArtHint:'Valeurs mal saisies dans la colonne CMO des fichiers (sigle, société, « n/a », un seul mot…). Cochez celles à supprimer.',
+  cqArtH:n=>`Noms qui ne ressemblent pas à des CMO (${n})`,cqArtHint:'Valeurs mal saisies dans la colonne Pilot CMO du référentiel (sigle, société, « n/a », un seul mot…). Cochez celles à supprimer.',
   cqArtDel:n=>`Supprimer la sélection (${n})`,cqArtKeep:'C\'est un CMO',cqArtKept:'Noté : c\'est bien un CMO.',cqArtAll:'Tout cocher',
   cqArtWhy:{junk:'valeur vide ou illisible',digit:'contient des chiffres',mail:'adresse e-mail',co:'nom d\'une entreprise',one:'un seul mot',long:'trop long pour un nom',kw:'mot-clé suspect',short:'trop court'},
   cqDelH:n=>`CMO supprimés (${n})`,cqRestore:'Rétablir',cqArchH:n=>`CMO archivés (${n})`
@@ -10272,7 +10278,7 @@ Object.assign(L.en,{
   tutoEndD:x=>`In ${x}, you learned to search, copy a record, filter, build a list and complete a piece of information.`,
   tutoIntro:'Welcome! Before you start: 5 essential steps in under 4 minutes, on demo data.',
   tutoS:[['Search for a contact','Type “Lambert” in the search bar, then click Éric Lambert’s card to open his record.'],['Copy the record for Teams','On the open record, click “Copy record”. You could now paste it into Teams.'],
-    ['Filter Top 500 companies','Close the record, click the “Companies” tab, then the “Top 500” filter.'],['Create a list and export it','Click “Lists” in the left menu, then “Export”. You can first add a criterion, for example an event.'],
+    ['Filter Top 500 companies','Close the record, click the “Companies” tab, then the “Top 500” filter.'],['Download an event’s list','Click “Lists” in the left menu, search the event, then “Download”: the Excel file of all guests and their status goes to your Downloads folder (Ctrl + J). For a custom list, “Create a list”.'],
     ['Complete a piece of information','Open a person’s record, click “Complete”, add a phone number then “Save”.']],
   stxVs:y=>`vs ${y}`,stxPts:'pts',stxCsv:'CSV',stxDataCopied:'Data copied: paste it into Excel, PowerPoint or an email.',stxSumCopied:'Summary copied: paste it into your presentation or email.',
   stxMsgSub:'Written automatically from the chosen scope; copy them as they are into a presentation.',
@@ -12601,7 +12607,7 @@ Object.assign(L.fr,{
     guests:['Pour ajouter des invités : ouvrez l’événement, onglet « Invités et suivi », bouton « + Ajouter des invités ». Vous pouvez ajouter une personne, cocher plusieurs listes ou plusieurs événements puis « Appliquer », déposer un fichier Excel, ou coller des e-mails.','La liste d’invités reste modifiable jusqu’au jour J, et chaque ajout est signé et daté.','Voir les événements','go:events'],
     newev:['Pour créer un événement : onglet « Événements », bouton « + Créer un événement ». Partez de zéro, ou d’un événement existant pour préparer l’édition suivante (avec ses invités si vous le souhaitez).','Vous pourrez ajouter une photo d’illustration et la recadrer.','Créer un événement','wizard'],
     track:['Le suivi des invitations se fait sur la page de l’événement, onglet « Invités et suivi ». Déposez l’invitation (.oft, .msg, .eml, .ics), puis « Enregistrer un envoi » : Konex note qui a reçu quoi et quand.','Vous pouvez aussi importer les réponses d’une invitation Outlook (.ics) ou le suivi d’un outil d’emailing (Excel / CSV).','Voir les événements','go:events'],
-    export:['Pour exporter : depuis « Gestion des listes », bouton « Télécharger (Excel) ». Depuis un événement, « Exporter » dans le bloc Invités. Depuis « Statistiques », l’export reprend les tableaux.','Les fichiers se téléchargent sur votre ordinateur.','Ouvrir « Gestion des listes »','go:lists'],
+    export:['Pour la liste d’un événement : « Gestion des listes », puis « Télécharger » sur la ligne de l’événement. Depuis un événement, « Exporter » dans le bloc Invités. Depuis « Statistiques », l’export reprend les tableaux.','Les fichiers arrivent dans votre dossier Téléchargements (Ctrl + J pour l’ouvrir).','Ouvrir « Gestion des listes »','go:lists'],
     search:['Pour retrouver quelqu’un : « Rechercher » dans le menu, puis tapez un nom, une société ou un e-mail. Les onglets Événements, Personnes, CMO, Entreprises et RMPM changent le type de fiche.','Vous pouvez aussi me demander directement, par exemple « historique de Sophie Bernard ».','Rechercher','go:people'],
     stats:['Les graphiques et chiffres clés sont dans « Statistiques » : présences, taux, entreprises, CMO, par année.','Vous pouvez filtrer par année, type d’événement, pays…','Voir les statistiques','go:stats'],
     import:['L’import de la master file se fait dans « Importer et contrôler » (espace administrateur) : déposez le fichier Excel, vérifiez les colonnes, les événements et les contrôles, puis envoyez-la dans Konex.','Les corrections faites dans Konex reviennent automatiquement dans la master file.','Importer et contrôler','go:builder'],
@@ -12642,7 +12648,7 @@ Object.assign(L.en,{
     guests:['To add guests: open the event, “Guests and tracking” tab, “+ Add guests” button. Add one person, tick several lists or events then “Apply”, drop an Excel file, or paste emails.','The guest list stays editable until the big day, and every change is signed and dated.','See events','go:events'],
     newev:['To create an event: “Events” tab, “+ Create an event” button. Start from scratch, or from an existing event to prepare the next edition (with its guests if you like).','You can add an illustration photo and crop it.','Create an event','wizard'],
     track:['Invitation tracking is on the event page, “Guests and tracking” tab. Drop the invitation (.oft, .msg, .eml, .ics), then “Record a send”: Konex records who received what and when.','You can also import replies from an Outlook invitation (.ics) or tracking from an emailing tool (Excel / CSV).','See events','go:events'],
-    export:['To export: from “List management”, “Download (Excel)”. From an event, “Export” in the Guests block. From “Statistics”, the export includes the tables.','Files are downloaded to your computer.','Open “List management”','go:lists'],
+    export:['For an event’s list: “List management”, then “Download” on the event’s row. From an event, “Export” in the Guests block. From “Statistics”, the export includes the tables.','Files go to your Downloads folder (Ctrl + J to open it).','Open “List management”','go:lists'],
     search:['To find someone: “Search” in the menu, then type a name, a company or an email. The Events, People, CMOs, Companies and RMPM tabs change the type of record.','You can also ask me directly, for example “history of Sophie Bernard”.','Search','go:people'],
     stats:['Charts and key figures are in “Statistics”: attendance, rates, companies, CMOs, by year.','You can filter by year, event type, country…','See statistics','go:stats'],
     import:['The master file is imported in “Import and check” (admin area): drop the Excel file, check the columns, events and controls, then send it to Konex.','Corrections made in Konex flow back into the master file automatically.','Import and check','go:builder'],
@@ -14330,15 +14336,17 @@ function kxExport(list,title,opt){
   const B=KXC_BASE.slice();if(opt.cols&&opt.cols.length)B.splice(B.findIndex(c=>c[0]==='email')+1,0,...opt.cols);
   const body=`<div class="xc-g"><b>${esc(t('xcBase'))}</b><div class="xc-base">${B.map(c=>`<span>${esc(kxColLbl(c[0]))}</span>`).join('')}</div></div>
     <div class="xc-g"><b>${esc(t('xcMore'))}</b>${X.length?`<div class="xc-more">${X.map((c,i)=>`<label><input type="checkbox" data-xc id="xc${i}" value="${esc(c[0])}"${sel.has(c[0])?' checked':''}><span>${esc(kxColLbl(c[0]))}</span></label>`).join('')}</div>`:`<p class="muted small">${esc(t('xcNone'))}</p>`}</div>`;
-  const m=kxModal(t('xcT'),t('xcH'),body,t('xcOk'),async()=>{
-    const ks=[...m.querySelectorAll('[data-xc]:checked')].map(c=>c.value);
-    KXCOLS.sel=ks;
+  const run=async ks=>{
     const C=[...B,...X.filter(c=>ks.includes(c[0]))];
     const rows=[C.map(c=>kxColLbl(c[0])),...R.map(r=>C.map(c=>{let v;try{v=c[1](r)}catch(_){v=''}return kxCell(v)}))];
     const sheets=[{name:String(opt.sheet||t('xcSheet')).slice(0,30),freeze:1,rows,styles:{0:1}},...(opt.sheets||[])];
-    const name=`${title||t('xcSheet')} - ${isoDay()}.xlsx`.replace(/[\\/:*?"<>|]/g,'-');
-    const ok=await download(xlsxBook(sheets),name);try{saveVault()}catch(_){}if(ok)toast(t('lbExported')(R.length));
-    return true});
+    const name=(opt.file||`${title||t('xcSheet')} - ${isoDay()}.xlsx`).replace(/[\\/:*?"<>|]/g,'-');
+    const ok=await download(xlsxBook(sheets),name);try{saveVault()}catch(_){}
+    return true};
+  if(opt.now)return run([]);
+  const m=kxModal(t('xcT'),t('xcH'),body,t('xcOk'),async()=>{
+    const ks=[...m.querySelectorAll('[data-xc]:checked')].map(c=>c.value);
+    KXCOLS.sel=ks;return run(ks)});
 }
 
 /* =========================================================
@@ -14636,7 +14644,7 @@ Object.assign(L.fr.xcX,{cid:'Contact ID'});Object.assign(L.en.xcX,{cid:'Contact 
    ===================================================================== */
 var IMPL=[], IMPL_IDS=new Map(), LIB={mode:'lib',fam:'all',q:'',sel:[],op:'or',all:{}};
 Object.assign(L.fr,{
-  libSub:'Toutes vos listes au même endroit : vos listes, celles des événements et les listes importées (Top Corporate, coder…). Cochez-en plusieurs pour en créer une nouvelle.',
+  libSub:'Toutes vos listes au même endroit : les événements, vos listes et les listes importées (Top Corporate, coder…).',
   libNew:'Créer une liste',libBack:'← Toutes les listes',libBase:n=>`${n} contact${n>1?'s':''} dans la base`,libSearch:'Rechercher une liste…',
   libFam:{all:'Toutes',mine:'Mes listes',ev:'Listes des événements',imp:'Listes importées'},
   libFamH:{mine:'Les listes que vous avez créées et enregistrées.',ev:'Les invités et participants de chaque événement.',imp:'Les listes déposées en Excel (Top Corporate, liste du coder…). Elles enrichissent les fiches et se mettent à jour.'},
@@ -14777,34 +14785,59 @@ lgCtl.src=()=>{const s=libSrc(),A=libAll(),opt=w=>`<select class="lib-addsel" da
   const p=(s.inc.length?s.inc.map(libName).join(s.op==='and'?' & ':` ${t('or')} `):'')+(s.exc.length?` ${t('libExc').toLowerCase()} ${s.exc.map(libName).join(', ')}`:'');
   return [p,a].filter(Boolean).join(' · ')}}
 
-/* ---------- page bibliothèque ---------- */
+/* ---------- page « Gestion des listes » : simple ----------
+   En haut : la recherche. Puis les événements (du plus récent au plus ancien), chacun avec « Télécharger » :
+   un fichier Excel de tous les invités et de leur statut, sans fenêtre intermédiaire.
+   Puis vos listes et les listes importées. Les listes sur mesure : bouton « Créer une liste ». */
+const libByName=(a,b)=>cmp(a.nom||'',b.nom||'')||cmp(a.prenom||'',b.prenom||'');
+function libDownload(k){
+  const ids=[...libMembers(k)],ppl=ids.map(id=>PMAP[id]).filter(Boolean).sort(libByName);
+  if(!ppl.length){toast(t('lbEmpty'),true);return}
+  const A=libAll(),x=[...A.ev,...A.mine,...A.imp].find(y=>y.key===k)||{name:libName(k)};
+  const isEv='EP'.includes(k[0]),d=isEv&&x.date?String(x.date).slice(0,10):'';
+  const file=isEv?`${x.name}${d?' - '+d:''} - ${t('libFileEv')}.xlsx`:`${x.name} - ${isoDay()}.xlsx`;
+  return kxExport(ppl,x.name,{sheet:x.name,cols:isEv?kxOrigCols([k],[]):[],now:true,file});
+}
+function libEvRow(x){
+  const up=String(x.date||'').slice(0,10)>=isoDay(),n=libMembers(x.key).size,s=x.s;
+  const cnt=[t('libInv')(n),s&&!up&&s.pres?t('libPres')(s.pres):''].filter(Boolean).join(' · ');
+  return `<div class="lib-evr" data-fam="ev"><span class="lib-date">${x.date?esc(numDate(String(x.date).slice(0,10))):'—'}</span>
+    <div class="lib-main"><button type="button" class="lib-name lib-nm" data-x="lib-ev" data-k="${esc(x.key)}" title="${esc(t('libSeeEv'))}">${esc(x.name)}</button><span class="lib-meta">${up?`<span class="lib-soon">${esc(t('libSoon'))}</span> `:''}${esc(cnt)}</span></div>
+    <div class="lib-acts"><button type="button" class="btn sm lib-dl" data-x="lib-dl" data-k="${esc(x.key)}" title="${esc(t('libDlT'))}">${LIB_DL_ICON}${esc(t('libDl'))}</button><button type="button" class="btn-o sm" data-x="lib-open" data-k="${esc(x.key)}" title="${esc(t('libOpenT'))}">${esc(t('libOpen'))}</button></div></div>`;
+}
+const LIB_DL_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
 function libCard(x){
-  const n=libMembers(x.key).size,sel=LIB.sel.includes(x.key);
+  const n=libMembers(x.key).size;
   let meta=[x.sub,x.date?libD(x.date):''].filter(Boolean).join(' · '),acts='';
-  if(x.fam==='mine')acts=`<button type="button" class="btn-o sm" data-x="lib-del-l" data-k="${esc(x.l.id)}">${esc(t('libDel'))}</button>`;
-  if(x.fam==='ev')acts=`<button type="button" class="btn-o sm" data-x="lib-ev" data-k="${esc(x.key)}">${esc(t('libSeeEv'))}</button>`;
+  if(x.fam==='mine')acts=`<button type="button" class="btn-link sm lib-del" data-x="lib-del-l" data-k="${esc(x.l.id)}">${esc(t('libDel'))}</button>`;
   if(x.fam==='imp'){const L0=x.x,h=(L0.hist||[]).slice(-1)[0];meta=[L0.kind==='co'?`${(L0.rows||[]).length} ${t('libCo')}`:'',L0.upd&&L0.upd!==L0.at?t('libUpd')(libD(L0.upd)):t('libImpAt')(libD(L0.at)),h&&L0.upd!==L0.at?t('libHist')(h.add,h.rm,h.chg):''].filter(Boolean).join(' · ');
-    acts=`<button type="button" class="btn-o sm" data-x="lib-upd" data-k="${esc(L0.id)}">${esc(t('libUpdate'))}</button><button type="button" class="btn-o sm lib-del" data-x="lib-del-i" data-k="${esc(L0.id)}">${esc(t('libDel'))}</button>`}
-  return `<div class="lib-card${sel?' sel':''}" data-fam="${x.fam}"><label class="lib-ck"><input type="checkbox" data-lib-sel="${esc(x.key)}"${sel?' checked':''}></label>
-    <div class="lib-main"><b class="lib-name">${esc(x.name)}</b><span class="lib-meta">${esc(meta)}</span></div>
-    <span class="lib-n">${esc(t('libN')(n))}</span>
-    <div class="lib-acts"><button type="button" class="btn sm" data-x="lib-open" data-k="${esc(x.key)}">${esc(t('libOpen'))}</button><button type="button" class="btn-o sm" data-x="lib-exp" data-k="${esc(x.key)}">${esc(t('libExport'))}</button>${acts}</div></div>`;
+    acts=`<button type="button" class="btn-o sm" data-x="lib-upd" data-k="${esc(L0.id)}">${esc(t('libUpdate'))}</button><button type="button" class="btn-link sm lib-del" data-x="lib-del-i" data-k="${esc(L0.id)}">${esc(t('libDel'))}</button>`}
+  return `<div class="lib-card" data-fam="${x.fam}"><div class="lib-main"><b class="lib-name">${esc(x.name)}</b><span class="lib-meta">${esc([meta,t('libN')(n)].filter(Boolean).join(' · '))}</span></div>
+    <div class="lib-acts"><button type="button" class="btn sm lib-dl" data-x="lib-dl" data-k="${esc(x.key)}">${LIB_DL_ICON}${esc(t('libDl'))}</button><button type="button" class="btn-o sm" data-x="lib-open" data-k="${esc(x.key)}">${esc(t('libOpen'))}</button>${acts}</div></div>`;
 }
 function libHTML(){
-  const A=libAll(),q=normName(LIB.q||''),f=LIB.fam,total=PEOPLE.filter(p=>!p.archived).length;
-  const fl=l=>q?l.filter(x=>normName(x.name).includes(q)):l;
-  const sec=k=>{const l=fl(A[k]),lim=LIB.all[k]||q?l.length:(k==='ev'?8:24),shown=l.slice(0,lim);
-    return `<section class="lib-sec" data-fam="${k}"><div class="lib-sh"><h3>${esc(t('libFam')[k])} <span class="lib-cnt">${A[k].length}</span></h3>
-      ${k==='imp'?`<button type="button" class="btn-o sm" data-x="lib-imp">${esc(t('libImport'))}</button>`:''}</div><p class="lib-h">${esc(t('libFamH')[k])}</p>
-      ${shown.length?`<div class="lib-list">${shown.map(libCard).join('')}</div>`:`<p class="lib-empty">${esc(q?'—':t('libEmpty')[k])}</p>`}
-      ${l.length>8&&!q?`<button type="button" class="btn-link lib-more" data-x="lib-more" data-k="${k}">${esc(LIB.all[k]?t('libLess'):t('libMore')(l.length-shown.length))}</button>`:''}</section>`};
-  const tabs=['all','mine','ev','imp'].map(k=>`<button type="button" class="lib-tab${f===k?' on':''}" data-x="lib-fam" data-k="${k}">${esc(t('libFam')[k])}${k!=='all'?` <span>${A[k].length}</span>`:''}</button>`).join('');
-  const bar=LIB.sel.length?`<div class="lib-bar"><b>${esc(t('libSel')(LIB.sel.length))}</b>${LIB.sel.length>1?lgChips('op',[['or',t('libOr')],['and',t('libAnd')]],LIB.op,'lib-selop'):''}
-    <span class="lib-sp"></span><button type="button" class="btn-link" data-x="lib-clr">${esc(t('libClr'))}</button><button type="button" class="btn" data-x="lib-fromsel">${esc(t('libFromSel'))}</button></div>`:'';
-  return `<div class="lib" id="libPage"><div class="lib-top"><div class="lib-tabs" role="tablist">${tabs}</div><span class="lib-base">${esc(t('libBase')(total))}</span>
-      <input type="search" class="lib-q" id="libQ" placeholder="${esc(t('libSearch'))}" value="${esc(LIB.q||'')}" autocomplete="off"></div>
-    ${(f==='all'?['imp','mine','ev']:[f]).map(sec).join('')}${bar}</div>`;
+  const A=libAll(),q=normName(LIB.q||''),total=PEOPLE.filter(p=>!p.archived).length;
+  const qw=q.split(' ').filter(Boolean),fl=l=>qw.length?l.filter(x=>{const h=normName(x.name+' '+(x.date?numDate(String(x.date).slice(0,10))+' '+String(x.date).slice(0,4):''));return qw.every(w=>h.includes(w))}):l;
+  const ev=fl(A.ev),evShown=LIB.all.ev||q?ev:ev.slice(0,10),mine=fl(A.mine),imp=fl(A.imp);
+  const evSec=`<section class="lib-sec" data-fam="ev"><div class="lib-sh"><h3>${esc(t('libFam').ev)} <span class="lib-cnt">${A.ev.length}</span></h3></div>
+    <p class="lib-h">${esc(t('libFamH').ev)}</p>
+    ${evShown.length?`<div class="lib-list">${evShown.map(libEvRow).join('')}</div>`:`<p class="lib-empty">${esc(q?t('libNoMatch'):t('libEmpty').ev)}</p>`}
+    ${ev.length>10&&!q?`<button type="button" class="btn-link lib-more" data-x="lib-more" data-k="ev">${esc(LIB.all.ev?t('libLess'):t('libMore')(ev.length-evShown.length))}</button>`:''}</section>`;
+  const sec=(k,l)=>`<section class="lib-sec" data-fam="${k}"><div class="lib-sh"><h3>${esc(t('libFam')[k])} <span class="lib-cnt">${A[k].length}</span></h3>
+      ${k==='imp'?`<button type="button" class="btn-o sm" data-x="lib-imp">${esc(t('libImport'))}</button>`:''}</div>
+      ${l.length?`<div class="lib-list">${l.map(libCard).join('')}</div>`:`<p class="lib-empty">${esc(q?t('libNoMatch'):t('libEmpty')[k])}</p>`}</section>`;
+  return `<div class="lib" id="libPage"><div class="lib-top"><input type="search" class="lib-q" id="libQ" placeholder="${esc(t('libSearch'))}" value="${esc(LIB.q||'')}" autocomplete="off"><span class="lib-base">${esc(t('libBase')(total))}</span></div>
+    ${evSec}${sec('mine',mine)}${sec('imp',imp)}</div>`;
 }
+Object.assign(L.fr,{libSub:'Téléchargez la liste d’un événement en un clic : tous les invités et leur statut, dans un fichier Excel. Pour une liste sur mesure (filtres, plusieurs événements), utilisez « Créer une liste ».',
+  libSearch:'Rechercher un événement ou une liste…',libDl:'Télécharger',libDlT:'Télécharger la liste Excel : tous les invités et leur statut',libOpen:'Ouvrir',libOpenT:'Ouvrir la liste pour la filtrer ou choisir les colonnes',
+  libInv:n=>`${n} invité${n>1?'s':''}`,libPres:n=>`${n} présent${n>1?'s':''}`,libSoon:'À venir',libNoMatch:'Aucun résultat pour cette recherche.',libFileEv:'invités'});
+Object.assign(L.fr.libFam,{ev:'Événements'});Object.assign(L.fr.libFamH,{ev:'Du plus récent au plus ancien. « Télécharger » : tous les invités et leur statut (présent, inscrit, absent…) en Excel, dans votre dossier Téléchargements.'});
+Object.assign(L.en,{libSub:'Download an event’s list in one click: all guests and their status, in an Excel file. For a custom list (filters, several events), use “Create a list”.',
+  libSearch:'Search an event or a list…',libDl:'Download',libDlT:'Download the Excel list: all guests and their status',libOpen:'Open',libOpenT:'Open the list to filter it or choose the columns',
+  libInv:n=>`${n} guest${n>1?'s':''}`,libPres:n=>`${n} attended`,libSoon:'Upcoming',libNoMatch:'No result for this search.',libFileEv:'guests'});
+Object.assign(L.en.libFam,{ev:'Events'});Object.assign(L.en.libFamH,{ev:'Most recent first. “Download”: all guests and their status (attended, registered, absent…) in Excel, in your Downloads folder.'});
+XACT['lib-dl']=b=>libDownload(b.dataset.k);
 {const _lc=lbCritHTML;lbCritHTML=function(){if(LIB.mode==='lib')return libHTML();return `<button type="button" class="btn-link lib-back" data-x="lib-back">${esc(t('libBack'))}</button>`+_lc.apply(this,arguments)}}
 {const _rr=renderLBRes;renderLBRes=function(){if(view==='lists'&&LIB.mode==='lib')return;return _rr.apply(this,arguments)}}
 /* bouton vert « Créer une liste », au même endroit que « Créer un événement » */
