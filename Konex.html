@@ -2519,16 +2519,14 @@ async function buildXlsx(sheets,styles){
   return zipBlob(e,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 function isoToSerial(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); if(!m) return null; return Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000)+25569; }
-/* Enregistrement via la fenêtre « Enregistrer sous » native du navigateur (Edge / Chrome).
-   Elle doit s'ouvrir tout de suite après le clic ; le contenu est préparé ensuite. Renvoie false si l'utilisateur annule. */
+/* Enregistrement : téléchargement normal du navigateur (dossier Téléchargements), via Konex quand le module y est ouvert. */
 const SAVE_TYPES={xlsx:['Classeur Excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],csv:['Fichier CSV','text/csv'],json:['Fichier JSON','application/json'],html:['Page HTML','text/html'],mmb:['Sauvegarde chiffrée','application/octet-stream']};
 async function saveAs(name,makeData){
   if(window.parent!==window&&parent.kxSaveAs) return parent.kxSaveAs(name,makeData);
-  if(typeof window.showSaveFilePicker!=='function') throw new Error('ce navigateur ne propose pas la fenêtre « Enregistrer sous ». Utilisez Microsoft Edge ou Google Chrome.');
   const ext=name.split('.').pop().toLowerCase(), t=SAVE_TYPES[ext]||['Fichier','application/octet-stream'];
-  let handle; try{ handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:t[0],accept:{[t[1]]:['.'+ext]}}]}); }
-  catch(e){ if(e&&e.name==='AbortError') return false; throw e; }
-  const data=await makeData(); const w=await handle.createWritable(); await w.write(data); await w.close(); return true;
+  const data=await makeData(), blob=data instanceof Blob?data:new Blob([data],{type:t[1]});
+  if(window.parent!==window&&typeof parent.dlAnchor==='function') return parent.dlAnchor(blob,name);
+  const a=document.createElement('a'), u=URL.createObjectURL(blob); a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); setTimeout(()=>URL.revokeObjectURL(u),180000); return true;
 }
 /* Protection contre l'injection de formules dans les CSV ouverts par Excel */
 const csvSafe=v=>{ let s=v==null?'':String(v); if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+([.,]\d+)?$/.test(s)) s="'"+s; return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
@@ -8418,26 +8416,20 @@ function removeAllSources(){
   if(!confirm(t('confirmRemoveAll')))return;
   SOURCES=[];ROWS=demoRows();saveVault();closeDrawer();rebuild();toast(t('removed'));
 }
-/* Enregistrement via la fenêtre « Enregistrer sous » du navigateur (Edge / Chrome) : à ouvrir juste après le clic */
-const SAVE_TYPES={png:['PNG','image/png'],csv:['CSV','text/csv'],json:['JSON','application/json'],xlsx:['Excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']};
-async function pickSave(name){
-  if(typeof window.showSaveFilePicker!=='function'){toast(lang==='fr'?'Ce navigateur ne propose pas la fenêtre « Enregistrer sous ». Utilisez Microsoft Edge ou Google Chrome.':'This browser has no "Save as" window. Use Microsoft Edge or Google Chrome.',true);return null}
-  const ext=name.split('.').pop().toLowerCase(),ty=SAVE_TYPES[ext]||['File','application/octet-stream'];
-  try{return await window.showSaveFilePicker({suggestedName:name,types:[{description:ty[0],accept:{[ty[1]]:['.'+ext]}}]})}
-  catch(e){if(e&&e.name==='AbortError')return null;toast(String(e&&e.message||e),true);return null}
-}
+/* Exports : toujours le téléchargement normal du navigateur (dossier Téléchargements, ou la fenêtre
+   « Enregistrer sous » d'Edge / Chrome si l'utilisateur l'a activée dans son navigateur).
+   Plus de fenêtre « Enregistrer sous » propre à Konex : elle échouait sur certains postes (dossiers réseau,
+   OneDrive, sécurité) et le fichier partait ailleurs sans que l'utilisateur le voie. */
+const SAVE_TYPES={png:['PNG','image/png'],csv:['CSV','text/csv'],json:['JSON','application/json'],ics:['iCalendar','text/calendar'],xlsx:['Excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']};
+const dlName=name=>String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[^\x20-\x7E]/g,'_').replace(/[\\/:*?"<>|]+/g,'-').trim()||'export';
+function dlAnchor(content,name,quiet){const ty=(SAVE_TYPES[String(name).split('.').pop().toLowerCase()]||[])[1];
+  try{const blob=content instanceof Blob?content:new Blob([content],{type:ty||'application/octet-stream'});const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=dlName(name);a.rel='noopener';
+    document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},1000);setTimeout(()=>{URL.revokeObjectURL(u)},180000);
+    if(!quiet)setTimeout(()=>toast(t('dlDone')(dlName(name))),450);return true}
+  catch(e){console.warn('téléchargement',e);toast(t('dlFail'),true);return false}}
+async function pickSave(name){const parts=[];return{createWritable:async()=>({write:async d=>{parts.push(d)},close:async()=>{dlAnchor(new Blob(parts),name)}})}}
 async function writeSave(h,content){const w=await h.createWritable();await w.write(content);await w.close()}
-/* téléchargement : fenêtre « Enregistrer sous » si le navigateur l'offre ; si elle est refusée ou indisponible
-   (poste verrouillé, droits, délai dépassé…), téléchargement classique dans le dossier Téléchargements */
-function dlAnchor(content,name){const ty=(SAVE_TYPES[name.split('.').pop().toLowerCase()]||[])[1];
-  try{const blob=content instanceof Blob?content:new Blob([content],{type:ty||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[^\x20-\x7E]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(_){return false}}
-async function download(content,name){
-  if(typeof window.showSaveFilePicker!=='function')return dlAnchor(content,name);
-  const ext=name.split('.').pop().toLowerCase(),ty=SAVE_TYPES[ext]||['File','application/octet-stream'];let h;
-  try{h=await window.showSaveFilePicker({suggestedName:name,types:[{description:ty[0],accept:{[ty[1]]:['.'+ext]}}]})}
-  catch(e){if(e&&e.name==='AbortError'&&!/gesture|activation|not allowed/i.test(String(e.message)))return false;return dlAnchor(content,name)}
-  try{await writeSave(h,content);return true}catch(e){return dlAnchor(content,name)}}
+async function download(content,name){return dlAnchor(await content,name)}
 function downloadTemplate(){
   const fr=lang==='fr';
   const hd=fr?['Prénom','Nom','E-mail','Société','Poste','Événement','Date','Lieu','Présence']:['First name','Last name','Email','Company','Job title','Event','Date','Venue','Attended'];
@@ -10969,11 +10961,7 @@ async function fileMigrate(){ /* documents gardés sur ce poste → dossier Kone
   }finally{FMIG=false}
 }
 {const _ss=shSync;shSync=async function(){const r=await _ss.apply(this,arguments);fileMigrate().catch(()=>{});return r}}
-async function saveBlob(bytes,name,mime){
-  const blob=new Blob([bytes],{type:mime||'application/octet-stream'});
-  if(typeof window.showSaveFilePicker==='function'){try{const h=await window.showSaveFilePicker({suggestedName:name});await writeSave(h,blob);return true}catch(e){if(e&&e.name==='AbortError')return false}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[^\x20-\x7E]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(_){return false}
-}
+async function saveBlob(bytes,name,mime){return dlAnchor(bytes instanceof Blob?bytes:new Blob([bytes],{type:mime||'application/octet-stream'}),name)}
 
 /* ---------- lecture des fichiers d'invitation ---------- */
 const bin=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return s};
@@ -12471,12 +12459,12 @@ const KXD=window.KXDOM&&window.KXDOM.on?window.KXDOM:null;
 Object.assign(L.fr,{kxStoreT:'Stockage Domino',kxStoreOn:'Toutes les données sont enregistrées dans des fichiers sur la machine :',kxStoreWarn:'Attention : ce dossier n’est pas persistant. Il sera effacé au redémarrage de l’app. Définissez la variable KONEX_DATA_DIR vers un dataset Domino (voir README).',
   kxDirBase:'Base de l’équipe',kxDirEsp:'Vos données (chiffrées)',kxDirMaster:'Master file à importer',kxDirExp:'Exports',kxUser:'Utilisateur Domino',
   kxPickT:'Importer la master file',kxPickH:'Fichiers déposés dans le dossier « master » du dataset Domino.',kxPickNone:'Aucun fichier dans le dossier « master ». Déposez-y la master file Excel, ou choisissez un fichier sur cet ordinateur.',
-  kxPickPc:'Depuis cet ordinateur…',kxPickOk:'Importer',kxPickSel:'Choisissez au moins un fichier.',kxSaved:p=>`Enregistré aussi dans ${p}`,kxSaveErr:'Le fichier n’a pas pu être rangé dans le dossier des exports.',
+  kxPickPc:'Depuis cet ordinateur…',kxPickOk:'Importer',kxPickSel:'Choisissez au moins un fichier.',kxSaved:p=>`Copie rangée sur le serveur : ${p}.`,kxSaveErr:'Le fichier n’a pas pu être rangé dans le dossier des exports.',
   kxLockLine:(d,p)=>`Données : ${d}${p?'':' (non persistant)'}`});
 Object.assign(L.en,{kxStoreT:'Domino storage',kxStoreOn:'All data is saved in files on the machine:',kxStoreWarn:'Warning: this folder is not persistent. It will be erased when the app restarts. Set the KONEX_DATA_DIR variable to a Domino dataset (see README).',
   kxDirBase:'Team database',kxDirEsp:'Your data (encrypted)',kxDirMaster:'Master file to import',kxDirExp:'Exports',kxUser:'Domino user',
   kxPickT:'Import the master file',kxPickH:'Files placed in the “master” folder of the Domino dataset.',kxPickNone:'No file in the “master” folder. Put the Excel master file there, or choose a file on this computer.',
-  kxPickPc:'From this computer…',kxPickOk:'Import',kxPickSel:'Choose at least one file.',kxSaved:p=>`Also saved in ${p}`,kxSaveErr:'The file could not be stored in the exports folder.',
+  kxPickPc:'From this computer…',kxPickOk:'Import',kxPickSel:'Choose at least one file.',kxSaved:p=>`Copy stored on the server: ${p}.`,kxSaveErr:'The file could not be stored in the exports folder.',
   kxLockLine:(d,p)=>`Data: ${d}${p?'':' (not persistent)'}`});
 /* =========================================================
    CRÉER UNE LISTE — parcours guidé, pensé pour quelqu'un qui n'est pas du métier
@@ -15348,6 +15336,10 @@ arnoGreetChips=function(){return[...AG_T.map(T=>[agText(T.id,{},'',true),'agnew:
   return[{html:esc(t('agNoMatch'))},{html:esc(t('agClosest')),chips:[...L.slice(0,3).map((o,i)=>[agHintText(o),'agsc:'+key+':'+i]),[t('agOther'),'seekq']]}];
 }}
 
+/* libellés du téléchargement */
+Object.assign(L.fr,{dlDone:n=>`« ${n} » est téléchargé : il se trouve dans votre dossier Téléchargements (Ctrl + J pour l’ouvrir).`,dlFail:'Le téléchargement n’a pas pu démarrer. Réessayez ; si le problème continue, vérifiez que votre navigateur autorise les téléchargements pour Konex.'});
+Object.assign(L.en,{dlDone:n=>`“${n}” is downloaded: it is in your Downloads folder (Ctrl + J to open it).`,dlFail:'The download could not start. Try again; if it keeps failing, check that your browser allows downloads for Konex.'});
+
 if(KXD){
   const I=KXD.info,D=I.dirs;
   /* base partagée : le dossier du serveur, sans fenêtre de choix */
@@ -15367,9 +15359,9 @@ if(KXD){
   {const _sh=shareHTML;shareHTML=function(){return _sh().replace(/<button class="btn-o" data-x="sh-join">[^<]*<\/button>(?=<\/div><\/div><\/div>)/,'')+kxCard()}}
   /* exports : copie dans <données>/exports/, et téléchargement habituel */
   async function kxExport(blob,name){
-    let ok=false;const dl=(()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7E]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(_){return false}})();
+    let ok=false;const dl=dlAnchor(blob,name,true);
     try{await KXD.write('exports',name,blob);ok=true}catch(_){}
-    if(ok||!dl)setTimeout(()=>toast(ok?t('kxSaved')(D.exports+'/'+name):t('kxSaveErr'),!ok),300);return dl||ok;
+    setTimeout(()=>toast(dl?t('dlDone')(dlName(name))+(ok?' '+t('kxSaved')(D.exports+'/'+name):''):ok?t('kxSaved')(D.exports+'/'+name):t('kxSaveErr'),!dl&&!ok),450);return dl||ok;
   }
   window.kxSaveAs=async function(name,makeData){const d=await makeData();return kxExport(d instanceof Blob?d:new Blob([d]),name)};
   pickSave=async function(name){const parts=[];return{createWritable:async()=>({write:async d=>{parts.push(d)},close:async()=>{await kxExport(new Blob(parts),name)}})}};
