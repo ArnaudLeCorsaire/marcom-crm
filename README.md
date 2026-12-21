@@ -251,7 +251,7 @@ Konex interprète classement, pays, entreprise, année et statut de présence, e
 - **Compteurs sur les fiches** : inscriptions, présences et **taux de présence** (personnes, entreprises, CMO, événements).
 - **Fiche entreprise** : code RMPM, classements (Top 1000/500, Strategic, Core 75, GSC, GNPC), secteur, géographie, Pilot CMO, logo, contacts.
 - **Statut Interne** : dans **Modifier** d'une fiche personne, les cases **Interne (BNP Paribas)** et **VIP**. On peut décocher « Interne » pour une personne classée interne par erreur (nom de société, e-mail ou colonne « Interne » de la master file) ; le choix est conservé et renvoyé à « Importer et contrôler ». Fonctionne aussi en vue standard.
-- **Fiche CMO** : région, entité, e-mail, téléphone et fonction, avec leur origine (*relevé dans les fichiers*, *repris de sa fiche contact*, *repris du référentiel*). Dans **Modifier**, les valeurs reprises apparaissent en indication grisée ; elles ne sont figées que si on les modifie.
+- **Fiche CMO** : région (CM Pilot Country du référentiel, non modifiable), entité, e-mail, téléphone et fonction, avec leur origine (*repris de sa fiche contact*, *repris du référentiel*). Dans **Modifier**, les valeurs reprises apparaissent en indication grisée ; elles ne sont figées que si on les modifie.
 - **Fiche événement** (avec filtre par entreprise et filtres présents/absents).
 - Actions en tête de fiche :
   - **Copier la fiche** — à coller dans Teams ou un e-mail ;
@@ -262,11 +262,10 @@ Konex interprète classement, pays, entreprise, année et statut de présence, e
 - Chaque modification est **signée** et peut être **annulée** juste après.
 
 ### Gestion des listes
-L'onglet ouvre la **bibliothèque de toutes les listes** (voir [Gestion des listes](#gestion-des-listes--toutes-les-listes-au-même-endroit)). Le bouton vert **+ Créer une liste** lance le parcours de création ; **← Toutes les listes** y ramène.
+L'onglet ouvre la **page des listes** (voir [Gestion des listes](#gestion-des-listes--toutes-les-listes-au-même-endroit)) : les événements en premier, chacun avec **Télécharger** (la liste Excel de tous les invités et de leur statut, en un clic). Le bouton vert **+ Créer une liste** lance le parcours de création d'une liste sur mesure ; **← Toutes les listes** y ramène.
 
-Le parcours de création est guidé, en trois étapes, avec des questions en langage courant, pour que quelqu'un qui n'est pas du métier s'y retrouve :
-1. **Qui voulez-vous contacter ?** — *Des contacts* (clients, prospects, collègues) ou *Des CMO* (avec le nombre de leurs clients concernés).
-2. **Comment les choisir ?** — toutes les questions sont visibles d'emblée ; on coche seulement celles qui comptent, et le nombre de personnes correspondantes s'affiche en direct (« → 9 contacts pour l'instant ») :
+Le parcours de création construit une liste **à partir de critères sur la base existante**, en deux étapes, avec des questions en langage courant, pour que quelqu'un qui n'est pas du métier s'y retrouve. Il n'y a plus de question préalable « Des contacts ou des CMO ? » : une liste est toujours une liste de contacts de la base (pour viser les clients d'un CMO, on coche *Elles sont suivies par certains CMO*).
+1. **Vos critères** — la phrase d'en-tête rappelle la taille de la base (« La liste se construit à partir de la base (974 contacts)… ») ; toutes les questions sont visibles d'emblée ; on coche seulement celles qui comptent, et le nombre de personnes correspondantes s'affiche en direct (« → 9 contacts pour l'instant ») :
    - *Elles sont dans des listes existantes* (mes listes, listes d'événements, listes importées) : **Dans** une ou plusieurs listes (« l'une ou l'autre » ou « toutes »), **Sauf** d'autres listes ;
    - *Elles sont liées à un événement* (puis « Lesquelles ? » : toutes les personnes invitées, celles qui sont venues, celles qui ne sont pas venues, celles qui n'ont pas été invitées ; un statut précis reste disponible) ;
    - *Quel type de personnes ?* (tout le monde, externes, internes, CMO) ;
@@ -276,11 +275,11 @@ Le parcours de création est guidé, en trois étapes, avec des questions en lan
    - *Plus de critères* : donnée du référentiel, information ajoutée aux fiches.
 
    Règle rappelée à l'écran : chaque critère coché réduit la liste ; dans un même critère, plusieurs choix veulent dire « l'un ou l'autre ».
-3. **Votre liste** — le nombre, une phrase récapitulative, puis **Ajouter à un événement**, **Copier les e-mails**, **Préparer un e-mail**, **Télécharger (Excel)** et **Enregistrer cette liste**. Les listes enregistrées se reprennent d'un clic en haut de la page.
+2. **Votre liste** — vide tant qu'aucun critère n'est coché ; ensuite le nombre, une phrase récapitulative, puis **Ajouter à un événement**, **Copier les e-mails**, **Préparer un e-mail**, **Télécharger (Excel)** et **Enregistrer cette liste**. Les listes enregistrées se reprennent d'un clic en haut de la page. Sous la liste, un encadré **Il manque quelqu'un ?** permet d'ajouter des contacts à la main ou de glisser un fichier Excel (ils sont rattachés aux fiches de la base).
 
 La barre de recherche en haut cherche une personne dans la liste obtenue.
 
-En mode clients, avec 12 événements ou moins sélectionnés, une **colonne par événement** affiche le statut de chaque personne (également dans l'export).
+Avec 12 événements ou moins sélectionnés, une **colonne par événement** affiche le statut de chaque personne (également dans l'export).
 
 ### Statistiques
 - Tableau de bord des événements, entreprises, participants et CMO.
@@ -309,7 +308,7 @@ Interface bilingue **français / anglais** : sélecteur FR | EN sur l'écran de 
 
 Le bouton **My Konex**, en haut à droite, ouvre l'espace personnel de la personne connectée.
 - **Qui êtes-vous ?** La première fois, on choisit son nom : un CMO, ou un collaborateur interne (sur Domino, Konex propose le nom qui correspond à l'identifiant de connexion). Le choix est mémorisé et modifiable (« Changer »).
-- **Mes clients** cumule quatre sources, signalées par un badge : **CMO principal** (référentiel), **CMO du client** (master file), **Invité par moi** (listes d'invités que j'ai créées ou alimentées) et **Suivi** (étoile sur la fiche d'une personne ou d'une entreprise). Une entreprise suivie par plusieurs CMO apparaît chez chacun.
+- **Mes clients** cumule quatre sources, signalées par un badge : **CMO principal** (référentiel), **CMO du client** (Pilot CMO de son entreprise, référentiel), **Invité par moi** (listes d'invités que j'ai créées ou alimentées) et **Suivi** (étoile sur la fiche d'une personne ou d'une entreprise). Une entreprise suivie par plusieurs CMO apparaît chez chacun.
 - **Accueil** : un bandeau « Bonjour », quatre tuiles (clients, entreprises, rappels à venir, prochains événements) et, sur le côté, les prochains rappels et événements.
 - **Mes clients** : la barre de filtres habituelle (dont « Pourquoi ce client »), le bouton **Exporter** (Excel : feuille « Mes clients » et feuille « Historique ») et l'**historique de participation** en tableau : un client par ligne, les 12 derniers événements passés en colonnes (✓ présent, ✕ invité absent, · non invité).
 - **Onglets** : Mes clients, Mes entreprises, Mes événements (à venir : combien de mes clients sont invités ; passés : combien sont venus), Mes rappels, Mes envois, Mes modifications, Mes listes.
@@ -322,32 +321,39 @@ Sur chaque fiche personne et entreprise : **Suivre** (étoile), **Inviter à un 
 
 ## CMO d'une entreprise, Presse & partenaires, fusion de fiches
 
-- **CMO d'une entreprise** : sur la fiche entreprise, la ligne **CMO** affiche le ou les CMO (référentiel RMPM par défaut) et le bouton **Modifier le CMO**. On coche un ou plusieurs CMO ; le premier coché est le CMO principal, et les contacts de l'entreprise deviennent ses clients (My Konex, filtre CMO, fiche du CMO). « Revenir au référentiel » annule la modification. Fonctionne aussi pour une entreprise sans code RMPM. La modification est partagée avec l'équipe et visible dans le journal.
+- **CMO d'une entreprise** : sur la fiche entreprise, la ligne **CMO** affiche le ou les Pilot CMO du référentiel RMPM (le premier est le CMO principal ; les contacts de l'entreprise sont ses clients). Il n'est plus modifiable dans Konex : seul le référentiel fait foi (voir ci-dessous).
 - **Presse & partenaires** : sur la fiche d'une personne, le choix **Aucune / Presse / Partenaire**. Un onglet dédié dans Rechercher (**Presse & partenaires**, après RMPM) liste ces personnes, avec Tous / Presse / Partenaire, la barre de filtres (dont « Catégorie »), l'export Excel et le bouton **Ajouter une personne**. Une pastille Presse ou Partenaire apparaît sur les cartes.
 - **Fusion de fiches** (admin et vue standard) : en bas de chaque fiche personne, entreprise, CMO et événement, **Fusionner avec une autre fiche…**. On cherche le doublon, on choisit la fiche à garder ; l'autre disparaît et son historique, ses notes et sa photo passent sur la fiche gardée. Pour les entreprises, la fenêtre habituelle demande aussi le nom et le RMPM à garder. Les fusions sont partagées avec l'équipe (contribution « mrg »), annulables juste après (« Annuler ») et visibles dans le journal de l'admin. Les fusions d'événements sont enregistrées dans `evMerges` ; les doublons détectés automatiquement restent dans les onglets de contrôle de l'admin.
 
-## Entité des CMO
+## CMO : seul le référentiel RMPM fait foi
 
-- **Reprise automatique**, dans cet ordre : entité saisie dans Konex → colonne d'entité des fichiers d'événement (« Entité », « Entity », « Team », « Desk », « Business line »…) → colonne d'entité de la fiche contact du CMO → colonne d'entité du référentiel RMPM pour les entreprises qu'il pilote.
-- **Contrôle « CMO et entités »** : seuls les CMO sans entité trouvée restent listés. On saisit l'entité directement sur la ligne (liste des entités existantes proposée), puis **Valider** ou Entrée. **Pas d'entité** retire le CMO du contrôle pour de bon ; « Demander à nouveau » sur sa fiche annule ce choix.
-- L'entité reste attachée au CMO après harmonisation de son nom (« DUPUIS Laurent » → « Laurent Dupuis ») et après chaque mise à jour par « Importer et contrôler », même si le nom y est écrit autrement.
+Les CMO viennent **uniquement** du référentiel RMPM, colonnes **Coverage Pilot Country**, **CM Pilot Country**, **Pilot CMO** et **Regional Cash Mgt Sales in Europe**. Aucune autre source n'est lue.
 
-Test : `tests/cmo-entity-internal-test.js` (statut Interne décoché, y compris en vue standard ; entité saisie, « Pas d'entité », reprise du référentiel, passage par « Importer et contrôler »).
+- **Liste des CMO** = les noms de la colonne *Pilot CMO*. Un nom qui n'apparaît que dans un fichier d'événement n'est plus un CMO.
+- **Région d'un CMO** = son *CM Pilot Country* (le plus fréquent parmi les groupes qu'il pilote, chaque groupe compté une fois ; égalité départagée par ordre alphabétique). Elle n'est plus saisie à la main.
+- **CMO d'un contact et d'une participation** = le Pilot CMO de l'entreprise du contact. Les colonnes « CMO », « Invité par », « Relationship Manager », « Contact interne »… des fichiers d'événements **ne sont plus lues** (ni dans Konex, ni dans « Importer et contrôler », ni dans la master file). Dans la correspondance des colonnes, elles restent reconnues (« CMO — non lu ») pour ne pas être prises pour un nom de client.
+- **Plus de présence déduite** pour un CMO : un CMO n'est présent à un événement que s'il figure lui-même dans la liste des présents. Les comptages par événement de Konex sont ainsi identiques aux fichiers.
+- **Plus de CMO saisi à la main** : ni sur une entreprise, ni sur une participation, ni comme nouvelle fiche CMO.
+- **Entité d'un CMO** : facultative et **plus demandée** dans les contrôles. Elle est reprise de sa fiche contact ou d'une colonne d'entité du référentiel, ou saisie dans **Modifier** sur sa fiche.
+- Les noms restent harmonisables (« DUPUIS Laurent » → « Laurent Dupuis ») et deux écritures d'un même CMO peuvent être fusionnées.
+
+Pour retirer des événements dont les données ne sont pas vérifiées : **Importer et contrôler › Fichiers sources › Retirer** ; Konex est mis à jour automatiquement.
+
+Test : `tests/cmo-entity-internal-test.js` (statut Interne ; CMO = Pilot CMO du référentiel, région = CM Pilot Country, CMO d'une participation = Pilot CMO de l'entreprise, entité plus demandée, reprise du référentiel, fiche entreprise non modifiable).
 
 ## Konex et « Importer et contrôler » : mise à jour automatique, sans conflit
 
 **Plus de bouton « Envoyer dans Konex ».** Tout fichier déposé dans « Importer et contrôler » et toute décision qui y est prise (fusion, correction, harmonisation, statut…) arrivent automatiquement dans Konex, environ une seconde et demie après, dès que les colonnes de la feuille sont reconnues. Les feuilles « Proposition à vérifier » sont comprises ; les feuilles incomplètes attendent d'être complétées. Tous les contrôles restent en place et chaque décision met Konex à jour. Une mise à jour n'interrompt jamais une saisie en cours dans Konex : elle attend qu'elle soit terminée. Les informations venues de Konex ne relancent pas d'envoi, donc pas d'aller-retour en boucle. La première connexion après la mise à jour de l'outil synchronise Konex une fois.
 
-**Le référentiel RMPM prévaut** (avec ce qui lui a été ajouté, comme le CMO choisi pour une entreprise dans Konex) sur les autres fichiers déposés. Quand le CMO noté dans une liste d'invités diffère du Pilot CMO du référentiel, les participations sont rattachées au Pilot CMO. Le contrôle « CMO de l'historique ≠ Pilot CMO » reste affiché pour **confirmer**, ou pour **garder l'historique** au cas par cas.
+**Le référentiel RMPM prévaut** sur les autres fichiers déposés. Pour les CMO, il est la seule source : voir [CMO : seul le référentiel RMPM fait foi](#cmo--seul-le-référentiel-rmpm-fait-foi).
 
 Ce qui est modifié dans Konex reste en place à chaque mise à jour :
-- **Fiches renommées** (personne sans e-mail, entreprise, événement) : après l'envoi, Konex retrouve la fiche sous son nouveau nom et y replace tout ce qui y était attaché : téléphone, secteur, notes, photo, Presse / Partenaire, CMO choisi, suivi, invitations, fusions. C'est aussi le cas quand l'identifiant d'un événement change parce qu'un homonyme a disparu.
+- **Fiches renommées** (personne sans e-mail, entreprise, événement) : après l'envoi, Konex retrouve la fiche sous son nouveau nom et y replace tout ce qui y était attaché : téléphone, secteur, notes, photo, Presse / Partenaire, suivi, invitations, fusions. C'est aussi le cas quand l'identifiant d'un événement change parce qu'un homonyme a disparu.
 - **Renommage d'une entreprise** : envoyé comme une décision durable à « Importer et contrôler ». L'ancien nom ne revient plus au deuxième envoi.
 - **Informations complémentaires** (téléphone, VIP, notes…) : « Importer et contrôler » les rattache aussi à une fiche renommée dans Konex.
 - **Une décision n'est envoyée qu'une fois** : les envois qui se chevauchaient pouvaient créer des doublons dans le journal des décisions.
 - **Fusions d'événements** faites dans Konex : reprises dans « Importer et contrôler », et annulées avec elles.
 - **Fusion de deux CMO** : fusionne aussi leurs fiches contact, comme dans « Importer et contrôler ».
-- **CMO choisi pour une entreprise** : il est utilisé pour la colonne « Pilot CMO » de la master file.
 
 **Colonne « Presse / Partenaire »** : toujours présente dans la master file, à côté de Téléphone, LinkedIn, VIP et Interne, avec les valeurs « Presse » ou « Partenaire ». Konex la relit à l'import, y compris pour une master file modifiée à la main dans Excel. Le choix fait sur la fiche dans Konex reste prioritaire (« Aucune » efface la valeur de la master file).
 
@@ -361,28 +367,44 @@ Tous les exports de contacts (« Créer une liste », participants d'un événem
 
 - Toute information manquante est écrite **N/A**.
 - Les en-têtes suivent la langue de Konex (Prénom / First name…).
-- Le bouton **Exporter** ouvre d'abord la fenêtre **Colonnes de l'export** : elle rappelle les neuf colonnes toujours exportées et propose d'en **ajouter** (téléphone, LinkedIn, VIP, interne, Presse / Partenaire, secteur, pays, classements, région du CMO, entité, invitations, présences, statut de la fiche, informations ajoutées, et pour un événement : événement, date et statut). Le choix est mémorisé pour les exports suivants.
+- **Où arrivent les fichiers ?** Tous les exports utilisent le téléchargement normal du navigateur : le fichier arrive dans le dossier **Téléchargements** (Ctrl + J pour l'ouvrir), et un message en bas de l'écran donne son nom. Konex n'ouvre plus sa propre fenêtre « Enregistrer sous », qui échouait sur certains postes (dossiers réseau, OneDrive, sécurité) en envoyant le fichier ailleurs. Pour choisir le dossier à chaque fois, activez dans Edge ou Chrome « Toujours demander où enregistrer les fichiers ». Sur Domino, une copie est aussi rangée dans `<données>/exports/`.
+- **Télécharger** sur la ligne d'un événement (Gestion des listes) : téléchargement direct, sans fenêtre, avec les neuf colonnes plus *Événement* et *Statut à l'événement*, trié par nom.
+- Le bouton **Exporter** ouvre d'abord la fenêtre **Colonnes de l'export** : elle rappelle les neuf colonnes toujours exportées et propose d'en **ajouter** (téléphone, LinkedIn, VIP, interne, Presse / Partenaire, secteur, Coverage Pilot Country, classements, région du CMO, entité, invitations, présences, statut de la fiche, informations ajoutées, et pour un événement : événement, date et statut). Le choix est mémorisé pour les exports suivants.
 
-## « Créer une liste » : commencer par ses contacts
+### Colonnes des exports : contrôlées automatiquement
 
-- **En haut de page**, avant les trois étapes : le bouton **+ Ajouter des contacts**, la phrase « Ajoutez vos premiers contacts pour commencer la création d'une liste, ou commencez par glisser un Excel : je m'occupe du reste. », et le rappel du nombre de **contacts dans la base**. On peut **déposer un fichier Excel n'importe où sur la page** : Konex l'analyse, rapproche les contacts et annonce ce qu'il a trouvé.
-- **L'étape 3 part d'une liste vide.** Tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché, la base entière ne s'y déverse plus : on voit « Votre liste est vide » et ce qu'il faut faire. Dès qu'un critère est coché, la liste se remplit comme avant.
+Le test `tests/export-columns-test.js` génère **tous** les fichiers que l'on peut télécharger (17 fichiers, environ 9 000 lignes, sur le jeu de données fictif) : listes par critères, liste d'un événement, fiches entreprise et événement, Presse & partenaires, My Konex, invités d'un événement à venir, statistiques (Excel et CSV), et dans « Importer et contrôler » la master file (Excel et CSV), les participations, la liste des CMO et les clients par CMO. Il vérifie :
+- des en-têtes présents et uniques, aucune valeur hors des colonnes, aucune valeur parasite (`undefined`, `null`, `NaN`, `[object …]`, `__none`…), aucune formule, des dates bien formées ;
+- dans les CSV, aucune cellule qu'Excel prendrait pour une formule (une valeur qui commence par `=`, `+`, `-` ou `@` est précédée d'une apostrophe) ;
+- pour chaque contact exporté, chaque colonne identique à sa fiche : nom, fonction, entreprise, e-mail, téléphone, **Pilot CMO** (nom de la fiche CMO, même renommée), Regional Cash Mgt Sales, code RMPM, Coverage Pilot Country, région du CMO, VIP, interne, statut à l'événement ; et le bon nombre de lignes ;
+- les entreprises pilotées et la région de chaque CMO identiques entre Konex et « Importer et contrôler ».
 
-Le reste de la page est inchangé : les trois étapes numérotées, les critères et les actions.
+Corrections apportées par ce contrôle :
+- **Entreprises pilotées** (statistiques) : comptées par **groupe RMPM du référentiel** ; deux fiches Konex du même groupe (« Sirius 83 » et « Sirius 83 Group ») ne comptent plus deux fois (25 → 13 pour un CMO du jeu fictif). Même règle pour la **couverture des entreprises clés** (Top 500, Top 1000…).
+- **Région du CMO** : vide (N/A) quand le référentiel ne donne aucun pays au CMO, au lieu de la valeur technique « __none ».
+- **Pilot CMO** : le nom de la fiche CMO (renommage, fusion), comme sur la fiche du contact.
+- **My Konex** : après le renommage de « son » CMO, la liste « Mes clients » (et son export) n'est plus vide.
+- Libellés : la colonne « Pays (référentiel) » s'appelle **Coverage Pilot Country**, comme dans le référentiel ; dans la liste des CMO de « Importer et contrôler », « Équipe » devient **Entité** et « Écritures du nom dans les fichiers » devient **Écritures du nom dans le référentiel**.
+- Noms d'onglets sans espaces multiples ; aucune cellule numérique non valide n'est écrite.
+
+## « Créer une liste » : des critères sur la base existante
+
+- **Plus de question « Des contacts ou des CMO ? »** : la page s'ouvre directement sur **1. Vos critères**, puis **2. Votre liste**. Les anciennes listes enregistrées en mode « CMO » se rouvrent comme des listes de contacts.
+- **La liste part vide.** Tant qu'aucun contact n'est ajouté et qu'aucun critère n'est coché, la base entière ne s'y déverse pas : on voit « Votre liste est vide » et ce qu'il faut faire. Dès qu'un critère est coché, la liste se remplit.
+- **Il manque quelqu'un ?** Sous la liste : **+ Ajouter des contacts** (recherche, copier-coller) ou **un fichier Excel déposé** sur la page ; Konex rapproche les contacts des fiches de la base et annonce ce qu'il a trouvé.
 
 ## Gestion des listes : toutes les listes au même endroit
 
-L'onglet **Gestion des listes** rassemble, dans les deux espaces (utilisateur et administrateur), trois familles bien séparées :
+L'onglet **Gestion des listes** sert d'abord à **télécharger la liste d'un événement en un clic**. La page, dans les deux espaces (utilisateur et administrateur) :
 
-| Famille | Contenu | Repère |
-|---|---|---|
-| **Listes importées** | Les listes déposées en Excel : Top Corporate, liste du coder, etc. Partagées avec toute l'équipe. | Bord violet |
-| **Mes listes** | Les listes créées et enregistrées dans Konex (propres à chaque poste). | Bord vert |
-| **Listes des événements** | Les participants des événements passés et les invités des événements à venir. | Bord bleu |
+1. **Une recherche** en haut : nom d'événement, de liste, ou année (« gala 2023 »).
+2. **Événements**, du plus récent au plus ancien (10 affichés, « Voir les N autres ») : date, nom, nombre d'invités et de présents, et deux boutons :
+   - **Télécharger** : le fichier Excel de tous les invités avec leur statut (présent, inscrit, absent, refusé…), directement dans le dossier Téléchargements, sans fenêtre intermédiaire ;
+   - **Ouvrir** : la liste dans le parcours de création, pour la filtrer ou choisir les colonnes.
+   Un clic sur le nom ouvre la fiche de l'événement.
+3. **Mes listes** (enregistrées dans Konex, propres à chaque poste) et **Listes importées** (Top Corporate, liste du coder…, partagées avec l'équipe) : **Télécharger**, **Ouvrir**, et selon le cas **Mettre à jour** ou **Supprimer**.
 
-Chaque carte affiche le nombre de contacts et les actions **Ouvrir** (crée une liste à partir de celle-ci), **Exporter** (même format que les autres exports), et selon la famille **Mettre à jour**, **Supprimer** ou **Voir l'événement**. Des onglets et une recherche filtrent les cartes.
-
-**Combiner des listes.** Cochez plusieurs cartes : une barre apparaît en bas, avec « Dans l'une ou l'autre » ou « Dans toutes », puis **Créer une liste à partir de la sélection**. Dans le parcours de création, le critère *Elles sont dans des listes existantes* permet aussi d'exclure des listes (**Sauf**). Exemple : « Coder 2027, sauf Top Corporate 2027 ».
+Plus d'onglets ni de cases à cocher sur cette page. **Combiner des listes** se fait dans **+ Créer une liste**, critère *Elles sont dans des listes existantes* : **Dans** une ou plusieurs listes (« l'une ou l'autre » ou « toutes »), **Sauf** d'autres listes. Exemple : « Coder 2027, sauf Top Corporate 2027 ».
 
 **Importer une liste (Excel ou CSV).** Bouton **Importer une liste (Excel)**, ou fichier déposé sur la page. Konex reconnaît seul le type de liste :
 - **liste de personnes** (prénom, nom, e-mail, société…) : chaque ligne est rattachée à une fiche par l'e-mail, sinon par le nom (la société départage les homonymes). **Une ligne qui ne correspond à aucune fiche crée une nouvelle fiche** ;
@@ -426,10 +448,10 @@ Les données réelles étant confidentielles, la chaîne complète a été véri
 - un second jeu cinq fois plus gros (`SCALE=5`) : 4 700 personnes, 600 entreprises.
 
 Ce qui a été vérifié, avec les tests `tests/data-e2e*.js` (Playwright) :
-- **Fidélité** : chaque participant et chaque présence de la master file se retrouvent à l'identique dans Konex (0 écart sur 31 événements). Une master file exportée puis réimportée dans un Konex vierge donne exactement les mêmes chiffres.
+- **Fidélité** : chaque participant et chaque présence de la master file se retrouvent à l'identique dans Konex (0 écart sur 31 événements). Les 26 écarts relevés auparavant venaient de la présence « déduite » des CMO (un CMO compté présent quand un de ses clients l'était) : elle est supprimée. Une master file exportée puis réimportée dans un Konex vierge donne exactement les mêmes chiffres.
 - **Scénario de vie** : dépôt, décisions en lot, saisies dans Konex, verrouillage puis réouverture, nouvelle version d'un fichier, ajout puis retrait d'un fichier. Les saisies Konex sont conservées à chaque étape.
 - **Décisions prises dans Konex** (fusions, personnes différentes, fusions d'entreprises) : toutes reprises dans « Importer et contrôler », et elles ne réapparaissent pas.
-- **Base partagée** : l'admin publie, un commercial reçoit et modifie (téléphone, Presse / Partenaire, secteur, CMO d'entreprise, note, fusion), l'admin récupère, dépose un nouveau fichier et republie, puis le commercial retrouve tout après réouverture.
+- **Base partagée** : l'admin publie, un commercial reçoit et modifie (téléphone, Presse / Partenaire, secteur, note, fusion), l'admin récupère, dépose un nouveau fichier et republie, puis le commercial retrouve tout après réouverture.
 - **Volume** : 25 fichiers importés en 10 s, mise à jour de Konex en 2 s, 0,4 s après une modification, aucune erreur sur tous les écrans, toutes les fiches et tous les contrôles.
 
 Corrections issues de cette passe :
@@ -568,7 +590,7 @@ Les **statuts d'invitation** (envoyé, relancé, accepté…) n'y figurent **pas
 | **Fautes de frappe** | Prénom ou nom proche d'une forme plus courante, problèmes de majuscules. |
 | **Doublons d'entreprises** | Variantes d'un même nom de société (formes juridiques, ponctuation…). |
 | **Doublons de CMO** | Un même CMO écrit de plusieurs façons. |
-| **CMO et entités** | CMO à harmoniser, entité absente ou illisible (« ? », « - », « n/a » → non rattaché). |
+| **CMO et entités** | Noms de CMO à harmoniser (majuscules), entités écrites de plusieurs façons. L'entité d'un CMO n'est plus demandée. |
 | **Suggestions** | Propositions de correction issues des données. |
 | **Champs incohérents** | E-mail dans le champ fonction, autre chose qu'une adresse dans le champ e-mail… |
 
@@ -642,8 +664,8 @@ La référence complète est le [dictionnaire de données](docs/dictionnaire-de-
 - **Identifiants permanents.** Chaque contact (`C-000001`), entreprise (`CO-00001`), événement (`EV-0001`) et CMO (`CMO-001`) reçoit un identifiant qui ne change plus, même si le nom ou l'e-mail change. Lors d'une fusion, le plus ancien est gardé et l'autre redirige vers lui. La master file porte CONTACT ID et COMPANY ID ; la fiche d'un contact ou d'une entreprise dans Konex affiche son identifiant.
 - **Code des fichiers sources : `OWNER_EVENT_DATE`** (ex. `MarCom_GalaAnnuel_2023-01-17`). Calculé pour chaque fichier dans l'écran *Fichiers sources* (l'owner se choisit dans la liste, « Autre… » en ajoute un). La colonne SOURCES de la master file liste ces codes à la place des noms de fichiers.
 - **Admission d'un fichier.** Un fichier n'entre dans la base (et donc dans Konex) que s'il remplit les critères : statuts tous reconnus, date et lieu de chaque événement, au moins 80 % des lignes identifiables (e-mail, ou prénom + nom + société). Sinon il est **en quarantaine** : conservé, hors de la base, réévalué à chaque correction. Le lieu, la date et les statuts manquants se complètent directement sous le fichier. MarCom peut l'**admettre malgré tout** (mention « fiabilité faible », `LOW RELIABILITY` dans SOURCES) ou le **mettre en quarantaine** à la main. Une nouvelle version d'un fichier est réévaluée. Les fichiers importés avant cette version restent admis ; « Appliquer les critères » les soumet aussi.
-- **Règle CMO.** Le **Pilot CMO** d'un contact est celui de son entreprise dans le référentiel RMPM (colonne PILOT CMO). Le CMO noté dans un fichier d'événement devient **INVITED BY** (« Invité par ») pour cette participation et n'est plus remplacé ni comparé au Pilot CMO.
-- **En-têtes anglais.** La master file exportée et envoyée à Konex utilise les en-têtes anglais du dictionnaire (FIRST NAME, LAST NAME, EMAIL, COMPANY, JOB, PILOT CMO, EVENT E1, DATE E1, VENUE E1, INVITED BY E1, STATUS E1…). Konex lit aussi les anciennes master files en français.
+- **Règle CMO.** Seul le référentiel RMPM fait foi. Le **Pilot CMO** d'un contact est celui de son entreprise dans le référentiel (colonne PILOT CMO). Le CMO noté dans un fichier d'événement n'est plus lu.
+- **En-têtes anglais.** La master file exportée et envoyée à Konex utilise les en-têtes anglais du dictionnaire (FIRST NAME, LAST NAME, EMAIL, COMPANY, JOB, PILOT CMO, EVENT E1, DATE E1, VENUE E1, STATUS E1…). Konex lit aussi les anciennes master files (en français, ou avec une colonne INVITED BY, désormais ignorée).
 
 ## Filtrer les participants : fiches entreprises et pages événements
 
@@ -744,6 +766,9 @@ Prérequis : IndexedDB, Web Crypto (`crypto.subtle`), `CompressionStream`. Si le
 
 ## FAQ et dépannage
 
+**J'ai exporté un fichier Excel mais je ne le retrouve pas.**
+Il est dans votre dossier **Téléchargements** : appuyez sur **Ctrl + J** dans le navigateur pour voir les derniers téléchargements. Le message en bas de l'écran rappelle le nom du fichier. Les exports faits avant cette version avec la fenêtre « Enregistrer sous » peuvent aussi s'y trouver.
+
 **J'ai oublié mon mot de passe.**
 Demandez à un administrateur de le réinitialiser (Administration › Utilisateurs). Vous recevez un mot de passe provisoire, à changer à la connexion.
 
@@ -794,7 +819,7 @@ Konex est prêt à être branché un jour à d'autres outils :
 
 ## Tests
 
-Le dossier `tests/` contient le test d'Arno : `node tests/arno-test.js` pose les questions de `tests/arno-corpus.js` (84 questions) et affiche le taux de bonnes réponses ; `C=./arno-corpus-2.js node tests/arno-test.js` pose 30 formulations différentes. Il faut Playwright et Chromium. À enrichir avec les questions réelles des utilisateurs (voir « Questions sans réponse » dans le profil d'Arno).
+`node tests/export-columns-test.js` contrôle les colonnes de tous les exports (voir [Colonnes des exports](#colonnes-des-exports--contrôlées-automatiquement)). Le dossier `tests/` contient aussi le test d'Arno : `node tests/arno-test.js` pose les questions de `tests/arno-corpus.js` (84 questions) et affiche le taux de bonnes réponses ; `C=./arno-corpus-2.js node tests/arno-test.js` pose 30 formulations différentes. Il faut Playwright et Chromium. À enrichir avec les questions réelles des utilisateurs (voir « Questions sans réponse » dans le profil d'Arno).
 
 ## Architecture technique
 
@@ -842,7 +867,7 @@ Limite connue : tout est enregistré et chiffré dans le navigateur, et la base 
 
 | Version | Fichiers | Statut / nouveautés |
 |---|---|---|
-| **Konex 3** | `Konex.html` | ✅ Version actuelle — préparation des événements à venir (création, page événement, invités, invitations `.oft`/`.msg`/`.eml`/`.ics`, suivi des envois), onglet Événements en premier, filtre Internes / Externes ; un seul fichier, deux espaces de connexion (utilisateur / administrateur) avec un mot de passe par espace, changement de mot de passe, traductions anglaises complétées ; filtres à choix multiples, création de liste simplifiée, Konex et « Importer et contrôler » en miroir, side events corrigés, VIP / interne rétablis ; comptes personnels `konex-utilisateurs.json` prêts mais désactivés jusqu'à la mise en ligne ; onglet « Gestion des listes » (bibliothèque des listes, listes importées Top Corporate / coder avec mise à jour par comparaison, combinaison de listes) |
+| **Konex 3** | `Konex.html` | ✅ Version actuelle — préparation des événements à venir (création, page événement, invités, invitations `.oft`/`.msg`/`.eml`/`.ics`, suivi des envois), onglet Événements en premier, filtre Internes / Externes ; un seul fichier, deux espaces de connexion (utilisateur / administrateur) avec un mot de passe par espace, changement de mot de passe, traductions anglaises complétées ; filtres à choix multiples, création de liste simplifiée, Konex et « Importer et contrôler » en miroir, side events corrigés, VIP / interne rétablis ; comptes personnels `konex-utilisateurs.json` prêts mais désactivés jusqu'à la mise en ligne ; onglet « Gestion des listes » (téléchargement de la liste d'un événement en un clic, listes importées Top Corporate / coder avec mise à jour par comparaison) ; exports par le téléchargement du navigateur ; CMO tirés du seul référentiel RMPM ; « Créer une liste » sans question préalable, à partir de critères sur la base ; colonnes de tous les exports contrôlées |
 | Konex 2 | `old/Konex-2.html`, `old/Konex_admin-2.html` | Archivée — onglet RMPM, champ VIP, statuts détaillés et taux de présence sur les fiches, copie de l'historique, filtres de listes par statut et présences minimum |
 | Konex 1 | `old/Konex.html`, `old/Konex_admin.html` | Archivée |
 | MarCom CRM admin v5 | `old/MarCom_CRM_admin-5.html` | Archivée |

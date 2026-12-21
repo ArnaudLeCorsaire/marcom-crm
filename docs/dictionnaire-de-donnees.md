@@ -116,8 +116,7 @@ Ces informations ne sont plus recopiées sur chaque ligne de contact.
 | CONTACT ID | Lien vers CONTACTS |
 | EVENT ID | Lien vers EVENTS |
 | STATUS | Liste fermée : Present · Absent · Registered · Declined · Invited (no answer) · Not invited |
-| INVITED BY | CMO indiqué dans le fichier de l'événement. **Ne définit jamais le Pilot CMO.** |
-| CMO ENTITY | Entité du CMO qui a invité |
+| INVITED BY | *Supprimée.* Le CMO indiqué dans un fichier d'événement n'est plus lu : seul le référentiel RMPM fait foi. |
 | CONTACT ORIGIN | Origine du contact pour cet événement |
 | CANCELLATION REASON | Motif d'annulation |
 | SOURCE | Code `OWNER_EVENT_DATE` |
@@ -149,7 +148,7 @@ Une liste importée garde : son nom, son type (personnes ou entreprises), ses li
 2. Si l'entreprise est **hors RMPM** : le CMO fixé dans Konex au niveau de l'entreprise (PILOT CMO OVERRIDE, tracé).
 3. Sinon : vide.
 
-Les CMO notés dans les fichiers d'événements deviennent **INVITED BY** (qui a invité, pour cet événement) et ne font jamais office de Pilot CMO.
+Les CMO notés dans les fichiers d'événements ne sont plus lus : la liste des CMO, leur région (CM Pilot Country) et le CMO de chaque contact viennent uniquement du référentiel RMPM.
 
 Exemple : Marc Michel travaille chez Puma, Puma relève du groupe RMPM dont le Pilot CMO est Paul Bacon : le PILOT CMO de Marc Michel est Paul Bacon.
 
@@ -194,7 +193,7 @@ Sinon, il est mis en **QUARANTINE** : conservé, hors de la base, à reprendre. 
 | ID client (rang dans la liste) | Remplacé par CONTACT ID |
 | E1, E2… (rang chronologique) | Remplacés par EVENT ID |
 | Événement, Date, Lieu, Type, Événement principal (× chaque événement) | Passent dans EVENTS |
-| CMO E1, Internal CMO Entity E1… | Deviennent INVITED BY et CMO ENTITY dans PARTICIPATIONS |
+| CMO E1, Invited by E1… | Ignorées (seul le référentiel RMPM fait foi pour les CMO) |
 | Nb de présences | Calculé dans Konex, plus stocké |
 | Fichiers sources (noms de fichiers) | Remplacé par SOURCES (codes `OWNER_EVENT_DATE`) |
 | Internal Team Label et autres colonnes propres à certaines feuilles d'événements | Champs « par événement » : rattachés à la participation de l'événement d'où ils viennent (réglage par défaut d'un champ ajouté dans « Importer et contrôler ») |
@@ -209,7 +208,7 @@ Sinon, il est mis en **QUARANTINE** : conservé, hors de la base, à reprendre. 
 | Identifiants permanents (CONTACT ID, COMPANY ID ; EVENT ID et CMO ID dans l'outil) | ✅ En place, exportés dans la master file, lus par Konex |
 | Code `OWNER_EVENT_DATE` des fichiers, colonne SOURCES | ✅ En place (OWNER choisi par fichier dans l'écran Fichiers sources) |
 | Critères d'admission, QUARANTINE, LOW RELIABILITY | ✅ En place ; les fichiers importés avant restent admis jusqu'à « Appliquer les critères » |
-| Règle CMO : PILOT CMO calculé depuis RMPM, CMO des fichiers = INVITED BY | ✅ En place ; l'écart « CMO des fichiers ≠ référentiel » n'est plus un contrôle |
+| Règle CMO : seul le référentiel RMPM fait foi (PILOT CMO, région = CM PILOT COUNTRY) ; CMO des fichiers d'événements non lus | ✅ En place |
 | En-têtes anglais de la master file actuelle (une feuille) | ✅ En place ; Konex lit les deux langues |
 | Listes importées (Top Corporate, coder…) : rattachement, fiches créées, colonnes ajoutées, mise à jour par comparaison | ✅ En place dans Konex (Gestion des listes) ; partagées avec l'équipe, pas encore dans la master file |
 | PILOT CMO OVERRIDE (entreprises hors RMPM) | À venir |

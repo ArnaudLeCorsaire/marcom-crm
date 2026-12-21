@@ -6,9 +6,15 @@ await p.goto('file:///home/user/marcom-crm/Konex.html');await sleep(600);await p
 const F=()=>p.frames().find(x=>x!==p.mainFrame());await p.evaluate(()=>goView('builder'));await sleep(1500);
 await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(12000);
 await p.evaluate(()=>{try{delete window.showSaveFilePicker}catch(_){}setLS('me-name','Test');goView('lists')});await sleep(900);await p.click('#addBtn');await sleep(500);
-console.log('1. haut de page :',(await p.locator('.lg-start').innerText()).replace(/\n/g,' | '));
-console.log('2. étape 3 :',(await p.locator('.lg-none').innerText()).replace(/\n/g,' | '));
+console.log('1. encadré « Il manque quelqu’un ? » :',(await p.locator('.lg-start').innerText()).replace(/\n/g,' | '));
+console.log('2. étape 2 (Votre liste) :',(await p.locator('.lg-none').innerText()).replace(/\n/g,' | '));
 console.log('3. étapes :',await p.locator('.lg-s').count(),'| cartes critères :',await p.locator('.lg-q').count());
+const nSteps=await p.locator('.lg-s').count(),noWho=await p.evaluate(()=>!document.querySelector('#lgPage [data-lb-mode]')&&!/Qui voulez-vous|Des CMO/.test(document.querySelector('#lgPage').innerText));
+console.log('   question « contacts ou CMO » absente :',noWho);
+// une ancienne liste enregistrée en mode « CMO » se rouvre comme une liste de contacts
+const oldOk=await p.evaluate(async()=>{const keep=LQ;LQ={...defaultLQ(),mode:'cmos',kind:'ext'};render();await new Promise(r=>setTimeout(r,400));
+  const ok=LQ.mode==='clients'&&document.querySelectorAll('.lb-t tbody tr[data-open="person"]').length>0&&!document.querySelector('.lb-t tbody tr[data-open="cmo"]');LQ=keep;render();return ok});
+console.log('   ancienne liste « CMO » rouverte en contacts :',oldOk);
 // ajout manuel
 await p.click('[data-x="lb-addc"]');await sleep(400);
 await p.fill('#kpQ',await p.evaluate(()=>PEOPLE.find(x=>!x.internal).nom));await sleep(400);
@@ -27,4 +33,4 @@ console.log('6. dépôt Excel :',(await p.locator('#kpSum').innerText()).replace
 await p.click('#kxModal [type=submit]');await sleep(1000);
 console.log('   liste :',await p.locator('.lb-t tbody tr').count(),'lignes');
 await p.screenshot({path:path.join(__dirname,'test-data/lg3.png'),fullPage:true});
-console.log('hauteur',await p.evaluate(()=>document.body.scrollHeight),'| ERR',[...new Set(errs)].slice(0,5));await b.close()})();
+console.log('hauteur',await p.evaluate(()=>document.body.scrollHeight),'| ERR',[...new Set(errs)].slice(0,5));const ok=nSteps===2&&noWho&&oldOk&&!errs.length;console.log(ok?'OK':'ÉCHEC');await b.close();process.exit(ok?0:1)})();
