@@ -167,6 +167,7 @@ class Handler(BaseHTTPRequestHandler):
     def body(self) -> bytes:
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_BODY:
+            self.close_connection = True  # le contenu n'est pas lu : la connexion ne peut pas resservir
             raise ValueError("trop volumineux")
         return self.rfile.read(n) if n else b""
 
