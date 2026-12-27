@@ -339,6 +339,8 @@ Les CMO viennent **uniquement** du référentiel RMPM, colonnes **Coverage Pilot
 
 Pour retirer des événements dont les données ne sont pas vérifiées : **Importer et contrôler › Fichiers sources › Retirer** ; Konex est mis à jour automatiquement.
 
+**Retirer** un fichier enlève ses événements et les contacts qui ne venaient que de lui ; retirer **tous** les fichiers vide Konex de ses événements (auparavant, les derniers restaient affichés). **Exclure** un événement (écran Événements) le masque, mais ses contacts restent dans la base.
+
 Test : `tests/cmo-entity-internal-test.js` (statut Interne ; CMO = Pilot CMO du référentiel, région = CM Pilot Country, CMO d'une participation = Pilot CMO de l'entreprise, entité plus demandée, reprise du référentiel, fiche entreprise non modifiable).
 
 ## Konex et « Importer et contrôler » : mise à jour automatique, sans conflit
@@ -456,6 +458,9 @@ Ce qui a été vérifié, avec les tests `tests/data-e2e*.js` (Playwright) :
 
 Corrections issues de cette passe :
 - **Feuilles « Présences », « Jour J », « Inscriptions », « Check-in »…** d'un même fichier : elles alimentent le même événement, au lieu de créer un faux événement « X – jour J ».
+- **Feuille de présence sans e-mail ni société** : la ligne est rattachée à la personne du même nom inscrite au même événement (même si Nom et Prénom sont inversés). Avant, cette personne était comptée deux fois : une fois inscrite, une fois présente. Si deux inscrits portent le même nom, rien n'est deviné : la ligne reste à part et apparaît dans « Doublons probables ». Une décision déjà prise (« Personnes différentes », fusion, correction) reste prioritaire.
+- **Réponses non classées** : tant que vous ne les avez pas classées dans « Valeurs de présence inconnues », « Non » compte comme un refus et « Peut-être » comme sans réponse, et non plus comme des inscrits. « Oui » reste un inscrit, pas une présence.
+- **Données de démonstration** : leurs notes et compléments fictifs quittent la base dès qu'un vrai fichier est importé. Test de ces trois règles : `tests/review-fixes-test.js`.
 - **Numérotation des fichiers** (« 05 Webinaire ESG.xlsx », « (2) Forum.xlsx ») : retirée du nom de l'événement.
 - **Faux doublons dans Konex** : deux homonymes ayant chacun une adresse professionnelle d'un domaine différent, dans deux entreprises différentes, ne sont plus proposés (12 039 → 1 337 propositions sur le gros jeu, 659 → 117 sur le jeu normal). Deux entreprises qui ne diffèrent que par un numéro ne sont plus proposées non plus.
 - **Fusion faite dans Konex** : désormais toujours reprise dans « Importer et contrôler ». La fiche gardée était désignée avec les adresses de la fiche fusionnée, et l'outil retombait sur le doublon.

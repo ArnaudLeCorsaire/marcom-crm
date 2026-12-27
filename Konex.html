@@ -309,8 +309,8 @@ mark{background:#C9EBDA;color:inherit;border-radius:3px;padding:0 1px}
 /* ---------- Fiche détaillée ---------- */
 .overlay{position:fixed;inset:0;background:rgba(5,25,15,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--card);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,40,25,.18);z-index:21}
-.drawer.open{transform:none}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--card);transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,40,25,.18);z-index:21}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .d-head{background:linear-gradient(135deg,var(--green-deep),var(--green));color:#fff;padding:22px 22px 20px;position:relative;flex:none}
 .d-head.cover{background-size:cover;background-position:center;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end}
 .d-btns{position:absolute;top:14px;right:14px;display:flex;gap:6px}
@@ -1421,7 +1421,7 @@ span.arch-chip{color:#55615C!important}
 .cof-row.child label{padding-left:18px}
 .stx-t td .sub-n{padding-left:18px;display:inline-block}
 .tag.ur{background:#EEF2F8;color:#5A6B85}.tl .dot.ur{background:var(--card);box-shadow:0 0 0 2px #A9B8CF}.sub-it.unreg{color:#6B7A93}
-.stx-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+.stx-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:18px}
 .avatar.cmo{background:#E3EDFA;color:#1F5596}
 .lb-mode{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.lb-mode button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}.lb-mode button.on{background:var(--green);border-color:var(--green);color:#fff}
 .lb-cf{display:flex;gap:6px}.lb-cf select{flex:1;min-width:0}.lb-cf input{flex:1;min-width:0}
@@ -3069,7 +3069,14 @@ function compute(){
   recs.forEach(r=>{ const id='r'+r.i; find(id);
     if(r.email){ keyRec['e:'+r.email]=keyRec['e:'+r.email]||id; if(!D.emailSplit.has(r.email)) union(id,'e:'+r.email); }
     if(r.nk) keyRec['n:'+r.nk]=keyRec['n:'+r.nk]||id; });
-  const byNk={}; recs.forEach(r=>{ if(r.nk) (byNk[r.nk]=byNk[r.nk]||[]).push(r); });
+  /* feuille de présence sans e-mail ni société : la ligne désigne la personne du même nom inscrite au même événement sur une autre feuille.
+     Rattachée seulement si cette personne est la seule possible, et jamais contre une décision déjà prise sur la fiche « nom seul » */
+  const nameK=r=>norm(r.pr+' '+r.no).split(' ').sort().join(' '), evOf=r=>follow(D.evMap,r.evKey0);
+  const isBare=r=>!r.crm&&!r.noEv&&!r.email&&!r.others.length&&!r.emailBad&&!r.coKey&&r.pr&&r.no;
+  const decided=new Set([].concat(...D.merges)); Object.keys(D.edits).forEach(k=>decided.add(k)); Object.keys(D.ovKeys).forEach(k=>decided.add(k)); D.distinct.forEach(x=>x.split('||').forEach(k=>decided.add(k)));
+  const byEvName={}; recs.forEach(r=>{ if(!r.noEv&&(r.pr||r.no)&&!isBare(r)){ const k=evOf(r)+'|'+nameK(r); (byEvName[k]=byEvName[k]||[]).push(r); } });
+  const bare=recs.filter(r=>{ if(!isBare(r)||decided.has('n:'+r.nk)) return false; const l=byEvName[evOf(r)+'|'+nameK(r)]; r.cand=l&&l.some(x=>x.src.sid!==r.src.sid)?l:null; return !!r.cand; });
+  const byNk={}; recs.forEach(r=>{ if(r.nk&&!r.cand) (byNk[r.nk]=byNk[r.nk]||[]).push(r); });
   for(const nk in byNk){
     const list=byNk[nk], linked=r=>r.email&&!D.emailSplit.has(r.email);
     const noE=list.filter(r=>!linked(r)); if(!noE.length) continue;
@@ -3082,6 +3089,8 @@ function compute(){
   D.merges.forEach(ks=>{ const ids=ks.map(node).filter(Boolean); for(let i=1;i<ids.length;i++) union(ids[0],ids[i]); });
   /* e-mail corrigé (ici ou dans la recherche) : les lignes qui portent déjà la nouvelle adresse rejoignent la même fiche */
   Object.entries(D.edits).forEach(([k,l])=>{ const v=((l||[]).filter(x=>x.f==='email').pop()||{}).v; const a=node(k); if(v&&a&&par.has('e:'+v)) union(a,'e:'+v); });
+  bare.forEach(r=>{ const roots=new Set(r.cand.map(x=>find('r'+x.i))), c=r.cand[0]; delete r.cand;
+    if(roots.size===1){ union('r'+c.i,'r'+r.i); r.pr=c.pr; r.no=c.no; r.byEvent=true; } else union('r'+r.i,'n:'+r.nk); });
 
   /* --- libellés des sociétés --- */
   const coVar={}; recs.forEach(r=>{ if(r.coKey){ const v=coVar[r.coKey]=coVar[r.coKey]||{}; v[r.societe]=(v[r.societe]||0)+1; } });
@@ -4282,7 +4291,10 @@ const mmbHash=o=>{ const js=JSON.stringify([o.rows,o.statuses,o.ref&&o.ref.rows,
 async function mmbPush(force){
   if(!HOST||!S) return false; if(MMB_PUB_BUSY){ MMB_PUB_AGAIN=true; return false; }
   MMB_PUB_BUSY=true;
-  try{ mmbFresh(); if(!C||!C.persons.length) return false; const a=mmbPubArgs(), h=mmbHash(a); if(!force&&h===S.pubHash) return false;
+  try{ mmbFresh(); if(!C) return false;
+    /* plus aucun fichier utilisable (tous retirés ou mis en attente) : Konex se vide aussi, il ne garde pas les anciens événements */
+    const empty=!C.persons.length; if(empty&&(!S.pubHash||S.files.some(f=>f.sheetIds.some(sheetUsable)))) return false;
+    const a=mmbPubArgs(), h=mmbHash(a); a.empty=empty; if(!force&&h===S.pubHash) return false;
     a.quiet=true; const ok=await HOST.publishMaster(a);
     if(ok){ S.pubHash=h; S.lastPublish=Date.now(); scheduleSave(); if(MMB_UPL){ MMB_UPL=false; toast('Konex est à jour avec les fichiers déposés.'); } if(!mmbHidden()) render(); }
     return ok; }
@@ -5711,6 +5723,12 @@ function demoEvMeta(){
   return m;
 }
 function demoCoMeta(){return{'co:lambert capital':{sector:'Capital-investissement',website:'www.lambert-capital.exemple',address:'Avenue Louise 100, 1050 Bruxelles'}}}
+/* dès qu'un vrai fichier est importé, les notes et compléments fictifs de la démonstration quittent la base (ceux qui ont été modifiés restent) */
+function dropDemo(){
+  if(!SOURCES.length)return;const J=JSON.stringify;
+  [[PMETA,{'m:eric.lambert@exemple.be':{vip:true},'m:agnes.muller@exemple.be':{vip:true}}],[CMETA,demoCoMeta()],[EVMETA,demoEvMeta()]].forEach(([O,D])=>{for(const k in D)if(O[k]&&J(O[k])===J(D[k]))delete O[k]});
+  for(const[k,l]of Object.entries(demoNotes())){if(!Array.isArray(NOTES[k]))continue;const r=NOTES[k].filter(n=>!l.some(d=>d.id===n.id&&d.text===n.text));if(r.length)NOTES[k]=r;else delete NOTES[k]}
+}
 function demoNotes(){
   return{
     'm:jerome.martin@exemple.be':[{id:'n1',author:'Claire Dumont',text:'Très intéressé par nos solutions de financement vert. À recontacter avant le Forum Entrepreneurs.',date:'2026-06-12T09:40:00'},
@@ -7245,8 +7263,9 @@ window.MARCOM_HOST={
   activity(){LAST_ACT=Date.now()},
   lock(){lockApp(false)},
   builderReady(w){if(BKEY&&w.mmbEnter)w.mmbEnter(BKEY)},
-  async publishMaster({rows,statuses,cmos,ref,decisions}){
+  async publishMaster({rows,statuses,cmos,ref,decisions,empty}){
     if(ref&&ref.rows)REFDATA=ref;
+    if(empty){return commitImport([{name:'MarCom — master file',sheet:'',ext:'builder',rows:[],skipped:0,cols:[],headers:[],map:{},master:true}],[])}
     const ms=findMasterSheet([{sheet:'Master file',rows}]);
     if(!ms){toast(t('sheetErrors')('master file'),true);return false}
     const res=importMaster(ms.sh.rows,ms.hi,{sheet:'Statuts',rows:statuses});
@@ -8253,7 +8272,8 @@ function catOf(r){
   if(!r.status)return{cat:'absent',sub:'noshow',rk:3};
   const n=normName(r.status),st=normName(r.stage||'');
   if(/absent|no show|noshow|afwezig|non venu|pas venu|not attended|did not attend|excuse le jour/.test(n))return{cat:'absent',sub:'noshow',rk:3};
-  if(/refus|declin|excus|weiger|regret|desinscri|unregist|annul|cancel/.test(n))return{cat:'absent',sub:'refus',rk:1};
+  if(/refus|declin|excus|weiger|regret|desinscri|unregist|annul|cancel/.test(n)||/^(non|no|nee)$/.test(n))return{cat:'absent',sub:'refus',rk:1};
+  if(/^(peut etre|maybe|misschien|tentative)$/.test(n))return{cat:'absent',sub:'noresp',rk:0};
   if(st==='invitation'||/^(invite|invitee|invited|sans reponse|no response|no answer|pending|en attente|uitgenodigd|relance|reminded)/.test(n))return{cat:'absent',sub:'noresp',rk:0};
   return{cat:'registered',sub:'',rk:2};
 }
@@ -8392,7 +8412,7 @@ function commitImport(parsed,errors){
     ROWS=ROWS.concat(x.rows); added+=x.rows.length;
     SOURCES.push({id,name:x.name,sheet:x.sheet,ext:x.ext,date:new Date().toISOString(),n:x.rows.length,skipped:x.skipped,cols:x.cols,fallback:x.fallback,headers:x.headers,map:x.map,master:!!x.master});
   });
-  saveVault(); closeDrawer(); rebuild();
+  dropDemo(); saveVault(); closeDrawer(); rebuild();
   if(parsed[0].ext!=='builder')toast(t('importSummary')(parsed.length,added,PEOPLE.length,TOPS.length)+(errors.length?t('sheetErrors')(errors.join(' ; ')):''));
   return true;
 }
@@ -8654,7 +8674,7 @@ const LB_MAX=250; /* aperçu : au-delà, l'affichage devient lourd ; la copie, l
 function renderLBRes(){
   const el=$('lbRes');if(!el)return;
   const res=sortRes(lbRows(curTokens())), C=lcols();
-  const head=C.map(c=>`<th class="${c[3]?'num ':''}${LSORT.k===c[0]?'on':''}" data-lb-sort="${c[0]}">${esc(colLabel(c))}${LSORT.k===c[0]?(LSORT.d>0?' ▲':' ▼'):''}</th>`).join('');
+  const head=C.map(c=>`<th class="${c[3]?'num ':''}${LSORT.k===c[0]?'on':''}" data-lb-sort="${esc(c[0])}">${esc(colLabel(c))}${LSORT.k===c[0]?(LSORT.d>0?' ▲':' ▼'):''}</th>`).join('');
   const rows=LQ.mode==='cmos'?res.slice(0,LB_MAX).map(r=>`<tr data-open="cmo" data-id="${esc(r.c.id)}">${C.map((c,i)=>`<td${c[3]?' class="num"':''}>${i===0?`<b>${esc(c[2](r))}</b> ${cmoChip(1)}`:esc(c[2](r))}</td>`).join('')}</tr>`).join('')
     :LQ.mode==='pairs'?res.slice(0,LB_MAX).map(r=>`<tr class="${r.p.internal?'int':''}" data-open="person" data-id="${esc(r.p.id)}">${C.map((c,i)=>`<td${c[3]?' class="num"':''}>${i===3?`<b>${esc(c[2](r))}</b>${flagChips(r.p,1)}`:esc(c[2](r))}</td>`).join('')}</tr>`).join('')
     :res.slice(0,LB_MAX).map(r=>{const p=r.p;return `<tr class="${p.internal?'int':''}${p.cmoId?' cmo':''}" data-open="person" data-id="${esc(p.id)}">${C.map(c=>`<td${c[3]?' class="num"':''}>${c[0]==='nom'?`<b>${esc(p.nom)}</b>${flagChips(p,1)}`:c[4]?c[4](r):esc(c[2](r))}</td>`).join('')}</tr>`}).join('');
@@ -11070,7 +11090,7 @@ function plIcsImport(P,ics,docId){
 /* ---------- envois ---------- */
 function plSendModal(P,top,docId){
   askMe().then(()=>{
-    const G=plGuests(P).filter(g=>g.email),sel=G.filter(g=>top.sel&&top.sel.has(g.gid)),todo=G.filter(g=>guestInfo(P,g).st==='todo'),docs=plDocs(P),d0=docId&&P.d[docId],fileR=d0&&(d0.recips||[]).length?d0.recips:[];
+    const G=plGuests(P).filter(g=>g.email),sel=G.filter(g=>top&&top.sel&&top.sel.has(g.gid)),todo=G.filter(g=>guestInfo(P,g).st==='todo'),docs=plDocs(P),d0=docId&&P.d[docId],fileR=d0&&(d0.recips||[]).length?d0.recips:[];
     const opts=[['sel',sel.length],['todo',todo.length],['all',G.length],...(fileR.length?[['file',fileR.length]]:[])];
     const def=fileR.length?'file':sel.length?'sel':'todo';
     kxModal(t('plSendT'),evName(find.event(plEvId(P)).e),`<div class="kx-grid">
@@ -11140,6 +11160,8 @@ async function plExportXlsx(o,P){
 
 /* ---------- fenêtre modale générique ---------- */
 let KX_ESC=null;
+/* un formulaire n'est jamais envoyé par le navigateur, même sur un double clic pendant la fermeture d'une fenêtre */
+document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{const m=$('kxModal');if(e.key==='Escape'&&m&&!m.hidden&&KX_ESC){e.preventDefault();e.stopPropagation();const f=KX_ESC;KX_ESC=null;f()}},true);
 function kxModal(title,hint,body,okLbl,onOk,onCancel,extraFoot){
   let m=$('kxModal');if(!m){m=document.createElement('div');m.className='modal';m.id='kxModal';document.body.appendChild(m)}
@@ -11350,7 +11372,7 @@ Object.assign(XACT,{
   'pl-add':b=>{const P=PLANS[b.dataset.p];if(P)plAddModal(P)},
   'pl-rm1':b=>{const P=PLANS[b.dataset.p];if(P){plRemoveGuests(P,[b.dataset.g]);const top=curTop();if(top&&top.sel)top.sel.delete(b.dataset.g);drawDrawer(true)}},
   'pl-rms':b=>{const P=PLANS[b.dataset.p],top=curTop();if(!P||!top||!top.sel||!top.sel.size||!confirm(t('plRemoveQ')(top.sel.size)))return;plRemoveGuests(P,[...top.sel]);top.sel.clear();drawDrawer(true)},
-  'pl-copy':async b=>{const P=PLANS[b.dataset.p],top=curTop();if(!P)return;const ems=plGuests(P).filter(g=>g.email&&(!top.sel||!top.sel.size||top.sel.has(g.gid))).map(g=>g.email);const ok=await copyText([...new Set(ems)].join('; '));toast(ok?t('plCopied')(ems.length):t('copyFail'),!ok)},
+  'pl-copy':async b=>{const P=PLANS[b.dataset.p],top=curTop();if(!P)return;const ems=plGuests(P).filter(g=>g.email&&(!top||!top.sel||!top.sel.size||top.sel.has(g.gid))).map(g=>g.email);const ok=await copyText([...new Set(ems)].join('; '));toast(ok?t('plCopied')(ems.length):t('copyFail'),!ok)},
   'pl-send':b=>{const P=PLANS[b.dataset.p];if(P)plSendModal(P,curTop(),b.dataset.d||'')},
   'pl-sdel':b=>{const P=PLANS[b.dataset.p];if(!P||!confirm(t('plSendDelQ')))return;delete P.s[b.dataset.s];saveVault();drawDrawer(true)},
   'pl-ddel':b=>{const P=PLANS[b.dataset.p];if(!P||!confirm(t('plDocDelQ')))return;const d=P.d[b.dataset.d];delete P.d[b.dataset.d];saveVault();drawDrawer(true);
@@ -14682,6 +14704,7 @@ Object.assign(L.en,{
 const libD=d=>{const s=String(d||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):''};
 /* enregistrement : avec la base (partagée), pas dans les réglages personnels */
 {const _vs=vaultState;vaultState=function(){const s=_vs.apply(this,arguments);s.impl=IMPL;return s}}
+{const _as=applyState;applyState=function(s){const r=_as.apply(this,arguments);dropDemo();return r}}
 {const _as=applyState;applyState=function(s){IMPL=Array.isArray(s&&s.impl)?s.impl:[];return _as.apply(this,arguments)}}
 
 /* ---------- lecture d'un fichier de liste ---------- */
