@@ -62,6 +62,18 @@ await p.click('#fSave');await sleep(2000);ok('enregistrer sans changement ne fig
 const coId=await p.evaluate(()=>(COMPANIES.find(c=>c.ref&&c.pilotCmoId&&c.people.length)||{}).id);
 await p.evaluate(id=>openFiche('company',id),coId);await sleep(600);
 ok('fiche entreprise : CMO du référentiel, non modifiable',await p.locator('#drawer .co-cmo').count()===1&&await p.locator('#drawer [data-x=co-cmo]').count()===0&&/référentiel/.test(await p.locator('#drawer .co-cmo').innerText()));
+/* 7c. fiche CMO alignée sur le référentiel : une ligne et un compte par groupe RMPM, même quand Konex a plusieurs écritures */
+const al=await p.evaluate(()=>{const nRef=c=>new Set(REFDATA.rows.filter(r=>refCmoNames(r).some(l=>resolveCmo(normName(l))===c.key)).map(r=>String(r.rmpm))).size;
+  const ko=[];CMOS.filter(c=>c.cos&&c.cos.length).forEach(c=>{openFiche('cmo',c.id);const d=$('drawer'),h=[...d.querySelectorAll('h3')].find(x=>/pilotées/.test(x.textContent)),dt=[...d.querySelectorAll('.kv dt')].find(x=>/pilotées/.test(x.textContent));
+    const v=[nRef(c),d.querySelectorAll('.cos-g').length,+(h.textContent.match(/\((\d+)\)/)||[])[1],parseInt(dt.nextElementSibling.textContent)];if(new Set(v).size!==1)ko.push([c.name,...v]);closeDrawer()});
+  const c=CMOS.find(c=>c.cos&&c.cos.length>cmoCosN(c));return{ko,multi:c&&c.id,recs:c&&c.cos.length,n:c&&cmoCosN(c)}});
+ok('fiche CMO : entreprises pilotées = groupes du référentiel, pour chaque CMO',!al.ko.length,al);
+ok('jeu de données : un CMO a bien plusieurs écritures d’une même entreprise',!!al.multi);
+await p.evaluate(id=>openFiche('cmo',id),al.multi);await sleep(500);
+ok('chaque écriture reste accessible sous son groupe',await p.evaluate(()=>{const c=CMOMAP[stack[stack.length-1].id];const L=new Set([...$('drawer').querySelectorAll('.cos-g [data-go=company]')].map(b=>b.dataset.id));return c.cos.every(x=>L.has(x.id))}));
+ok('« Entité » partout, plus d’« Équipe » sur la fiche',await p.evaluate(()=>{const x=$('drawer').innerText;return /Entité/.test(x)&&!/Équipe/i.test(x)}));
+await p.evaluate(()=>{closeDrawer();goView('cmos')});await sleep(400);
+ok('écran CMO : total = groupes du référentiel ayant un CMO',await p.evaluate(()=>{const n=new Set(REFDATA.rows.filter(r=>refCmoNames(r).length).map(r=>String(r.rmpm))).size;return document.body.innerText.replace(/\s+/g,' ').includes(n+' entreprises pilotées')}));
 /* 8. vue standard : case « Interne » sur la fiche */
 const ST=await p.evaluate(()=>JSON.stringify(vaultState()));
 await login('standard','userpass1');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();goView('people')},ST);await sleep(800);

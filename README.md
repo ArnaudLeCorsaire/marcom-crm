@@ -335,13 +335,15 @@ Les CMO viennent **uniquement** du référentiel RMPM, colonnes **Coverage Pilot
 - **Plus de présence déduite** pour un CMO : un CMO n'est présent à un événement que s'il figure lui-même dans la liste des présents. Les comptages par événement de Konex sont ainsi identiques aux fichiers.
 - **Plus de CMO saisi à la main** : ni sur une entreprise, ni sur une participation, ni comme nouvelle fiche CMO.
 - **Entité d'un CMO** : facultative et **plus demandée** dans les contrôles. Elle est reprise de sa fiche contact ou d'une colonne d'entité du référentiel, ou saisie dans **Modifier** sur sa fiche.
+- **Fiche CMO** : les **entreprises pilotées** sont listées et comptées par **groupe du référentiel RMPM**, une ligne par groupe, sous le nom du référentiel. Si Konex contient plusieurs écritures de la même entreprise, elles apparaissent sous la ligne (« Dans Konex : … »), chacune avec son lien. Même compte sur l'écran CMO, dans les tris, dans la fiche copiée, dans les statistiques et dans les exports.
+- Le champ « Équipe / entité » s'appelle partout **Entité**, comme dans les exports.
 - Les noms restent harmonisables (« DUPUIS Laurent » → « Laurent Dupuis ») et deux écritures d'un même CMO peuvent être fusionnées.
 
 Pour retirer des événements dont les données ne sont pas vérifiées : **Importer et contrôler › Fichiers sources › Retirer** ; Konex est mis à jour automatiquement.
 
 **Retirer** un fichier enlève ses événements et les contacts qui ne venaient que de lui ; retirer **tous** les fichiers vide Konex de ses événements (auparavant, les derniers restaient affichés). **Exclure** un événement (écran Événements) le masque, mais ses contacts restent dans la base.
 
-Test : `tests/cmo-entity-internal-test.js` (statut Interne ; CMO = Pilot CMO du référentiel, région = CM Pilot Country, CMO d'une participation = Pilot CMO de l'entreprise, entité plus demandée, reprise du référentiel, fiche entreprise non modifiable).
+Test : `tests/cmo-entity-internal-test.js` (statut Interne ; CMO = Pilot CMO du référentiel, région = CM Pilot Country, CMO d'une participation = Pilot CMO de l'entreprise, entité plus demandée, reprise du référentiel, fiche entreprise non modifiable, entreprises pilotées comptées par groupe du référentiel).
 
 ## Konex et « Importer et contrôler » : mise à jour automatique, sans conflit
 

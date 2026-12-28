@@ -355,6 +355,7 @@ mark{background:#C9EBDA;color:inherit;border-radius:3px;padding:0 1px}
 .row-item.static:hover{border-color:var(--line);background:var(--card)}
 .row-item .avatar{width:36px;height:36px;font-size:13px}
 .row-main{flex:1;min-width:0}
+.cos-alt .reg-sub{white-space:nowrap}.cos-hint.muted{font-size:12.5px;color:var(--muted);margin:-2px 0 8px}.cos-g.has-alt{border:1px solid var(--line);border-radius:12px;background:var(--card)}.cos-g.has-alt .row-item{border:0;border-radius:12px}.cos-alt{padding:0 14px 10px 60px;font-size:12.5px;color:var(--muted);line-height:1.6}.cos-alt .link{font-size:12.5px}
 .row-main b{font-weight:600;font-size:14px;display:block;overflow-wrap:anywhere}
 .row-main span{font-size:12.5px;color:var(--muted)}
 .chev{color:#A9B6B0;flex:none}
@@ -3887,12 +3888,12 @@ function vCmos(){
   return `<div class="kpis"><div class="kpi"><b>${C.cmos.length}</b><span>CMO</span></div><div class="kpi"><b>${new Set(C.cmos.flatMap(c=>[...c.clients])).size}</b><span>clients suivis</span></div><div class="kpi"><b>${tot}</b><span>participations avec un CMO</span></div><div class="kpi${C.K.cmoDupes.length?' warn':''}"><b>${C.K.cmoDupes.length}</b><span>${C.K.cmoDupes.length?'groupes de noms à associer':'aucun doublon de CMO'}</span></div></div>
     ${C.K.cmoDupes.length?`<div class="note amber" style="margin-bottom:16px">${plural(C.K.cmoDupes.length,'groupe')} de noms semblent désigner le même CMO (ex. « Fanny » et « Fanny Mouser »). <button class="btn-link" data-act="goCtl" data-k="cmoDupes" type="button">Les associer</button></div>`:''}
     <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="flex:1">Extraire une liste</h2></div><div class="fmt-grid">
-      <button class="fmt" data-act="cmoExport" data-kind="list" data-fmt="xlsx" type="button"><b>${svg(IC.down,16)} Liste des CMO <span class="ext">.xlsx</span></b><span>Une ligne par CMO : coordonnées, région, équipe, nombre de clients, d'événements, de participations et de présences.</span></button>
+      <button class="fmt" data-act="cmoExport" data-kind="list" data-fmt="xlsx" type="button"><b>${svg(IC.down,16)} Liste des CMO <span class="ext">.xlsx</span></b><span>Une ligne par CMO : coordonnées, région, entité, nombre de clients, d'événements, de participations et de présences.</span></button>
       <button class="fmt" data-act="cmoExport" data-kind="clients" data-fmt="xlsx" type="button"><b>${svg(IC.down,16)} Clients par CMO <span class="ext">.xlsx</span></b><span>Une ligne par CMO et par client : société, fonction, événements suivis ensemble, présences, dernier statut.</span></button>
       <button class="fmt" data-act="cmoExport" data-kind="list" data-fmt="csv" type="button"><b>${svg(IC.down,16)} Liste des CMO <span class="ext">.csv</span></b><span>Même contenu en texte.</span></button>
       <button class="fmt" data-act="cmoExport" data-kind="clients" data-fmt="csv" type="button"><b>${svg(IC.down,16)} Clients par CMO <span class="ext">.csv</span></b><span>Même contenu en texte.</span></button></div></div>
-    <div class="card"><div class="toolbar"><input class="inp" style="flex:1" data-inp="cq" value="${esc(V.cq||'')}" placeholder="Rechercher un CMO, une région, une équipe…"><span class="muted small">${plural(list.length,'CMO')}</span></div>
-    <div class="tbl-wrap"><table class="t"><thead><tr><th>CMO</th><th>Région</th><th>Équipe</th><th>Clients</th><th>Événements</th><th>Participations</th><th>Présences</th></tr></thead><tbody>${list.map(c=>`<tr data-act="openCmo" data-k="${esc(c.key)}" style="cursor:pointer"><td><b>${esc(c.label)}</b> ${cmoBadge}${Object.keys(c.variants).length>1?` <span class="muted small">(${Object.keys(c.variants).length} écritures)</span>`:''}</td><td>${esc(c.region||'—')}${c.regionAuto?' <span class="src-tag">fichiers</span>':''}</td><td>${esc(c.meta.team||'—')}</td><td>${c.clients.size}</td><td>${c.evs.size}</td><td>${c.links.length}</td><td>${c.nPres}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun CMO ne correspond.</td></tr>'}</tbody></table></div></div>`;
+    <div class="card"><div class="toolbar"><input class="inp" style="flex:1" data-inp="cq" value="${esc(V.cq||'')}" placeholder="Rechercher un CMO, une région, une entité…"><span class="muted small">${plural(list.length,'CMO')}</span></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>CMO</th><th>Région</th><th>Entité</th><th>Clients</th><th>Événements</th><th>Participations</th><th>Présences</th></tr></thead><tbody>${list.map(c=>`<tr data-act="openCmo" data-k="${esc(c.key)}" style="cursor:pointer"><td><b>${esc(c.label)}</b> ${cmoBadge}${Object.keys(c.variants).length>1?` <span class="muted small">(${Object.keys(c.variants).length} écritures)</span>`:''}</td><td>${esc(c.region||'—')}${c.regionAuto?' <span class="src-tag">référentiel</span>':''}</td><td>${esc(c.meta.team||'—')}</td><td>${c.clients.size}</td><td>${c.evs.size}</td><td>${c.links.length}</td><td>${c.nPres}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun CMO ne correspond.</td></tr>'}</tbody></table></div></div>`;
 }
 function openCmo(k){ V.drawerKind='cmo'; V.drawerCmo=k; renderDrawer(); $('#drawer').classList.add('on'); $('#overlay').classList.add('on'); $('#drawer').setAttribute('aria-hidden','false'); }
 function renderCmoDrawer(){
@@ -3903,9 +3904,9 @@ function renderCmoDrawer(){
   const others=C.cmos.filter(x=>x!==c);
   $('#drawer').innerHTML=`<div class="dr-head"><div style="flex:1"><div class="small muted">Contact interne</div><h2>${esc(c.label)} ${cmoBadge}</h2><div class="muted">${esc([c.region,m.team].filter(Boolean).join(' · '))}</div></div><button class="x" data-act="closeDr" type="button" aria-label="Fermer">×</button></div>
     <div class="dr-body"><div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px"><div class="kpi"><b>${c.clients.size}</b><span>clients</span></div><div class="kpi"><b>${c.evs.size}</b><span>événements</span></div><div class="kpi"><b>${c.links.length}</b><span>participations</span></div><div class="kpi"><b>${c.nPres}</b><span>présences</span></div></div>
-    <h3>Fiche</h3><div class="fields"><div class="field"><label>Nom affiché</label><input class="inp" id="cm_label" value="${esc(c.label)}"></div>${fld('email','E-mail','prenom.nom@…')}${fld('phone','Téléphone')}<div class="field"><label>Région (CM Pilot Country, référentiel)</label><input class="inp" value="${esc(c.region||'')}" disabled></div>${fld('team','Équipe / département')}</div>
+    <h3>Fiche</h3><div class="fields"><div class="field"><label>Nom affiché</label><input class="inp" id="cm_label" value="${esc(c.label)}"></div>${fld('email','E-mail','prenom.nom@…')}${fld('phone','Téléphone')}<div class="field"><label>Région (CM Pilot Country, référentiel)</label><input class="inp" value="${esc(c.region||'')}" disabled></div>${fld('team','Entité')}</div>
     <div class="row" style="margin-top:10px"><button class="btn btn-s" data-act="cmoSave" type="button">Enregistrer</button>${c.person?`<button class="btn-o btn-s" data-act="openP" data-pid="${c.person.id}" type="button">Voir sa fiche de participant</button>`:''}</div>
-    ${seen||Object.keys(c.variants).length>1?`<h3>Relevé dans les fichiers</h3>${Object.keys(c.variants).length>1?`<div style="margin-bottom:6px"><span class="small muted" style="font-weight:600">Écritures du nom :</span> ${Object.entries(c.variants).map(([v,n])=>`<span class="tag grey">${esc(v)} <span class="muted">×${n}</span></span>`).join(' ')}</div>`:''}${seen}`:''}
+    ${seen||Object.keys(c.variants).length>1?`<h3>Relevé dans le référentiel</h3>${Object.keys(c.variants).length>1?`<div style="margin-bottom:6px"><span class="small muted" style="font-weight:600">Écritures du nom :</span> ${Object.entries(c.variants).map(([v,n])=>`<span class="tag grey">${esc(v)} <span class="muted">×${n}</span></span>`).join(' ')}</div>`:''}${seen}`:''}
     ${others.length?`<h3>Même personne qu'un autre CMO ?</h3><div class="row"><select class="inp sm" style="width:auto;max-width:300px" id="cmoInto"><option value="">Fusionner avec…</option>${others.map(o=>`<option value="${esc(o.key)}">${esc(o.label)} (${plural(o.clients.size,'client')})</option>`).join('')}</select><button class="btn-o btn-s" data-act="cmoMergeInto" type="button">Fusionner</button></div>`:''}
     <h3>Clients (${byP.size})</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Client</th><th>Événements suivis</th></tr></thead><tbody>${[...byP.entries()].sort((a,b)=>norm(a[0].nom).localeCompare(norm(b[0].nom))).map(([p,ls])=>`<tr><td><button class="btn-link" data-act="openP" data-pid="${p.id}" type="button">${personLine(p)}</button><div class="src">${esc([p.societe,p.poste].filter(Boolean).join(' · '))}</div></td><td>${ls.sort((a,b)=>(b.ev.date||'').localeCompare(a.ev.date||'')).map(l=>`<div class="small" style="margin-bottom:3px">${esc(l.ev.code)} ${esc(l.ev.name)} <span class="muted">${esc(fmtDateShort(l.ev.date))}</span> ${l.e.final?chip(l.e.final):l.e.rawShow?rawChip(l.e.rawShow):''}</div>`).join('')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -5330,30 +5331,30 @@ const STD_VIEWS=['people','companies','events','cmos','stats','ask','lists','hel
 const CONTROL_VIEWS=['dups','swaps','typos','codups','cmodups','sugg','fields'];
 let view=VIEWS.includes(getLS('crm-view'))&&(ADMIN||STD_VIEWS.includes(getLS('crm-view')))?getLS('crm-view'):'people';
 Object.assign(L.fr,{navCmos:'Rechercher un CMO',navCmoDups:'Doublons de CMO',
-  cmos:{title:'CMO',sub:'Les contacts internes (CMO) : leurs clients et les entreprises qu\'ils pilotent.',ph:'Nom, région, équipe, e-mail…',all:'Tous les CMO'},
+  cmos:{title:'CMO',sub:'Les contacts internes (CMO) : leurs clients et les entreprises qu\'ils pilotent.',ph:'Nom, région, entité, e-mail…',all:'Tous les CMO'},
   cmodups:{title:'Doublons de CMO',sub:"Noms de CMO qui semblent désigner la même personne (« Fanny » / « Fanny Mouser », initiale, nom et prénom inversés, faute de frappe). Choisissez le nom à garder, ou indiquez qu'il s'agit de personnes différentes.",ph:'Filtrer par nom…',all:'Paires à vérifier'},
   cmoL:'CMO',clientsL:'clients suivis',cmoTitle:'Contact interne (CMO)',cmoReasons:{rev:'Prénom et nom inversés',init:'Initiale et nom identiques',part:'Prénom ou nom seul',typo:'Faute de frappe probable'},
   mergeCmoHere:'Fusionner dans cette fiche',differentCmo:'Personnes différentes',noCmoDups:'Aucun doublon de CMO',noCmoDupsHint:'Les noms de CMO écrits différemment apparaîtront ici.',
   confirmCmoMerge:(a,b)=>`Fusionner « ${a} » dans « ${b} » ? Les participations et les notes seront regroupées.`,cmoIgnoredDone:'Noté : ces CMO restent distincts.',
   cmoClients:'Clients suivis',cmoRegs:'Participations de ses clients',cmoVariants:'Écritures du nom',cmoSeen:'Relevé dans les fichiers',cmoAsPerson:'Voir sa fiche de participant',cmoFiche:'Voir sa fiche CMO',
-  fCmoName:'Nom du CMO',fRegion:'Région',fTeam:'Équipe / entité',sMostClients:'Plus de clients',
+  fCmoName:'Nom du CMO',fRegion:'Région',fTeam:'Entité',sMostClients:'Plus de clients',
   lbCmos:'CMO',lbCmoAll:'aucun filtre',lbCmoSel:n=>`${n} CMO`,lbCmoSearch:'Rechercher un CMO…',kCmo:'Uniquement les CMO',
   lbMode:'Type de liste',mClients:'Clients',mCmos:'CMO',mPairs:'Clients par CMO',lbCf:'Champ personnalisé',lbCfNone:'— aucun —',lbCfRegion:'Région du CMO',lbCfPh:'Valeur contenue…',
-  thCmo:'CMO',thRegion:'Région',thTeam:'Équipe',thClients:'Clients',lbCountCmo:n=>`${n} CMO`,lbCountPairs:n=>`${n} ligne${n>1?'s':''} CMO / client`,
+  thCmo:'CMO',thRegion:'Région',thTeam:'Entité',thClients:'Clients',lbCountCmo:n=>`${n} CMO`,lbCountPairs:n=>`${n} ligne${n>1?'s':''} CMO / client`,
   sumCmo:l=>`CMO : ${l}`,sumCf:(k,v)=>`${k} contenant « ${v} »`,sumKindCmo:'CMO uniquement',
   mCmo:(n,c,p,i,r)=>`Voici le suivi de <b>${n}</b> (CMO) : ${c}, ${p} présence(s) de ses clients pour ${i} inscription(s) (${r} %).`,
   mListCmo:n=>`Voici une liste de <b>${n} CMO</b>`,mListPairs:n=>`Voici une liste de <b>${n} lignes CMO / client</b>`});
 Object.assign(L.en,{navCmos:'Search for a CMO',navCmoDups:'Duplicate CMOs',
-  cmos:{title:'CMOs',sub:'Internal contacts (CMOs): their clients and the companies they pilot.',ph:'Name, region, team, email…',all:'All CMOs'},
+  cmos:{title:'CMOs',sub:'Internal contacts (CMOs): their clients and the companies they pilot.',ph:'Name, region, entity, email…',all:'All CMOs'},
   cmodups:{title:'Duplicate CMOs',sub:'CMO names that seem to refer to the same person (“Fanny” / “Fanny Mouser”, initial, swapped names, typo). Choose the name to keep, or mark them as different people.',ph:'Filter by name…',all:'Pairs to check'},
   cmoL:'CMOs',clientsL:'clients followed',cmoTitle:'Internal contact (CMO)',cmoReasons:{rev:'First and last name swapped',init:'Same initial and last name',part:'First or last name only',typo:'Probable typo'},
   mergeCmoHere:'Merge into this record',differentCmo:'Different people',noCmoDups:'No duplicate CMO',noCmoDupsHint:'CMO names written differently will appear here.',
   confirmCmoMerge:(a,b)=>`Merge “${a}” into “${b}”? Participations and notes will be combined.`,cmoIgnoredDone:'Noted: these CMOs stay separate.',
   cmoClients:'Clients followed',cmoRegs:'Their clients’ participations',cmoVariants:'Name spellings',cmoSeen:'Found in the files',cmoAsPerson:'See their attendee record',cmoFiche:'See their CMO record',
-  fCmoName:'CMO name',fRegion:'Region',fTeam:'Team / department',sMostClients:'Most clients',
+  fCmoName:'CMO name',fRegion:'Region',fTeam:'Entity',sMostClients:'Most clients',
   lbCmos:'CMOs',lbCmoAll:'no filter',lbCmoSel:n=>`${n} CMOs`,lbCmoSearch:'Search for a CMO…',kCmo:'CMOs only',
   lbMode:'List type',mClients:'Clients',mCmos:'CMOs',mPairs:'Clients by CMO',lbCf:'Custom field',lbCfNone:'— none —',lbCfRegion:'CMO region',lbCfPh:'Value contains…',
-  thCmo:'CMO',thRegion:'Region',thTeam:'Team',thClients:'Clients',lbCountCmo:n=>`${n} CMO${n>1?'s':''}`,lbCountPairs:n=>`${n} CMO / client row${n>1?'s':''}`,
+  thCmo:'CMO',thRegion:'Region',thTeam:'Entity',thClients:'Clients',lbCountCmo:n=>`${n} CMO${n>1?'s':''}`,lbCountPairs:n=>`${n} CMO / client row${n>1?'s':''}`,
   sumCmo:l=>`CMO: ${l}`,sumCf:(k,v)=>`${k} containing “${v}”`,sumKindCmo:'CMOs only',
   mCmo:(n,c,p,i,r)=>`Here is the follow-up of <b>${n}</b> (CMO): ${c}, ${p} attendance(s) of their clients for ${i} registration(s) (${r}%).`,
   mListCmo:n=>`Here is a list of <b>${n} CMOs</b>`,mListPairs:n=>`Here is a list of <b>${n} CMO / client rows</b>`});
@@ -5498,24 +5499,24 @@ Object.assign(L.fr,{fcBtn:'Copier la fiche',fcOpt:'Options de la fiche copiée',
   fcFoot:d=>`Fiche extraite de Konex le ${d} · Confidentiel – usage interne`,fcFlags:'Statut',fcVip:'VIP',fcCmo:'CMO (collaborateur)',fcArch:'Archivé',fcCmoRef:'CMO référent(s)',fcEnts:'Entité(s)',fcEmails:'E-mail(s)',
   fcLastPres:'Dernière présence',fcPartic:'Participation',fcPartTxt:(r,p,x,g,a)=>`${r} inscription${r>1?'s':''} · ${p} présence${p>1?'s':''} (${x} %)${g?` · ${g} « inscrit » sans présence confirmée`:''}${a?` · ${a} absence${a>1?'s':''}`:''}`,
   fcHistH:'Historique des participations',fcNotesH:'Notes internes',fcContactsH:'Contacts',fcClientsH:'Clients suivis',fcPartsH:'Participants',fcSubsH:'Sous-événements',fcEvH:'Participations par événement',fcRegsH:'Participations des clients',
-  fcWhen:'Date',fcPlace:'Lieu',fcType:'Type',fcPartOf:'Fait partie de',fcDesc:'Description',fcRegion:'Région',fcTeam:'Équipe',fcSector:'Secteur',fcWeb:'Site web',fcAddr:'Adresse',fcPhone:'Téléphone',fcCompany:'Société',fcPoste:'Poste',
+  fcWhen:'Date',fcPlace:'Lieu',fcType:'Type',fcPartOf:'Fait partie de',fcDesc:'Description',fcRegion:'Région',fcTeam:'Entité',fcSector:'Secteur',fcWeb:'Site web',fcAddr:'Adresse',fcPhone:'Téléphone',fcCompany:'Société',fcPoste:'Poste',
   fcNb:'Contacts',fcIns:'Inscrits',fcPres:'Présents',fcRate:'Taux',fcClient:'Client',fcGlobal:'Global',fcEvTxt:(n,i,p,x)=>`${n} · ${i} inscrit${i>1?'s':''} · ${p} présent${p>1?'s':''} (${x} %)`,fcLast:'Dernière présence',fcEvPart:(i,p,x,g,a)=>`${i} inscrit${i>1?'s':''} · ${p} présent${p>1?'s':''} (${x} %)${g?` · ${g} inscrit${g>1?'s':''} sans présence confirmée`:''}${a?` · ${a} absent${a>1?'s':''}`:''}`});
 Object.assign(L.en,{fcBtn:'Copy record',fcOpt:'Copied record options',fcOptH:'Content of the copied record',fcHist:'History, contacts or participants',fcSubs:'Sub-event details',fcNone:'“Not invited” and “not registered” lines',fcNotes:'Internal notes',fcGo:'Copy record',
   fcDone:'Record copied: paste it into Teams or an email (Ctrl+V).',fcQuick:'Copy record',mailBtn:'Email',
   fcFoot:d=>`Record exported from Konex on ${d} · Confidential – internal use`,fcFlags:'Status',fcVip:'VIP',fcCmo:'CMO (colleague)',fcArch:'Archived',fcCmoRef:'Account CMO(s)',fcEnts:'Entity(ies)',fcEmails:'Email(s)',
   fcLastPres:'Last attendance',fcPartic:'Participation',fcPartTxt:(r,p,x,g,a)=>`${r} registration${r>1?'s':''} · ${p} attendance${p>1?'s':''} (${x} %)${g?` · ${g} “registered”, attendance not confirmed`:''}${a?` · ${a} absence${a>1?'s':''}`:''}`,
   fcHistH:'Participation history',fcNotesH:'Internal notes',fcContactsH:'Contacts',fcClientsH:'Clients followed',fcPartsH:'Participants',fcSubsH:'Sub-events',fcEvH:'Participation by event',fcRegsH:'Client participations',
-  fcWhen:'Date',fcPlace:'Place',fcType:'Type',fcPartOf:'Part of',fcDesc:'Description',fcRegion:'Region',fcTeam:'Team',fcSector:'Sector',fcWeb:'Website',fcAddr:'Address',fcPhone:'Phone',fcCompany:'Company',fcPoste:'Job title',
+  fcWhen:'Date',fcPlace:'Place',fcType:'Type',fcPartOf:'Part of',fcDesc:'Description',fcRegion:'Region',fcTeam:'Entity',fcSector:'Sector',fcWeb:'Website',fcAddr:'Address',fcPhone:'Phone',fcCompany:'Company',fcPoste:'Job title',
   fcNb:'Contacts',fcIns:'Registered',fcPres:'Attended',fcRate:'Rate',fcClient:'Client',fcGlobal:'Overall',fcEvTxt:(n,i,p,x)=>`${n} · ${i} registered · ${p} attended (${x} %)`,fcLast:'Last attendance',fcEvPart:(i,p,x,g,a)=>`${i} registered · ${p} attended (${x} %)${g?` · ${g} registered, attendance not confirmed`:''}${a?` · ${a} absent`:''}`});
 Object.assign(L.fr,{editBackT:'Revenir à la fiche sans enregistrer',editBackQ:'Quitter la modification ? Les changements non enregistrés seront perdus.'});
 Object.assign(L.en,{editBackT:'Back to the record without saving',editBackQ:'Leave editing? Unsaved changes will be lost.'});
 Object.assign(L.fr,{rkStrat:'Stratégique',rkStratRA:'Stratégique (Real Asset)',rdSector:'Secteur (Cash Management)',rdCovCountry:'Coverage Pilot Country',rdCmCountry:'CM Pilot Country',rdCmo:'Pilot CMO',rdPole:'Pôle en charge (RCMS)',rdCoverage:'RMPM Client Coverage',rdRcm:'Regional Cash Mgt Sales',
   cfNoPart:'Sans participation',cfNoRef:'Hors référentiel',sRank:'Classement (Top 500 → …)',sRankP:'Classement de l\'entreprise',sSector:'Secteur A → Z',sCountry:'Pays A → Z',sPilotCmo:'Pilot CMO A → Z',sMostCos:'Plus d\'entreprises pilotées',
-  refH:'Référentiel (RMPM)',rfRmpm:'Code RMPM',rfGroup:'Groupe',rfRanks:'Classement',rfPole:'Pôle en charge',rfCountries:'Pays (CM Pilot Country)',rfCos:'Entreprises pilotées',rfCosH:'Entreprises pilotées',fromRef:'référentiel',noRefCo:'Entreprise absente du référentiel RMPM (à rattacher dans « Importer et contrôler » ou par son code RMPM).',
+  refH:'Référentiel (RMPM)',rfRmpm:'Code RMPM',rfGroup:'Groupe',rfRanks:'Classement',rfPole:'Pôle en charge',rfCountries:'Pays (CM Pilot Country)',rfCos:'Entreprises pilotées',rfCosH:'Entreprises pilotées',rfFromRef:'groupes du référentiel RMPM',rfCosHint:'Une ligne par groupe du référentiel RMPM.',rfCosAlt:'Dans Konex :',fromRef:'référentiel',noRefCo:'Entreprise absente du référentiel RMPM (à rattacher dans « Importer et contrôler » ou par son code RMPM).',
   lbRank:'Classement de l\'entreprise',lbRankAll:'Tous',lbRefDim:'Référentiel'});
 Object.assign(L.en,{rkStrat:'Strategic',rkStratRA:'Strategic (Real Asset)',rdSector:'Sector (Cash Management)',rdCovCountry:'Coverage Pilot Country',rdCmCountry:'CM Pilot Country',rdCmo:'Pilot CMO',rdPole:'Pole in charge (RCMS)',rdCoverage:'RMPM Client Coverage',rdRcm:'Regional Cash Mgt Sales',
   cfNoPart:'No participation',cfNoRef:'Not in reference file',sRank:'Ranking (Top 500 → …)',sRankP:'Company ranking',sSector:'Sector A → Z',sCountry:'Country A → Z',sPilotCmo:'Pilot CMO A → Z',sMostCos:'Most companies piloted',
-  refH:'Reference file (RMPM)',rfRmpm:'RMPM code',rfGroup:'Group',rfRanks:'Ranking',rfPole:'Pole in charge',rfCountries:'Countries (CM Pilot Country)',rfCos:'Companies piloted',rfCosH:'Companies piloted',fromRef:'reference file',noRefCo:'Company not in the RMPM reference file (link it in “Import and check” or by its RMPM code).',
+  refH:'Reference file (RMPM)',rfRmpm:'RMPM code',rfGroup:'Group',rfRanks:'Ranking',rfPole:'Pole in charge',rfCountries:'Countries (CM Pilot Country)',rfCos:'Companies piloted',rfCosH:'Companies piloted',rfFromRef:'groups in the RMPM reference file',rfCosHint:'One line per group in the RMPM reference file.',rfCosAlt:'In Konex:',fromRef:'reference file',noRefCo:'Company not in the RMPM reference file (link it in “Import and check” or by its RMPM code).',
   lbRank:'Company ranking',lbRankAll:'All',lbRefDim:'Reference file'});
 const t=k=>L[lang][k]??L.fr[k];
 const refSplit=s=>String(s||'').split(/\s*[\/;|+&]\s*|\s+et\s+|\s+and\s+/i).map(x=>x.trim()).filter(Boolean);
@@ -6576,7 +6577,7 @@ function refreshSorts(){
   const rkC=(a,b)=>rankScore(a.ref)-rankScore(b.ref);
   SORTS.companies={...SORT_BASE.companies,...(REFDATA?{rank:['sRank',(a,b)=>rkC(a,b)||b.people.length-a.people.length||cmp(a.name,b.name)],sector:['sSector',(a,b)=>cmp(a.sector||'\uffff',b.sector||'\uffff')||cmp(a.name,b.name)],country:['sCountry',(a,b)=>cmp(refVal(a.ref,'covCountry')||'\uffff',refVal(b.ref,'covCountry')||'\uffff')||cmp(a.name,b.name)],pcmo:['sPilotCmo',(a,b)=>cmp(refVal(a.ref,'cmo')||'\uffff',refVal(b.ref,'cmo')||'\uffff')||cmp(a.name,b.name)]}:{}),pres:['sMostPresC',(a,b)=>b.pres-a.pres||cmp(a.name,b.name)],inv:['sMostInv',(a,b)=>b.ins-a.ins||cmp(a.name,b.name)],rate:['sRate',(a,b)=>rate(a,b)||cmp(a.name,b.name)]};
   SORTS.events={...SORT_BASE.events,inv:['sMostInv',(a,b)=>b.ins-a.ins],pres:['sMostPresC',(a,b)=>b.pres-a.pres],rate:['sRate',(a,b)=>rate(a,b)]};
-  SORTS.cmos={...SORT_BASE.cmos,...(REFDATA?{country:['sCountry',(a,b)=>cmp(a.country||'\uffff',b.country||'\uffff')||cmp(a.name,b.name)],cos:['sMostCos',(a,b)=>(b.cos||[]).length-(a.cos||[]).length||cmp(a.name,b.name)]}:{}),entity:['sEntity',(a,b)=>cmp(a.team||'\uffff',b.team||'\uffff')||cmp(a.name,b.name)],pres:['sMostPresC',(a,b)=>b.pres-a.pres||cmp(a.name,b.name)],rate:['sRate',(a,b)=>rate(a,b)||cmp(a.name,b.name)]};
+  SORTS.cmos={...SORT_BASE.cmos,...(REFDATA?{country:['sCountry',(a,b)=>cmp(a.country||'\uffff',b.country||'\uffff')||cmp(a.name,b.name)],cos:['sMostCos',(a,b)=>cmoCosN(b)-cmoCosN(a)||cmp(a.name,b.name)]}:{}),entity:['sEntity',(a,b)=>cmp(a.team||'\uffff',b.team||'\uffff')||cmp(a.name,b.name)],pres:['sMostPresC',(a,b)=>b.pres-a.pres||cmp(a.name,b.name)],rate:['sRate',(a,b)=>rate(a,b)||cmp(a.name,b.name)]};
 }
 const getSort=v=>{const s=getLS('crm-sort-'+v);return SORTS[v]&&SORTS[v][s]?s:Object.keys(SORTS[v]||{})[0]};
 
@@ -6619,7 +6620,7 @@ function renderStats(){
     swaps:    ()=>statBox(SWAPS.length,t('toSwap'))+statBox(swapsApplied(),t('swapsL'))+statBox(Object.keys(SWAP_IGNORED).length,t('ignoredSugL')),
     typos:    ()=>statBox(TYPOS.length,t('toFix'))+statBox(Object.keys(FIXES).length-swapsApplied(),t('fixesL'))+statBox(Object.keys(FIX_IGNORED).length,t('ignoredSugL')),
     fields:   ()=>statBox(FIELDS.length,t('toFieldFix'))+statBox(Object.keys(FIELD_FIXES).length,t('fieldFixesL'))+statBox(Object.keys(FIELD_IGNORED).length,t('ignoredSugL')),
-    cmos:     ()=>statBox(CMOS.length,t('cmoL'))+statBox(new Set(CMOS.flatMap(c=>c.people)).size,t('clientsL'))+statBox(new Set(CMOS.flatMap(c=>(c.cos||[]).map(x=>x.id))).size,t('pilotCos')),
+    cmos:     ()=>statBox(CMOS.length,t('cmoL'))+statBox(new Set(CMOS.flatMap(c=>c.people)).size,t('clientsL'))+statBox(new Set(CMOS.flatMap(c=>[...(c._rm||[])])).size,t('pilotCos')),
     cmodups:  ()=>statBox(CMODUPS.length,t('toCheck'))+statBox(Object.keys(CMOMERGES).length,t('mergedL'))+statBox(Object.keys(CMOIGN).length,t('ignoredL')),
     codups:   ()=>statBox(CODUPS.length,t('toCheck'))+statBox(Object.keys(CMERGES).length,t('mergedL'))+statBox(Object.keys(CIGNORED).length,t('ignoredL')),
     import:   ()=>statBox(SOURCES.length,t('filesL'))+statBox(SOURCES.length?ROWS.length:0,t('rowsL'))+statBox(last?shortDate(last.slice(0,10)):'—',t('lastImport'))
@@ -7495,8 +7496,7 @@ function personBody(o,top){
     <div class="manage"><b style="margin-right:6px">${t('manageH')}</b>${o.archived?`<button class="btn-o sm" data-unarch="1">${t('unarchive')}</button>`:`<select id="archReason">${t('archReasons').map(r=>`<option>${esc(r)}</option>`).join('')}</select><button class="btn-o sm" data-arch="1">${t('archive')}</button>`}
       <button class="btn-danger" data-pdel="1">${t('delPerm')}</button></div></div>`;
 }
-function cmoCosHTML(o){if(!o.cos||!o.cos.length)return'';const l=o.cos.slice().sort((a,b)=>rankScore(a.ref)-rankScore(b.ref)||cmp(a.name,b.name));
-  return `<h3>${t('rfCosH')} (${l.length})</h3><div class="rows">${l.slice(0,300).map(c=>`<button class="row-item" data-go="company" data-id="${esc(c.id)}">${cAv(c)}<div class="row-main"><b>${esc(c.name)} ${rankTags(c.ref,1)}</b><span>${[c.sector,c.ref&&c.ref.covCountry,t('contactsN')(c.people.length)].filter(Boolean).map(esc).join(' · ')}</span></div>${CHEV}</button>`).join('')}</div>`}
+function cmoCosHTML(){return''} /* redéfinie plus bas : une ligne par groupe du référentiel */
 function cmoBody(o,top){
   const regs=o.regs.map(r=>({...r}));
   const cs=sortList(top,'contacts','contacts',o.people), rs=sortList(top,'regs','regs',applyFilt(top,regs));
@@ -7508,7 +7508,7 @@ function cmoBody(o,top){
   if(Object.keys(o.variants).length>1)kv.push([t('cmoVariants'),Object.entries(o.variants).map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]);
   Object.entries(o.seen).filter(([k])=>extShow(k)&&!ENT_RE.test(k)).forEach(([k,vals])=>kv.push([esc(k),Object.entries(vals).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]));
   Object.entries(o.extra||{}).forEach(([k,v])=>{if(v)kv.push([esc(k),esc(v)])});
-  if(o.cos){const ct=Object.entries(o.countries||{}).sort((a,b)=>b[1]-a[1]),po=Object.entries(o.poles||{}).sort((a,b)=>b[1]-a[1]);if(ct.length)kv.push([t('rfCountries'),ct.map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]);if(po.length)kv.push([t('rfPole'),po.map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]);kv.push([t('rfCos'),String(o.cos.length)])}
+  if(o.cos){const ct=Object.entries(o.countries||{}).sort((a,b)=>b[1]-a[1]),po=Object.entries(o.poles||{}).sort((a,b)=>b[1]-a[1]);if(ct.length)kv.push([t('rfCountries'),ct.map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]);if(po.length)kv.push([t('rfPole'),po.map(([v,n])=>`${esc(v)} <span class="reg-sub">×${n}</span>`).join(', ')]);kv.push([t('rfCos'),String(cmoCosN(o))+` <span class="reg-sub">· ${t('rfFromRef')}</span>`])}
   if(o.person)kv.push([t('cmoAsPerson'),`<button class="link" data-go="person" data-id="${esc(o.person.id)}">${esc(o.person.full)}</button>`]);
   const nWith=p=>o.regs.filter(r=>r.p===p);
   return `<div class="d-body">
@@ -8067,7 +8067,7 @@ function ficheData(type,o,op){
     key=o.id;title=o.name;sub=[o.region,o.team,t('contactsN')(o.people.length)].filter(Boolean).join(' · ');
     if(o.email)kv.push([t('fEmail'),o.email]);if(o.phone)kv.push([t('fcPhone'),o.phone]);
     if(o.region)kv.push([t('fcRegion'),o.region]);if(o.team)kv.push([t('fcTeam'),o.team]);
-    if(o.cos){kv.push([t('rfCos'),String(o.cos.length)]);const po=Object.keys(o.poles||{});if(po.length)kv.push([t('rfPole'),po.join(', ')])}
+    if(o.cos){kv.push([t('rfCos'),String(cmoCosN(o))]);const po=Object.keys(o.poles||{});if(po.length)kv.push([t('rfPole'),po.join(', ')])}
     const en=uniq(o.regs.flatMap(h=>h.ents||[]));if(en.length)kv.push([t('fcEnts'),en.join(', ')]);
     Object.entries(o.extra||{}).forEach(([k,v])=>{if(v)kv.push([k,String(v)])});
     kv.push([t('fcPartic'),t('fcEvTxt')(t('contactsN')(o.people.length),o.ins,o.pres,pct(o.pres,o.ins))]);
@@ -10058,9 +10058,13 @@ personIdBlock=function(o){
     ${x.length?`<h3>${t('pInfoH')}</h3><div class="info"><dl class="kv">${x.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:''}`;
 };
 
-/* --- entreprises pilotées d'un CMO : tri (classement, A → Z, Z → A) --- */
-cmoCosHTML=function(o,top){if(!o.cos||!o.cos.length)return'';const s=top?sortList(top,'cos','cos',o.cos):{items:o.cos.slice().sort(D_SORTS.cos.rank[1]),bar:''};
-  return `${h3row(`${t('rfCosH')} (${o.cos.length})`,s.bar)}<div class="rows">${s.items.slice(0,300).map(c=>`<button class="row-item" data-go="company" data-id="${esc(c.id)}">${cAv(c)}<div class="row-main"><b>${esc(c.name)} ${rankTags(c.ref,1)}</b><span>${[c.sector,c.ref&&c.ref.covCountry,t('contactsN')(c.people.length)].filter(Boolean).map(esc).join(' · ')}</span></div>${CHEV}</button>`).join('')}</div>`};
+/* --- entreprises pilotées d'un CMO : tri (classement, A → Z, Z → A) ;
+   une ligne par groupe du référentiel RMPM : les écritures différentes d'une même entreprise sont listées dessous, elles ne comptent pas en plus */
+function cmoCosG(o){const M=new Map();((o&&o.cos)||[]).forEach(c=>{const k=String((c.ref&&c.ref.rmpm)||c.id);if(!M.has(k))M.set(k,{k,ref:c.ref,l:[]});M.get(k).l.push(c)});
+  return[...M.values()].map(g=>{g.l.sort((a,b)=>b.people.length-a.people.length||cmp(a.name,b.name));g.co=g.l[0];g.name=(g.ref&&g.ref.group)||g.co.name;g.n=new Set(g.l.flatMap(c=>c.people)).size;
+    g.alt=g.l.length>1||normName(g.co.name)!==normName(g.name)?g.l:[];return g})}
+cmoCosHTML=function(o,top){const G=cmoCosG(o);if(!G.length)return'';const s=top?sortList(top,'cos','cos',G):{items:G.sort(D_SORTS.cos.rank[1]),bar:''};
+  return `${h3row(`${t('rfCosH')} (${G.length})`,s.bar)}<p class="muted cos-hint">${t('rfCosHint')}</p><div class="rows">${s.items.slice(0,300).map(g=>`<div class="cos-g${g.alt.length?' has-alt':''}"><button class="row-item" data-go="company" data-id="${esc(g.co.id)}">${cAv(g.co)}<div class="row-main"><b>${esc(g.name)} ${rankTags(g.ref,1)}</b><span>${[g.co.sector,g.ref&&g.ref.covCountry,t('contactsN')(g.n)].filter(Boolean).map(esc).join(' · ')}</span></div>${CHEV}</button>${g.alt.length?`<div class="cos-alt">${t('rfCosAlt')} ${g.alt.map(c=>`<button type="button" class="link" data-go="company" data-id="${esc(c.id)}">${esc(c.name)}</button> <span class="reg-sub">(${esc(t('contactsN')(c.people.length))})</span>`).join(' · ')}</div>`:''}</div>`).join('')}</div>`};
 
 /* --- recherche par code RMPM : valeur exacte de la cellule --- */
 const rmpmNorm=v=>String(v==null?'':v).trim().replace(/\s+/g,'').toUpperCase();
