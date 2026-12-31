@@ -7,7 +7,7 @@ const buf=x=>({name:path.basename(x),mimeType:'application/octet-stream',buffer:
 const errs=[],res=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('dialog',d=>d.accept());
 const ok=(n,v,x)=>{res.push(!!v);console.log(v?'ok ':'KO ',n,x===undefined?'':JSON.stringify(x))};
 const login=async(role,pw)=>{await p.goto('file://'+path.join(__dirname,'..','Konex.html'));await sleep(600);await p.click(`[data-lk-role=${role}]`);await sleep(400);await p.fill('#lkPw',pw);if(await p.locator('#lkPw2').count())await p.fill('#lkPw2',pw);await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(2500)};
-await login('admin','adminpass1');
+await login('admin','adminpass2026');
 const F=()=>p.frames().find(x=>x!==p.mainFrame());await p.evaluate(()=>goView('builder'));await sleep(1500);
 await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(9000);
 await F().evaluate(()=>{(S.files||[]).forEach(f=>{if(f.adm==='q'||f.adm==='pending')f.adm='low'});compute()}).catch(()=>{});await sleep(7000);
@@ -76,7 +76,7 @@ await p.evaluate(()=>{closeDrawer();goView('cmos')});await sleep(400);
 ok('écran CMO : total = groupes du référentiel ayant un CMO',await p.evaluate(()=>{const n=new Set(REFDATA.rows.filter(r=>refCmoNames(r).length).map(r=>String(r.rmpm))).size;return document.body.innerText.replace(/\s+/g,' ').includes(n+' entreprises pilotées')}));
 /* 8. vue standard : case « Interne » sur la fiche */
 const ST=await p.evaluate(()=>JSON.stringify(vaultState()));
-await login('standard','userpass1');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();goView('people')},ST);await sleep(800);
+await login('standard','userpass2026');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();goView('people')},ST);await sleep(800);
 const sid=await p.evaluate(()=>(PEOPLE.find(x=>x.internal&&!x.cmoId)||{}).id);
 if(sid){await edit(sid);const c=p.locator('#evForm input[data-f=internal]');ok('vue standard : case « Interne »',await c.count()===1&&await c.isChecked());
   await c.uncheck();await p.click('#fSave');await sleep(2000);ok('vue standard : décochée',await p.evaluate(id=>!PMAP[id].internal,sid))}

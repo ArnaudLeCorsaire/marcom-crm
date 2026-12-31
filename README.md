@@ -44,6 +44,8 @@ Il tient entièrement dans **un seul fichier HTML** (`Konex.html`), fonctionne *
 | `old/` | Anciennes versions archivées (`Konex-2.html`, `Konex_admin-2.html`, `Konex.html` v1, `Konex_admin.html` v1, `MarCom_CRM_admin-3/4/5.html`, `MarCom_CRM_standard-3/4.html`). Conservées pour mémoire, **ne plus les utiliser**. |
 | `konex_server.py` | Petit serveur Python (bibliothèque standard uniquement) pour Domino : sert `Konex.html` et range toutes les données dans des fichiers. |
 | `app.sh` | Script de lancement de l'app Domino (port 8888). |
+| `tools/csp.py` | **À lancer après chaque modification de `Konex.html`** : met à jour les empreintes des scripts autorisés. Sans cela, la page ne démarre plus. |
+| `tests/` | Tests automatiques, sur données fictives. Sécurité : `security-test.js`, `security-served-test.js`, `security-server-test.py`. |
 | `README.md` | Ce document. |
 
 ---
@@ -85,7 +87,7 @@ Chaque espace garde ses propres données sur le poste (`marcom-crm-standard` pou
 ### Utilisateur
 
 1. Ouvrez `Konex.html` dans **Microsoft Edge** ou **Google Chrome**.
-2. Onglet **Espace utilisateur**. La première fois sur ce poste, **choisissez un mot de passe** (au moins 8 caractères) : il chiffre les données de cet espace. Ensuite, saisissez-le à chaque ouverture.
+2. Onglet **Espace utilisateur**. La première fois sur ce poste, **choisissez un mot de passe** (au moins 12 caractères, avec des lettres et des chiffres) : il chiffre les données de cet espace. Ensuite, saisissez-le à chaque ouverture.
 3. Suivez le **didacticiel** (≈ 3 min 30, 5 gestes essentiels sur des données fictives).
 4. **Données › Base partagée** : connectez le dossier de l'équipe avec la **clé d'équipe** transmise par un administrateur, puis chargez la dernière **édition publiée**.
 
@@ -132,14 +134,15 @@ Puis ouvrez `http://localhost:8888/`.
 ├── base-partagee/            base de l'équipe : édition publiée, contributions, documents des événements (chiffrés)
 ├── espaces/<utilisateur>/    données de chaque personne : coffre admin, coffre utilisateur, module d'import (chiffrés)
 ├── master/                   déposez-y la master file Excel : Konex la propose à l'import
-└── exports/                  copie de tout ce que Konex exporte (Excel, CSV, .ics, master file…)
+├── exports/<utilisateur>/     copie de tout ce que cette personne exporte (Excel, CSV, .ics, master file…)
+└── versions/                 10 dernières versions des fichiers de la base de l'équipe (secours, hors de l'app)
 ```
 
 - **Plus aucun dossier à choisir** : la base de l'équipe est connectée automatiquement. Un administrateur la crée une fois (**Base partagée → Créer la base de l'équipe**, avec la clé d'équipe), puis chaque utilisateur la rejoint avec cette clé. Les connexions suivantes la retrouvent toutes seules.
 - **Master file** : dans *Importer et contrôler*, le bouton d'import ouvre la liste des fichiers du dossier `master/` (le plus récent est coché). *Depuis cet ordinateur…* reste possible.
-- **Exports** : chaque fichier exporté est téléchargé comme d'habitude **et** rangé dans `exports/`.
+- **Exports** : chaque fichier exporté est téléchargé comme d'habitude **et** rangé dans `exports/<utilisateur>/`. Chacun ne voit que ses exports. Les fichiers déjà présents à la racine de `exports/` restent sur le disque, mais l'app ne les montre plus.
 - **Un espace par personne** : Konex sépare les données de chaque personne grâce à l'identité que Domino transmet à l'app (en-tête `domino-username`). Le nom reconnu est affiché dans **Base partagée → Stockage Domino**. Si Domino ne transmet pas l'identité, tout le monde partage l'espace `local` : définissez alors `KONEX_USER` ou vérifiez les réglages d'identité de l'app.
-- **Sécurité** : le chiffrement reste fait dans le navigateur (AES-GCM 256). Le serveur ne reçoit et n'écrit que des données chiffrées, sauf dans `master/` et `exports/`, qui contiennent vos fichiers Excel. Les chemins sont vérifiés (impossible de sortir du dossier des données) et chaque écriture est atomique (fichier temporaire puis remplacement).
+- **Sécurité** : le chiffrement reste fait dans le navigateur (AES-GCM 256). Le serveur ne reçoit et n'écrit que des données chiffrées, sauf dans `master/` et `exports/`, qui contiennent vos fichiers Excel. Les chemins sont vérifiés (impossible de sortir du dossier des données) et chaque écriture est atomique (fichier temporaire puis remplacement). Une contribution ne peut être modifiée ou supprimée que par la personne qui l'a créée. Les demandes venues d'un autre site sont refusées. Hors Domino, le serveur n'écoute que ce poste (`127.0.0.1`) et ignore l'en-tête `domino-username`.
 - La page **Base partagée** montre tous ces chemins dans le bloc **Stockage Domino**.
 
 ### Variables disponibles
@@ -152,6 +155,10 @@ Puis ouvrez `http://localhost:8888/`.
 | `KONEX_MAX_MB` | Taille maximale d'un fichier envoyé | `300` |
 | `KONEX_PERSISTENT` | `1` pour déclarer persistant un autre volume monté | — |
 | `KONEX_LOG` | `1` pour journaliser les requêtes | — |
+| `KONEX_ADMINS` | Noms Domino séparés par des virgules : **seules ces personnes** peuvent publier la base de l'équipe et lire `master/`. **Recommandé** | — (tout le monde) |
+| `KONEX_ALLOWED_HOSTS` | Hors Domino : noms d'hôte acceptés en plus de `localhost` | — |
+| `KONEX_TRUST_PROXY` | Hors Domino : `1` si un serveur frontal de confiance transmet `domino-username` | — |
+| `KONEX_FRAME_ANCESTORS` | Sites autorisés à afficher Konex dans un cadre | `'self'` hors Domino |
 
 Si plusieurs personnes écrivent beaucoup en même temps, le passage à une vraie base de données (SQLite, Postgres) ne toucherait que `konex_server.py` : les fonctions `kv_get` / `do_PUT` (espaces) et `fs_*` (fichiers).
 
@@ -162,7 +169,7 @@ Si plusieurs personnes écrivent beaucoup en même temps, le passage à une vrai
 En attendant la mise en ligne, Konex fonctionne comme les versions précédentes :
 
 - chaque espace (**utilisateur** / **administrateur**) a **son propre mot de passe, propre à ce poste** ;
-- il est choisi à la première ouverture de l'espace (au moins 8 caractères) et **chiffre les données de cet espace** (AES-GCM 256, PBKDF2-SHA-256) ;
+- il est choisi à la première ouverture de l'espace (au moins 12 caractères, lettres et chiffres, pas de mot évident) et **chiffre les données de cet espace** (AES-GCM 256, PBKDF2-SHA-256) ;
 - **Mon mot de passe** (menu de gauche) permet de le changer : les données sont rechiffrées ;
 - en haut du menu, sous le logo : l'espace actif, **Verrouiller** et **Vue standard / Vue admin** :
   - depuis l'espace administrateur, **Vue standard** affiche immédiatement l'outil tel que le voit un utilisateur standard, **sans mot de passe** (« Aperçu standard »), sur les données de l'administrateur. Pendant l'aperçu, rien n'est échangé avec la base partagée. **Vue admin** revient à l'espace administrateur, toujours sans mot de passe ; verrouiller pendant l'aperçu rouvre la connexion administrateur ;
@@ -718,7 +725,7 @@ En cas d'indisponibilité du réseau, les compléments sont **conservés localem
 
 - **Un seul fichier HTML**, aucune bibliothèque externe, aucun serveur.
 - **Politique de sécurité (CSP) intégrée** : `connect-src 'none'`, `default-src 'none'` — toute connexion réseau est **bloquée** par le navigateur ; pas de polices, médias, iframes externes ni envoi de formulaires. `referrer: no-referrer`.
-- **Chiffrement** : AES-GCM 256 bits ; clé dérivée du mot de passe par **PBKDF2-SHA-256, 310 000 itérations** ; IV aléatoire à chaque écriture ; données compressées (gzip) avant chiffrement.
+- **Chiffrement** : AES-GCM 256 bits ; clé dérivée du mot de passe par **PBKDF2-SHA-256, 600 000 itérations** (310 000 pour un mot de passe choisi avant cette version : le changer suffit à le renforcer) ; IV aléatoire à chaque écriture ; données compressées (gzip) avant chiffrement.
 - **Stockage** : IndexedDB du navigateur, sur ce poste uniquement. La clé n'est **jamais** écrite sur le disque et n'est pas exportable.
 - **Verrouillage automatique** de Konex après **20 minutes** d'inactivité : les données sont retirées de la mémoire (le module « Importer et contrôler » garde son propre réglage : 5, 10, 15, 30 ou 60 min). Bouton **Verrouiller** disponible à tout moment.
 - **Comptes personnels** : connexion par identifiant et mot de passe, deux espaces (utilisateur / administrateur), fichier des comptes signé et sans mot de passe (voir [Comptes et connexion](#comptes-et-connexion)).
@@ -726,6 +733,28 @@ En cas d'indisponibilité du réseau, les compléments sont **conservés localem
 - **Sauvegardes et base partagée chiffrées**.
 - ⚠️ Les **exports** (Excel, CSV, JSON, HTML, PNG) **ne sont pas chiffrés** : rangez-les selon les règles de l'entreprise.
 - Une **note de sécurité pour l'IT / la compliance** peut être générée depuis *Sauvegarde & sécurité*.
+
+### Ce contre quoi Konex se protège
+
+| Scénario | Protection |
+|---|---|
+| Texte piégé dans un Excel, une sauvegarde ou la base partagée | Tous les textes sont neutralisés à l'affichage ; en plus, le navigateur n'exécute que les scripts dont l'empreinte est annoncée par la page. |
+| `Konex.html` modifié | Une modification partielle empêche la page de démarrer. Quelqu'un qui peut remplacer tout le fichier peut aussi changer les empreintes : protégez le dossier où il se trouve. |
+| Fichier fabriqué pour figer l'ordinateur (.xlsx, .ods, .xls, .csv, .msg) | Taille déroulée, nombre de cases et tailles annoncées sont limités. |
+| Fausse publication dans le dossier de l'équipe | Publications et contributions signées. Signature absente, inconnue, fausse, ou ancienne version remise en place : rien n'est appliqué, un bandeau demande quoi faire. |
+| Contribution mal formée d'un collègue | Contrôlée champ par champ, sans bloquer les autres. |
+| Document remplacé dans le dossier de l'équipe | Empreinte vérifiée à l'ouverture ; programmes et raccourcis (.exe, .lnk, .hta…) refusés. |
+| Essais de mots de passe | Attente croissante après 4 erreurs, même en rechargeant la page. |
+| Poste laissé ouvert | Verrouillage à 20 minutes, y compris au retour de veille ; les données quittent la page. |
+| Formules cachées dans les exports CSV et les copies vers Excel | Neutralisées par une apostrophe. |
+
+### Ce que Konex ne peut pas garantir
+
+- **Utilisateur / administrateur** : sur un poste, c'est une aide à l'usage, pas une barrière. Qui possède la clé d'équipe peut lire toute la base partagée. Seul `KONEX_ADMINS` (serveur Domino) réserve vraiment la publication.
+- **Première signature** : à la première synchronisation, Konex fait confiance à la signature qu'il trouve. En cas de bandeau ensuite, vérifiez avec la personne citée avant d'accepter.
+- **`master/` et `exports/`** sont en clair sur le disque du serveur : leurs droits d'accès dépendent du dataset Domino.
+- **Poste déjà compromis** (virus, extension de navigateur malveillante) : aucun outil dans le navigateur ne protège contre cela.
+- **Départ d'un collègue ou clé d'équipe divulguée** : retirez d'abord son accès au dossier. Konex n'a pas encore de bouton pour changer la clé d'équipe : il faut créer une nouvelle base dans un dossier vide avec une nouvelle clé (après avoir récupéré les dernières contributions), puis la faire rejoindre par chacun. Ce que la personne a déjà copié reste lisible pour elle.
 
 ---
 
@@ -780,7 +809,7 @@ Il est dans votre dossier **Téléchargements** : appuyez sur **Ctrl + J** dans 
 Demandez à un administrateur de le réinitialiser (Administration › Utilisateurs). Vous recevez un mot de passe provisoire, à changer à la connexion.
 
 **« Identifiant ou mot de passe incorrect » / « Trop d'essais ».**
-Vérifiez l'identifiant (sans accent) et le mot de passe ; après 3 erreurs, attendez quelques secondes.
+Vérifiez l'identifiant (sans accent) et le mot de passe ; après 4 erreurs, attendez quelques secondes.
 
 **« Ce compte n'a pas accès à l'espace administrateur ».**
 Votre compte a le rôle *Utilisateur* : utilisez l'onglet *Espace utilisateur*.

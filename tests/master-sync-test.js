@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.goto('file:///home/user/marcom-crm/Konex.html');await sleep(400);await p.click('[data-lk-role=admin]');
-await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:60000});
+await p.fill('#lkPw','adminpass2026');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass2026');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:60000});
 await sleep(4000);const f=p.frames().find(x=>x!==p.mainFrame());
 await f.evaluate(()=>{const o=window.mmbSyncApply;window.mmbSyncApply=async e=>{window.__ev=(window.__ev||[]).concat(e.map(x=>JSON.stringify(x).slice(0,220)));return o(e)}});await f.evaluate(async()=>{await ACT.demo()});await sleep(1500);
 await f.evaluate(()=>{allSheetIds().forEach(id=>{if(!S.maps[id].ignore)confirmSheet(id)});changed()});await sleep(500);

@@ -4,7 +4,7 @@ const DIR=process.env.DIR||path.join(__dirname,'test-data/files');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1400,height:900},acceptDownloads:true});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+' '+m.text().slice(0,200))});p.on('dialog',d=>{errs.push('DIALOG '+d.message().slice(0,120));d.accept()});
 await p.goto('file:///home/user/marcom-crm/Konex.html');await sleep(400);await p.click('[data-lk-role=admin]');
-await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:60000});await sleep(3000);
+await p.fill('#lkPw','adminpass2026');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass2026');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:60000});await sleep(3000);
 await p.evaluate(()=>{window.__pub=0;const H=window.MARCOM_HOST,o=H.publishMaster;H.publishMaster=async a=>{window.__pub++;const t=Date.now();const r=await o(a);window.__pubT=(window.__pubT||[]).concat(Date.now()-t);return r}});
 await p.evaluate(()=>goView('builder'));await sleep(2500);
 const f=p.frames().find(x=>x!==p.mainFrame());

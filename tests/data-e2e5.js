@@ -15,12 +15,12 @@ const join=async(pg,create)=>{await pg.evaluate(c=>{shJoin(c)},create);await pg.
   await pg.click('#shOk');await sleep(5000)};
 const K=pg=>pg.evaluate(()=>({people:PEOPLE.length,evs:EVSTATS.length,regs:EVSTATS.reduce((n,s)=>n+s.ins,0),cos:COMPANIES.length,ed:SHCFG&&SHCFG.edN,err:SHARE.err}));
 // admin
-const A=await mk();hook(A,'ADMIN');await login(A,'admin','adminpass1');
+const A=await mk();hook(A,'ADMIN');await login(A,'admin','adminpass2026');
 await A.evaluate(()=>goView('builder'));await sleep(1500);const FA=A.frames().find(x=>x!==A.mainFrame());
 await FA.locator('#fileIn').setInputFiles(fs.readdirSync(DIR).filter(x=>!/^31 /.test(x)).map(x=>buf(path.join(DIR,x))));await sleep(12000);await FA.evaluate(()=>{const q=S.files.filter(f=>f.adm==='q');q.forEach(f=>f.adm='low');if(q.length)changed();return q.length}).then(n=>console.log('   admis (fiabilité faible)',n));await sleep(3000);
 await A.evaluate(()=>goView('share'));await join(A,true);console.log('admin after create',JSON.stringify(await K(A)),'files',[...FS.keys()]);
 // commercial
-const B=await mk();hook(B,'STD');await login(B,'standard','userpass1');await join(B,false);console.log('standard after join',JSON.stringify(await K(B)));
+const B=await mk();hook(B,'STD');await login(B,'standard','userpass2026');await join(B,false);console.log('standard after join',JSON.stringify(await K(B)));
 // le commercial modifie
 const Tg=await B.evaluate(()=>{const ps=PEOPLE.filter(x=>x.email&&!x.internal);const co=COMPANIES.find(c=>c.people.length>2&&!c.refOnly);const by={};PEOPLE.forEach(x=>{const k=x.pn+' '+x.nn;(by[k]=by[k]||[]).push(x)});const g=Object.values(by).find(l=>l.length>1);const d=g&&{a:g[0],b:g[1]};
   PMETA[ps[0].id]={...(PMETA[ps[0].id]||{}),phone:'+32 470 12 34 56',pp:'partner'};CMETA[co.id]={...(CMETA[co.id]||{}),sector:'Énergie verte',cmos:[CMOS[2].rawName||CMOS[2].name]};
@@ -40,5 +40,5 @@ await A.evaluate(()=>shPublish());await sleep(3000);
 // le commercial synchronise
 await B.evaluate(()=>shSync(true));await sleep(4000);console.log('standard after admin publish',JSON.stringify(await K(B)),JSON.stringify(await chkA(B)));
 // le commercial rouvre Konex
-await B.evaluate(()=>lockApp(false));await sleep(1500);await login(B,'standard','userpass1');await sleep(2000);console.log('standard after reopen',JSON.stringify(await K(B)),JSON.stringify(await chkA(B)));
+await B.evaluate(()=>lockApp(false));await sleep(1500);await login(B,'standard','userpass2026');await sleep(2000);console.log('standard after reopen',JSON.stringify(await K(B)),JSON.stringify(await chkA(B)));
 console.log('ERRORS',errs.length);[...new Set(errs)].slice(0,20).forEach(e=>console.log('  ',e));await b.close()})();

@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const path=require('path');const sleep=ms
 const errs=[],res=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 const ok=(n,v,x)=>{res.push(!!v);console.log(v?'ok ':'KO ',n,x===undefined?'':JSON.stringify(x))};
 const until=async(f,a,n=60)=>{for(let i=0;i<n;i++){if(await p.evaluate(f,a))return true;await sleep(250)}return false};
-await p.goto('file://'+path.join(__dirname,'..','Konex.html'));await sleep(600);await p.click('[data-lk-role=admin]');await sleep(400);await p.fill('#lkPw','adminpass1');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass1');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(1500);
+await p.goto('file://'+path.join(__dirname,'..','Konex.html'));await sleep(600);await p.click('[data-lk-role=admin]');await sleep(400);await p.fill('#lkPw','adminpass2026');if(await p.locator('#lkPw2').count())await p.fill('#lkPw2','adminpass2026');await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(1500);
 const F=()=>p.frames().find(x=>x!==p.mainFrame());
 /* classeurs fabriqués par Konex lui-même */
 const book=async(name,sheets)=>({name,mimeType:'application/octet-stream',buffer:Buffer.from(await p.evaluate(async s=>{const x=xlsxBook(s),u=new Uint8Array(x instanceof Blob?await x.arrayBuffer():x);let o='';u.forEach(c=>o+=String.fromCharCode(c));return btoa(o)},sheets),'base64')});

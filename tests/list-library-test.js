@@ -6,7 +6,7 @@ const shot=async(p,n)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1400,height:950},acceptDownloads:true});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error'||/listes importées/.test(m.text()))errs.push(m.text().slice(0,300))});p.on('dialog',d=>d.accept());
 const login=async(role,pw)=>{await p.goto('file://'+path.join(__dirname,'..','Konex.html'));await sleep(600);await p.click(`[data-lk-role=${role}]`);await sleep(400);await p.fill('#lkPw',pw);if(await p.locator('#lkPw2').count())await p.fill('#lkPw2',pw);await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(3000)};
-await login('admin','adminpass1');
+await login('admin','adminpass2026');
 const F=()=>p.frames().find(x=>x!==p.mainFrame());await p.evaluate(()=>goView('builder'));await sleep(1500);
 await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(9000);
 await F().evaluate(()=>{(S.files||[]).forEach(f=>{if(f.adm==='q'||f.adm==='pending')f.adm='low'});compute()}).catch(e=>console.log('adm',e.message));await sleep(6000);
@@ -59,9 +59,9 @@ await p.evaluate(()=>{try{delete window.showSaveFilePicker}catch(_){}});{const [
 await p.click('#addBtn');await sleep(500);console.log('green btn → mode',await p.evaluate(()=>LIB.mode),'crit',await p.locator('.lg2-q,.lg-card').count());
 await p.evaluate(()=>saveVault&&saveVault());await sleep(2500);
 const ST=await p.evaluate(()=>JSON.stringify(vaultState()));
-await login('admin','adminpass1');await p.evaluate(()=>goView('lists'));await sleep(800);
+await login('admin','adminpass2026');await p.evaluate(()=>goView('lists'));await sleep(800);
 console.log('ADMIN reopen',await p.evaluate(()=>IMPL.map(x=>[x.name,IMPL_IDS.get(x.id).size])),'cards',await p.locator('.lib-card').count());
-await login('standard','userpass1');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();goView('lists');render()},ST);await sleep(800);
+await login('standard','userpass2026');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();goView('lists');render()},ST);await sleep(800);
 console.log('STD sections',await p.locator('.lib-sec h3').allInnerTexts(),'impl',await p.evaluate(()=>IMPL.map(x=>[x.name,IMPL_IDS.get(x.id).size])),'btn',await p.locator('#addBtn').isVisible());
 await shot(p,'7_std');await p.setViewportSize({width:390,height:844});await sleep(600);await shot(p,'8_mobile');
 console.log('ERR',[...new Set(errs)].slice(0,10));await b.close()})();

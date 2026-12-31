@@ -9,7 +9,7 @@ const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('dialog',d=
 const login=async(role,pw)=>{await p.goto('file://'+path.join(__dirname,'..','Konex.html'));await sleep(600);await p.click(`[data-lk-role=${role}]`);await sleep(400);await p.fill('#lkPw',pw);if(await p.locator('#lkPw2').count())await p.fill('#lkPw2',pw);await p.click('#lockBtn');await p.waitForSelector('#lock',{state:'hidden',timeout:90000});await sleep(2500)};
 const dlNow=async(sel,file)=>{await sleep(300);const [dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(()=>null),p.locator(sel).first().click()]);if(!dl)return null;const f=path.join(OUT,file);await dl.saveAs(f);return readX(f)};
 const exportNow=async(file)=>{await sleep(500);const [dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(()=>null),p.click('#kxModal [type=submit]')]);if(!dl)return null;const f=path.join(OUT,file);await dl.saveAs(f);return readX(f)};
-await login('admin','adminpass1');
+await login('admin','adminpass2026');
 const F=()=>p.frames().find(x=>x!==p.mainFrame());await p.evaluate(()=>goView('builder'));await sleep(1500);
 await F().locator('#fileIn').setInputFiles(fs.readdirSync(DIR).map(x=>buf(path.join(DIR,x))));await sleep(9000);
 await F().evaluate(()=>{(S.files||[]).forEach(f=>{if(f.adm==='q'||f.adm==='pending')f.adm='low'});compute()}).catch(()=>{});await sleep(7000);
@@ -39,7 +39,7 @@ const nA=await p.evaluate(k=>libMembers('E:'+k).size,pair.a);console.log('télé
 const ok3=!!X&&X[0].includes('Événement')&&X.length-1===nA&&X.slice(1).every(r=>r[X[0].indexOf('Événement')]===pair.na);console.log('carte événement : colonne remplie',ok3);
 // vue standard : fenêtre « Enregistrer sous » refusée → téléchargement classique
 const ST=await p.evaluate(()=>JSON.stringify(vaultState()));
-await login('standard','userpass1');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();
+await login('standard','userpass2026');await p.evaluate(st=>{applyState({...JSON.parse(st),...shPersonal()});rebuild();
   window.showSaveFilePicker=async()=>{const e=new Error('Must be handling a user gesture to show a file picker.');e.name='SecurityError';throw e};goView('lists')},ST);await sleep(600);
 await p.locator('.lib-evr [data-x=lib-open]').first().click();await sleep(600);await p.click('[data-lb-export]');
 X=await exportNow('standard.xlsx');const ok4=!!X&&X.length>1;console.log('vue standard, fenêtre refusée : téléchargé',ok4,X?X.length-1+' lignes':'');
